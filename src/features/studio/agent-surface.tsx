@@ -7,11 +7,17 @@ import { SITE_URL } from "@/domain/site-config";
 interface AgentSurfaceProps {
   llmsTxt: string;
   profileJson: string;
+  initialFormat?: "llms" | "json";
   onReturnToHuman: () => void;
 }
 
-export function AgentSurface({ llmsTxt, profileJson, onReturnToHuman }: AgentSurfaceProps) {
-  const [format, setFormat] = useState<"llms" | "json">("llms");
+export function AgentSurface({
+  llmsTxt,
+  profileJson,
+  initialFormat = "llms",
+  onReturnToHuman,
+}: AgentSurfaceProps) {
+  const [format, setFormat] = useState<"llms" | "json">(initialFormat);
   const [copied, setCopied] = useState(false);
 
   const activeContent = format === "llms" ? llmsTxt : profileJson;
@@ -35,15 +41,15 @@ export function AgentSurface({ llmsTxt, profileJson, onReturnToHuman }: AgentSur
             Machine-readable profile
           </h1>
           <p className="mt-3 text-body text-[var(--ink-secondary)]">
-            Generated from the exact Zod-validated TypeScript schema behind the visual site, built
-            for recruiting agents and direct terminal inspection.
+            Generated from the exact Zod-validated TypeScript schema behind this exhibition, built
+            for AI agents and direct terminal inspection.
           </p>
         </div>
 
         <button
           type="button"
           onClick={onReturnToHuman}
-          className="craft-color inline-flex shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 py-2 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-hover)]"
+          className="craft-interactive inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 py-2 text-sm font-medium text-[var(--ink-primary)] hover:-translate-y-0.5 hover:bg-[var(--surface-hover)] active:translate-y-0"
         >
           Return to Human view
         </button>
@@ -61,10 +67,10 @@ export function AgentSurface({ llmsTxt, profileJson, onReturnToHuman }: AgentSur
               role="tab"
               aria-selected={format === "llms"}
               onClick={() => setFormat("llms")}
-              className={`craft-color inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 font-mono text-sm ${
+              className={`craft-color inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1 font-mono text-sm ${
                 format === "llms"
                   ? "bg-[var(--ink-primary)] font-medium text-[var(--bg-canvas)]"
-                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                  : "text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
               }`}
             >
               <FileText className="h-3.5 w-3.5" />
@@ -75,10 +81,10 @@ export function AgentSurface({ llmsTxt, profileJson, onReturnToHuman }: AgentSur
               role="tab"
               aria-selected={format === "json"}
               onClick={() => setFormat("json")}
-              className={`craft-color inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 font-mono text-sm ${
+              className={`craft-color inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1 font-mono text-sm ${
                 format === "json"
                   ? "bg-[var(--ink-primary)] font-medium text-[var(--bg-canvas)]"
-                  : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
+                  : "text-[var(--ink-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
               }`}
             >
               <FileCode2 className="h-3.5 w-3.5" />
@@ -94,7 +100,7 @@ export function AgentSurface({ llmsTxt, profileJson, onReturnToHuman }: AgentSur
             <button
               type="button"
               onClick={handleCopy}
-              className="craft-color inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3.5 py-1.5 text-sm font-medium text-[var(--ink-primary)] hover:bg-[var(--surface-hover)]"
+              className="craft-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3.5 py-1.5 text-sm font-medium text-[var(--ink-primary)] hover:-translate-y-0.5 hover:bg-[var(--surface-hover)] active:translate-y-0"
             >
               {copied ? (
                 <>

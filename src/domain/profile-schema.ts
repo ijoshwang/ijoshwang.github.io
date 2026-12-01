@@ -1,73 +1,101 @@
 import { z } from "zod";
 
-export const StarLabAgentIdSchema = z.enum(["chat", "inbox", "brief"]);
-export type StarLabAgentId = z.infer<typeof StarLabAgentIdSchema>;
+export const StarLabAgentEntryIdSchema = z.enum(["grok-bot", "chatgpt-dot", "codex", "gemini"]);
+export type StarLabAgentEntryId = z.infer<typeof StarLabAgentEntryIdSchema>;
 
-export const StarLabAgentSchema = z.object({
-  id: StarLabAgentIdSchema,
+export const StarLabCorePillarIdSchema = z.enum(["rules", "boards", "permissions"]);
+export type StarLabCorePillarId = z.infer<typeof StarLabCorePillarIdSchema>;
+
+export const StarLabEvolutionIdSchema = z.enum([
+  "siloed-chats",
+  "custom-gateways",
+  "shared-context-os",
+]);
+export type StarLabEvolutionId = z.infer<typeof StarLabEvolutionIdSchema>;
+
+export const AccentToneSchema = z.enum(["indigo", "amber", "teal"]);
+export type AccentTone = z.infer<typeof AccentToneSchema>;
+
+export const StarLabEvolutionStepSchema = z.object({
+  id: StarLabEvolutionIdSchema,
+  phase: z.string().min(1),
+  title: z.string().min(1),
+  detail: z.string().min(1),
+  stageSummary: z.string().min(1),
+});
+export type StarLabEvolutionStep = z.infer<typeof StarLabEvolutionStepSchema>;
+
+export const StarLabAgentEntrySchema = z.object({
+  id: StarLabAgentEntryIdSchema,
   name: z.string().min(1),
   role: z.string().min(1),
-  codename: z.string().min(1),
-  accent: z.enum(["indigo", "amber", "teal"]),
-  description: z.string().min(1),
+  accent: AccentToneSchema,
 });
-export type StarLabAgent = z.infer<typeof StarLabAgentSchema>;
+export type StarLabAgentEntry = z.infer<typeof StarLabAgentEntrySchema>;
 
-export const StarLabActivityStepSchema = z.object({
-  id: z.string().min(1),
-  agentId: StarLabAgentIdSchema,
-  verb: z.enum(["READ", "WRITE", "SYNC", "GATE"]),
-  target: z.string().min(1),
-  summary: z.string().min(1),
+export const StarLabCorePillarSchema = z.object({
+  id: StarLabCorePillarIdSchema,
+  name: z.string().min(1),
   detail: z.string().min(1),
+  accent: AccentToneSchema,
 });
-export type StarLabActivityStep = z.infer<typeof StarLabActivityStepSchema>;
-
-export const StarLabSiloCardSchema = z.object({
-  agentId: StarLabAgentIdSchema,
-  statusLabel: z.string().min(1),
-  snippet: z.string().min(1),
-  problemTag: z.string().min(1),
-});
-export type StarLabSiloCard = z.infer<typeof StarLabSiloCardSchema>;
-
-export const StarLabSharedDocRowSchema = z.object({
-  id: z.string().min(1),
-  layer: z.enum(["memory", "docs", "gate"]),
-  label: z.string().min(1),
-  path: z.string().min(1),
-  beforeValue: z.string().min(1),
-  afterValue: z.string().min(1),
-  updatedBy: z.string().min(1),
-  requiresApproval: z.boolean(),
-});
-export type StarLabSharedDocRow = z.infer<typeof StarLabSharedDocRowSchema>;
+export type StarLabCorePillar = z.infer<typeof StarLabCorePillarSchema>;
 
 export const StarLabScenarioSchema = z.object({
   id: z.string().min(1),
+  indexLabel: z.string().min(1),
   shortLabel: z.string().min(1),
-  prompt: z.string().min(1),
-  painSummary: z.string().min(1),
-  solutionSummary: z.string().min(1),
-  siloRelayNote: z.string().min(1),
-  siloCards: z.array(StarLabSiloCardSchema).length(3),
-  steps: z.array(StarLabActivityStepSchema).min(3),
-  sharedDocs: z.array(StarLabSharedDocRowSchema).length(3),
-  gateActionLabel: z.string().min(1),
-  gateApprovedNote: z.string().min(1),
+  title: z.string().min(1),
+  summary: z.string().min(1),
+  flowCaption: z.string().min(1),
+  accent: AccentToneSchema,
+  activeAgentIds: z.array(StarLabAgentEntryIdSchema).min(1),
+  activePillarIds: z.array(StarLabCorePillarIdSchema).min(1),
+  contextPath: z.string().min(1),
+  beforeState: z.string().min(1),
+  afterState: z.string().min(1),
+  requiresApproval: z.boolean(),
+  gateActionLabel: z.string().min(1).optional(),
+  gateApprovedNote: z.string().min(1).optional(),
 });
 export type StarLabScenario = z.infer<typeof StarLabScenarioSchema>;
 
+export const PlaceholderMotifSchema = z.enum(["workspace", "lens", "capture"]);
+export type PlaceholderMotif = z.infer<typeof PlaceholderMotifSchema>;
+
+export const ProjectMediaSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("image"),
+    src: z.string().min(1),
+    alt: z.string().min(1),
+  }),
+  z.object({
+    kind: z.literal("video"),
+    src: z.string().min(1),
+    alt: z.string().min(1),
+  }),
+  z.object({
+    kind: z.literal("placeholder"),
+    alt: z.string().min(1),
+    placeholderLabel: z.string().min(1),
+    placeholderDetail: z.string().min(1),
+    motif: PlaceholderMotifSchema,
+  }),
+]);
+export type ProjectMedia = z.infer<typeof ProjectMediaSchema>;
+
 export const ProjectItemSchema = z.object({
   id: z.string().min(1),
+  slug: z.string().min(1),
+  tier: z.enum(["flagship", "tool"]),
   name: z.string().min(1),
   tagline: z.string().min(1),
   period: z.string().min(1),
-  featuredOnOverview: z.boolean(),
   metricBadge: z.string().min(1),
   summary: z.string().min(1),
-  proofPoints: z.array(z.string().min(1)).min(1),
+  craftNote: z.string().min(1),
   stack: z.array(z.string().min(1)).min(1),
+  media: ProjectMediaSchema,
   links: z.array(
     z.object({
       label: z.string().min(1),
@@ -77,18 +105,12 @@ export const ProjectItemSchema = z.object({
 });
 export type ProjectItem = z.infer<typeof ProjectItemSchema>;
 
-export const AboutFocusPointSchema = z.object({
+export const DesignNoteSchema = z.object({
+  id: z.string().min(1),
   title: z.string().min(1),
-  description: z.string().min(1),
+  body: z.string().min(1),
 });
-export type AboutFocusPoint = z.infer<typeof AboutFocusPointSchema>;
-
-export const AboutSectionSchema = z.object({
-  introParagraphs: z.array(z.string().min(1)).min(2),
-  engineeringFocus: z.array(AboutFocusPointSchema).min(3),
-  workHistoryNote: z.string().min(1),
-});
-export type AboutSection = z.infer<typeof AboutSectionSchema>;
+export type DesignNote = z.infer<typeof DesignNoteSchema>;
 
 export const ProfileSchema = z.object({
   version: z.string().min(1),
@@ -99,9 +121,9 @@ export const ProfileSchema = z.object({
     role: z.string().min(1),
     location: z.string().min(1),
     availability: z.string().min(1),
-    headlineLead: z.string().min(1),
-    headlineEmphasis: z.string().min(1),
-    subheadline: z.string().min(1),
+    heroHeadlineLines: z.tuple([z.string().min(1), z.string().min(1)]),
+    heroSubheadline: z.string().min(1),
+    heroCtaLabel: z.string().min(1),
     contact: z.object({
       email: z.string().email(),
       github: z.string().url(),
@@ -110,15 +132,40 @@ export const ProfileSchema = z.object({
     }),
   }),
   starlab: z.object({
-    badge: z.string().min(1),
-    title: z.string().min(1),
-    oneLiner: z.string().min(1),
-    corePrimitives: z.array(z.string().min(1)).min(3),
-    agents: z.array(StarLabAgentSchema).length(3),
-    scenarios: z.array(StarLabScenarioSchema).min(2),
+    id: z.literal("starlab"),
+    name: z.string().min(1),
+    period: z.string().min(1),
+    tagline: z.string().min(1),
+    summary: z.string().min(1),
+    coreLabel: z.string().min(1),
+    coreSublabel: z.string().min(1),
+    evolution: z.array(StarLabEvolutionStepSchema).length(3),
+    agentEntries: z.array(StarLabAgentEntrySchema).length(4),
+    corePillars: z.array(StarLabCorePillarSchema).length(3),
+    scenarios: z.array(StarLabScenarioSchema).min(3),
   }),
   projects: z.array(ProjectItemSchema).min(1),
-  about: AboutSectionSchema,
+  designNotes: z.array(DesignNoteSchema).min(3),
+  colophon: z.object({
+    summary: z.string().min(1),
+    workHistoryNote: z.string().min(1),
+  }),
 });
 
 export type Profile = z.infer<typeof ProfileSchema>;
+
+export function partitionProjectsByTier(projects: readonly ProjectItem[]): {
+  flagship: ProjectItem[];
+  tools: ProjectItem[];
+} {
+  const flagship: ProjectItem[] = [];
+  const tools: ProjectItem[] = [];
+  for (const project of projects) {
+    if (project.tier === "flagship") {
+      flagship.push(project);
+    } else {
+      tools.push(project);
+    }
+  }
+  return { flagship, tools };
+}

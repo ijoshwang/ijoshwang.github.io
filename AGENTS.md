@@ -9,10 +9,12 @@ Public personal portfolio and StarLab showcase deployed as a static Next.js expo
 
 ## Content Ownership & Privacy
 
-- `src/domain/profile-data.ts` is the single typed source driving Human UI, Agent mode, `/llms.txt`, and `/profile.json`.
+- `src/domain/profile-data.ts` is the single typed source driving the Human exhibition UI, Agent surface, `/llms.txt`, and `/profile.json`.
 - `src/domain/site-config.ts` centralizes `SITE_URL`; keep internal routes relative so moving to a custom domain or another host requires no rewrite.
-- Do not duplicate full employment history or private CV details on this public site. Link to LinkedIn and email for a full resume, and keep shared public project facts (such as `WebPilot` metrics) accurate.
-- Public privacy boundary (enforced by Vitest): never commit phone numbers, `app.notion.com` links, local filesystem paths, or internal/retired codenames under `src/`. Use plain functional language (for example, `"Home Repo"` or `"cloud/mobile assistant"` rather than internal names like `Flash`).
+- Architecture and media workflows live in `docs/adr/0001-editorial-exhibition-ia.md` and `docs/media-workflow.md` (read before adding projects or showcase visuals).
+- All key text and narrative copy across interactive stages must remain selectable and copyable (`select-text`).
+- Do not duplicate full employment history or private CV details on this public site. Let experienceable works carry credibility, link to LinkedIn and email for a full resume, and keep shared public project facts (such as `WebPilot` metrics) accurate.
+- Public privacy boundary (enforced by Vitest): never commit phone numbers, `app.notion.com` links, local filesystem paths, or internal/retired codenames under `src/`. Recognizable public product names (such as `Grok Bot` and `Codex`) are allowed alongside plain functional language (`Home Repo`, `coding workbench`); omit internal-only labels (such as `Flash`) for outsider legibility.
 
 ## Branching & Deploy
 

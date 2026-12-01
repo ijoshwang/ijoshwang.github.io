@@ -21,17 +21,15 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Josh Wang | AI-Native Product & Systems Engineer",
-    template: "%s | Josh Wang",
+    default: `${PROFILE.identity.name} | ${PROFILE.identity.role}`,
+    template: `%s | ${PROFILE.identity.name}`,
   },
-  description:
-    "Full-stack and AI product engineer in Hong Kong with 20+ years of experience shipping TypeScript, Next.js, and Go systems, from 0-to-1 products like WebPilot to StarLab.",
+  description: PROFILE.identity.heroSubheadline,
   openGraph: {
-    title: "Josh Wang | AI-Native Product & Systems Engineer",
-    description:
-      "Full-stack and AI product engineer in Hong Kong with 20+ years of experience shipping TypeScript, Next.js, and Go systems, from 0-to-1 products like WebPilot to StarLab, a personal agent OS built on one shared context.",
+    title: `${PROFILE.identity.name} | ${PROFILE.identity.role}`,
+    description: PROFILE.identity.heroSubheadline,
     url: SITE_URL,
-    siteName: "Josh Wang",
+    siteName: PROFILE.identity.name,
     type: "website",
   },
   alternates: {

@@ -16,7 +16,6 @@ const BANNED_CODENAME_PATTERNS: ReadonlyArray<{ label: string; regex: RegExp }> 
   { label: "retired codename openclaw", regex: /\bopenclaw\b/i },
   { label: "retired codename hermes", regex: /\bhermes\b/i },
   { label: "internal codename barry", regex: /\bbarry\b/i },
-  { label: "retired runtime grok bot", regex: /\bgrok\s+bot\b/i },
 ];
 
 function collectSourceFiles(dir: string): string[] {
@@ -43,51 +42,59 @@ describe("profile single source of truth", () => {
     expect(parsed.identity.contact.email).toBe("ijoshwang@gmail.com");
     expect(SITE_URL).toBe("https://ijoshwang.github.io");
     expect(parsed.identity.contact.website).toBe(SITE_URL);
-    expect(parsed.identity.subheadline).toBe(
-      "Full-stack and AI product engineer in Hong Kong with 20+ years of experience shipping TypeScript, Next.js, and Go systems, from 0-to-1 products like WebPilot to StarLab, a personal agent OS built on one shared context.",
-    );
     expect("career" in parsed).toBe(false);
     expect("education" in parsed).toBe(false);
-    expect(parsed.about.introParagraphs.length).toBeGreaterThanOrEqual(2);
-    expect(parsed.about.engineeringFocus.length).toBeGreaterThanOrEqual(3);
+    expect(parsed.designNotes).toHaveLength(3);
   });
 
-  it("curates 5 unified project anchors in editorial order without status buckets", () => {
-    expect(PROFILE.projects.map((p) => p.id)).toEqual([
+  it("curates StarLab 3-layer flagship plus WebPilot, COMET, and Snap without listing the site itself", () => {
+    expect(PROFILE.starlab.id).toBe("starlab");
+    expect(PROFILE.starlab.evolution).toHaveLength(3);
+    expect(PROFILE.starlab.agentEntries.map((entry) => entry.name)).toEqual([
+      "Grok Bot",
+      "ChatGPT dot",
+      "Codex",
+      "Gemini",
+    ]);
+    expect(PROFILE.starlab.corePillars.map((pillar) => pillar.id)).toEqual([
+      "rules",
+      "boards",
+      "permissions",
+    ]);
+    expect(PROFILE.starlab.scenarios.map((s) => s.id)).toEqual([
+      "cross-agent-handoff",
+      "shopping-workflow",
+      "expense-tracking",
+    ]);
+
+    expect(PROFILE.projects.map((p) => p.id)).toEqual(["webpilot", "comet", "snap"]);
+    expect(PROFILE.projects.filter((p) => p.tier === "flagship").map((p) => p.id)).toEqual([
       "webpilot",
-      "ijoshwang-site",
-      "starlab",
+    ]);
+    expect(PROFILE.projects.filter((p) => p.tier === "tool").map((p) => p.id)).toEqual([
       "comet",
       "snap",
     ]);
-    expect(PROFILE.projects.filter((p) => p.featuredOnOverview).map((p) => p.id)).toEqual([
-      "webpilot",
-      "ijoshwang-site",
-      "comet",
-    ]);
-    for (const project of PROFILE.projects) {
-      expect("status" in project).toBe(false);
-    }
-
-    const starlabProject = PROFILE.projects.find((p) => p.id === "starlab");
-    expect(starlabProject?.stack).toContain("Home Repo");
-    expect(starlabProject?.metricBadge).toBe("Personal Agent OS");
+    expect(PROFILE.projects.some((p) => p.id === "ijoshwang-site")).toBe(false);
   });
 
-  it("exports /llms.txt containing StarLab shared-memory architecture, selected projects, and about", () => {
+  it("exports /llms.txt with StarLab 3-layer architecture, public agent entries, and works", () => {
     const llms = formatLlmsTxt(PROFILE);
 
-    expect(llms).toContain("# Huijun (Josh) Wang | AI-Native Product & Systems Engineer");
-    expect(llms).toContain("Flagship Architecture: Multiple agents, one shared brain. (StarLab)");
-    expect(llms).toContain("### Core Shared Primitives");
-    expect(llms).toContain("Chat, Chief of Staff");
-    expect(llms).toContain("## Selected Projects");
-    expect(llms).not.toContain("## Projects & Lab Builds");
-    expect(llms).not.toContain("[public");
-    expect(llms).not.toContain("[lab");
+    expect(llms).toContain("# Huijun (Josh) Wang | AI Builder & Full-Stack Systems Engineer");
+    expect(llms).toContain("## Flagship Work: StarLab");
+    expect(llms).toContain("### Agent Entries");
+    expect(llms).toContain("### StarLab Core Design");
+    expect(llms).toContain("Grok Bot");
+    expect(llms).toContain("ChatGPT dot");
+    expect(llms).toContain("Codex");
+    expect(llms).toContain("Gemini");
+    expect(llms).toContain("Shopping Workflow");
+    expect(llms).toContain("Expense Tracking");
     expect(llms).toContain("WebPilot");
     expect(llms).toContain("COMET");
-    expect(llms).toContain("## About");
+    expect(llms).toContain("Snap");
+    expect(llms).toContain("## Design Notes");
     expect(llms).not.toContain("## Career History");
     expect(llms).not.toContain("## Education");
     expect(llms).not.toMatch(PERSONAL_PHONE_PATTERN);
@@ -101,7 +108,7 @@ describe("profile single source of truth", () => {
     expect(groups.join("-")).toMatch(PERSONAL_PHONE_PATTERN);
   });
 
-  it("detects synthetic internal or retired codename violations while allowing daily pivot and flash", () => {
+  it("detects internal or retired codename violations while allowing public product names", () => {
     const syntheticLeaks = [
       "Powered by Speedforce Home Repo",
       "Migrated from flashpoint governance",
@@ -109,7 +116,6 @@ describe("profile single source of truth", () => {
       "Replaced OpenClaw adapter",
       "Retired Hermes scheduler",
       "Agent Barry dispatched task",
-      "Connected to Grok Bot runtime",
     ];
 
     for (const sample of syntheticLeaks) {
@@ -118,7 +124,7 @@ describe("profile single source of truth", () => {
     }
 
     const allowedSamples = [
-      "Daily Pivot morning brief",
+      "Track one task across Grok Bot and Codex",
       "Avoid flash of unstyled content on theme switch",
     ];
     for (const sample of allowedSamples) {
