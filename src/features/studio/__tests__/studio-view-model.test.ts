@@ -1,50 +1,102 @@
 import { describe, expect, it } from "vitest";
+import { PROFILE } from "@/domain/profile-data";
+import { partitionProjectsByTier } from "@/domain/profile-schema";
+import { buildPinGrid, parseCssColor, wrapAngle } from "../magnetic-field-engine";
 import {
-  COMMAND_ITEMS,
-  filterCommands,
+  buildSectionHashUrl,
   parseInitialSurface,
   parseInitialTheme,
+  parseSectionHash,
   PRIMARY_NAV_ITEMS,
-  resolveActiveTabFromPathname,
-} from "@/features/studio/studio-view-model";
+  resolveNavForSection,
+  resolveScrolledSection,
+} from "../studio-view-model";
 
-describe("studio navigation and command view model", () => {
-  it("exposes Overview, Projects, and About as the primary navigation items", () => {
-    expect(PRIMARY_NAV_ITEMS).toEqual([
-      { id: "overview", label: "Overview", href: "/" },
-      { id: "projects", label: "Projects", href: "/projects/" },
-      { id: "about", label: "About", href: "/about/" },
-    ]);
+describe("studio single-page navigation view model", () => {
+  it("exposes three minimal top-level section anchors", () => {
+    expect(PRIMARY_NAV_ITEMS.map((item) => item.id)).toEqual(["work", "thinking", "contact"]);
   });
 
-  it("resolves primary tabs from Next.js pathnames with or without trailing slashes", () => {
-    expect(resolveActiveTabFromPathname("/")).toBe("overview");
-    expect(resolveActiveTabFromPathname(null)).toBe("overview");
-    expect(resolveActiveTabFromPathname("/projects")).toBe("projects");
-    expect(resolveActiveTabFromPathname("/projects/")).toBe("projects");
-    expect(resolveActiveTabFromPathname("/about")).toBe("about");
-    expect(resolveActiveTabFromPathname("/about/")).toBe("about");
-    expect(resolveActiveTabFromPathname("/career")).toBe("overview");
+  it("maps scrolled sections cleanly to active nav items", () => {
+    expect(resolveNavForSection("top")).toBeNull();
+    expect(resolveNavForSection("work")).toBe("work");
+    expect(resolveNavForSection("tools")).toBe("work");
+    expect(resolveNavForSection("thinking")).toBe("thinking");
+    expect(resolveNavForSection("contact")).toBe("contact");
   });
 
-  it("parses theme and surface defaults cleanly", () => {
-    expect(parseInitialTheme(null)).toBe("light");
+  it("builds and parses section hash URLs while preserving query parameters", () => {
+    expect(buildSectionHashUrl("/", "top")).toBe("/");
+    expect(buildSectionHashUrl("/", "work")).toBe("/#work");
+    expect(buildSectionHashUrl("/", "thinking", "?theme=dark")).toBe("/?theme=dark#thinking");
+    expect(buildSectionHashUrl("/", "top", "?theme=dark")).toBe("/?theme=dark");
+    expect(parseSectionHash("#tools")).toBe("tools");
+    expect(parseSectionHash("#unknown")).toBe("top");
+  });
+
+  it("resolves active section from scroll coordinates and bottom boundary", () => {
+    const positions = [
+      { id: "work" as const, top: 600 },
+      { id: "tools" as const, top: 1500 },
+      { id: "thinking" as const, top: 2300 },
+      { id: "contact" as const, top: 2900 },
+    ];
+
+    expect(
+      resolveScrolledSection({
+        scrollTop: 50,
+        viewportHeight: 900,
+        docHeight: 3400,
+        sectionPositions: positions,
+      }),
+    ).toBe("top");
+
+    expect(
+      resolveScrolledSection({
+        scrollTop: 700,
+        viewportHeight: 900,
+        docHeight: 3400,
+        sectionPositions: positions,
+      }),
+    ).toBe("work");
+
+    expect(
+      resolveScrolledSection({
+        scrollTop: 2450,
+        viewportHeight: 900,
+        docHeight: 3400,
+        sectionPositions: positions,
+      }),
+    ).toBe("contact");
+  });
+
+  it("partitions projects cleanly by flagship and tool tiers", () => {
+    const { flagship, tools } = partitionProjectsByTier(PROFILE.projects);
+    expect(flagship.map((project) => project.id)).toEqual(["webpilot"]);
+    expect(tools.map((project) => project.id)).toEqual(["comet", "snap"]);
+  });
+
+  it("parses theme and surface query parameters safely", () => {
     expect(parseInitialTheme("dark")).toBe("dark");
-    expect(parseInitialSurface(null)).toBe("human");
+    expect(parseInitialTheme(null)).toBe("light");
     expect(parseInitialSurface("agent")).toBe("agent");
+    expect(parseInitialSurface("other")).toBe("human");
   });
+});
 
-  it("filters command palette entries and aligns navigation commands with About and 5-anchor Projects", () => {
-    const matches = filterCommands(COMMAND_ITEMS, "llms");
-    expect(matches.map((m) => m.id)).toContain("copy-llms");
-    expect(matches.map((m) => m.id)).toContain("toggle-surface");
+describe("magnetic light field engine", () => {
+  it("builds a bounded symmetric pin lattice and parses CSS colors safely", () => {
+    const { pins, spacing } = buildPinGrid(1200, 540);
+    expect(spacing).toBe(32);
+    expect(pins.length).toBeGreaterThan(200);
+    expect(pins.every((pin) => pin.x >= 0 && pin.x <= 1200 && pin.y >= 0 && pin.y <= 540)).toBe(
+      true,
+    );
 
-    const commandIds = COMMAND_ITEMS.map((item) => item.id);
-    expect(commandIds).toContain("nav-about");
-    expect(commandIds).not.toContain("nav-career");
-
-    const projectsCmd = COMMAND_ITEMS.find((item) => item.id === "nav-projects");
-    expect(projectsCmd?.hint).toBe("AI products, StarLab, and standalone tools");
-    expect(projectsCmd?.keywords).toEqual(["projects", "webpilot", "starlab", "comet", "snap"]);
+    const fallback = { r: 0, g: 0, b: 0 };
+    expect(parseCssColor("#4f46e5", fallback)).toEqual({ r: 79, g: 70, b: 229 });
+    expect(parseCssColor("rgb(13, 148, 136)", fallback)).toEqual({ r: 13, g: 148, b: 136 });
+    expect(parseCssColor("invalid", fallback)).toEqual(fallback);
+    expect(wrapAngle(Math.PI * 3)).toBeCloseTo(Math.PI, 5);
   });
 });

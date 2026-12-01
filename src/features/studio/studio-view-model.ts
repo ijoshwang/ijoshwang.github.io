@@ -1,95 +1,76 @@
 export type ThemeMode = "light" | "dark";
 export type SurfaceMode = "human" | "agent";
-export type ActiveTabId = "overview" | "projects" | "about";
+export type SectionId = "top" | "work" | "tools" | "thinking" | "contact";
+export type NavSectionId = "work" | "thinking" | "contact";
 
 export interface NavItem {
-  id: ActiveTabId;
+  id: NavSectionId;
   label: string;
   href: string;
 }
 
 export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
-  { id: "overview", label: "Overview", href: "/" },
-  { id: "projects", label: "Projects", href: "/projects/" },
-  { id: "about", label: "About", href: "/about/" },
+  { id: "work", label: "Work", href: "/#work" },
+  { id: "thinking", label: "Thinking", href: "/#thinking" },
+  { id: "contact", label: "Contact", href: "/#contact" },
 ];
 
-export interface CommandItem {
-  id: string;
-  group: "Navigate" | "Display" | "Actions";
-  label: string;
-  hint: string;
-  keywords: string[];
+export function resolveNavForSection(section: SectionId): NavSectionId | null {
+  if (section === "work" || section === "tools") return "work";
+  if (section === "thinking") return "thinking";
+  if (section === "contact") return "contact";
+  return null;
 }
 
-export const COMMAND_ITEMS: readonly CommandItem[] = [
-  {
-    id: "nav-overview",
-    group: "Navigate",
-    label: "Go to Overview",
-    hint: "Builder anchor and StarLab flagship stage",
-    keywords: ["home", "overview", "starlab", "showcase"],
-  },
-  {
-    id: "nav-projects",
-    group: "Navigate",
-    label: "Go to Projects",
-    hint: "AI products, StarLab, and standalone tools",
-    keywords: ["projects", "webpilot", "starlab", "comet", "snap"],
-  },
-  {
-    id: "nav-about",
-    group: "Navigate",
-    label: "Go to About",
-    hint: "Background, engineering focus, and contact",
-    keywords: ["about", "background", "bio", "focus", "contact", "cv"],
-  },
-  {
-    id: "toggle-surface",
-    group: "Display",
-    label: "Toggle Human / Agent view",
-    hint: "Switch between visual UI and /llms.txt protocol",
-    keywords: ["agent", "human", "llms", "json", "protocol", "mode"],
-  },
-  {
-    id: "toggle-theme",
-    group: "Display",
-    label: "Toggle Light / Dark theme",
-    hint: "Gallery light default or obsidian dark",
-    keywords: ["theme", "dark", "light", "appearance"],
-  },
-  {
-    id: "copy-email",
-    group: "Actions",
-    label: "Copy email address",
-    hint: "ijoshwang@gmail.com",
-    keywords: ["email", "contact", "copy", "mail"],
-  },
-  {
-    id: "copy-llms",
-    group: "Actions",
-    label: "Copy /llms.txt context",
-    hint: "Structured Markdown brief for AI agents",
-    keywords: ["llms", "markdown", "copy", "agent", "context"],
-  },
-];
-
-export function filterCommands(items: readonly CommandItem[], query: string): CommandItem[] {
-  const normalized = query.trim().toLowerCase();
-  if (!normalized) return [...items];
-
-  return items.filter((item) => {
-    const haystack = [item.label, item.hint, item.group, ...item.keywords].join(" ").toLowerCase();
-    return haystack.includes(normalized);
-  });
+export function buildSectionHashUrl(pathname: string, section: SectionId, search = ""): string {
+  const cleanPath = pathname || "/";
+  const cleanSearch = search ? (search.startsWith("?") ? search : `?${search}`) : "";
+  if (section === "top") {
+    return `${cleanPath}${cleanSearch}`;
+  }
+  return `${cleanPath}${cleanSearch}#${section}`;
 }
 
-export function resolveActiveTabFromPathname(pathname: string | null): ActiveTabId {
-  if (!pathname) return "overview";
-  const normalized = pathname.toLowerCase().replace(/\/+$/, "") || "/";
-  if (normalized === "/projects" || normalized.startsWith("/projects/")) return "projects";
-  if (normalized === "/about" || normalized.startsWith("/about/")) return "about";
-  return "overview";
+export function parseSectionHash(hash: string): SectionId {
+  const normalized = hash.replace(/^#/, "").toLowerCase();
+  if (
+    normalized === "work" ||
+    normalized === "tools" ||
+    normalized === "thinking" ||
+    normalized === "contact"
+  ) {
+    return normalized;
+  }
+  return "top";
+}
+
+export interface SectionPosition {
+  id: SectionId;
+  top: number;
+}
+
+export function resolveScrolledSection({
+  scrollTop,
+  viewportHeight,
+  docHeight,
+  sectionPositions,
+}: {
+  scrollTop: number;
+  viewportHeight: number;
+  docHeight: number;
+  sectionPositions: readonly SectionPosition[];
+}): SectionId {
+  if (scrollTop < 160) return "top";
+  if (docHeight - (scrollTop + viewportHeight) < 96) return "contact";
+
+  const focusLine = scrollTop + viewportHeight * 0.34;
+  let current: SectionId = "top";
+  for (const section of sectionPositions) {
+    if (section.top <= focusLine) {
+      current = section.id;
+    }
+  }
+  return current;
 }
 
 export function parseInitialTheme(raw: string | null): ThemeMode {

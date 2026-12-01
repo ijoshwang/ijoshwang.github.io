@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
-import { PROFILE } from "@/domain/profile-data";
-import { AboutView } from "@/features/studio/about-view";
+import { SectionRedirect } from "@/features/studio/section-redirect";
 
 export const metadata: Metadata = {
-  title: "About",
-  description:
-    "Background, engineering focus, and contact details for Josh Wang, full-stack and AI product engineer in Hong Kong.",
-  alternates: {
-    canonical: "/about/",
-  },
+  title: "Thinking",
+  alternates: { canonical: "/" },
 };
 
-export default function AboutPage() {
-  return <AboutView about={PROFILE.about} contact={PROFILE.identity.contact} />;
+export default function AboutRedirectPage() {
+  return <SectionRedirect targetHash="/#thinking" label="Design notes" />;
 }
