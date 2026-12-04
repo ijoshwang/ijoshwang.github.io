@@ -18,23 +18,31 @@ export function formatLlmsTxt(profile: Profile): string {
     `- **Email:** ${identity.contact.email}`,
     `- **Updated:** ${profile.updatedAt}`,
     "",
-    `## Flagship Work: ${starlab.name} (${starlab.period})`,
+    `## Operating Foundation: ${starlab.name} (${starlab.period})`,
     "",
     `${starlab.tagline} ${starlab.summary}`,
     "",
     "### Agent Entries",
     ...starlab.agentEntries.map((entry) => `- **${entry.name}**: ${entry.role}`),
     "",
-    "### StarLab Core Design",
+    "### 4-Layer Architecture",
     ...starlab.corePillars.map((pillar) => `- **${pillar.name}**: ${pillar.detail}`),
+    "",
+    `### ${starlab.evolutionLoop.title}`,
+    starlab.evolutionLoop.summary,
+    ...starlab.evolutionLoop.beats.map(
+      (beat) => `- **${beat.title}** (${beat.cadence}): ${beat.detail}`,
+    ),
     "",
     "### Evolution",
     ...starlab.evolution.map((step) => `- **${step.phase} ${step.title}**: ${step.detail}`),
     "",
-    "### Derived Scenarios",
-    ...starlab.scenarios.map((scenario) => `- **${scenario.shortLabel}**: ${scenario.summary}`),
+    "### Foundational Scenarios",
+    ...starlab.scenarios.map(
+      (scenario) => `- **${scenario.indexLabel} ${scenario.shortLabel}**: ${scenario.summary}`,
+    ),
     "",
-    "## Shipped AI Products",
+    "## Products Built on StarLab",
     "",
     ...flagshipProjects.map((project) => {
       const linkSuffix =
@@ -44,7 +52,7 @@ export function formatLlmsTxt(profile: Profile): string {
       return `- **${project.name}** (${project.metricBadge}, ${project.period}): ${project.tagline}. ${project.summary}${linkSuffix}`;
     }),
     "",
-    "## Craft & Tools",
+    "## Craft & Tools Built on StarLab",
     "",
     ...toolProjects.map(
       (project) =>

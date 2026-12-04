@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer } from "react";
 import { ArrowUpRight } from "lucide-react";
 import {
   partitionProjectsByTier,
@@ -9,7 +9,11 @@ import {
   type StarLabEvolutionId,
 } from "@/domain/profile-schema";
 import { StarLabStage } from "@/features/starlab/starlab-stage";
-import { buildStarLabViewState } from "@/features/starlab/starlab-view-model";
+import {
+  buildStarLabViewState,
+  createInitialStarLabInteractionState,
+  reduceStarLabInteraction,
+} from "@/features/starlab/starlab-view-model";
 import { MagneticHero } from "./magnetic-hero";
 import { ShowcaseFrame } from "./showcase-frame";
 import { useSiteActions } from "./site-shell";
@@ -24,29 +28,31 @@ interface OverviewViewProps {
   profile: Profile;
 }
 
-const OBSERVED_SECTION_IDS: readonly SectionId[] = ["work", "tools", "thinking", "contact"];
+const OBSERVED_SECTION_IDS: readonly SectionId[] = [
+  "starlab",
+  "work",
+  "tools",
+  "thinking",
+  "contact",
+];
 
 export function OverviewView({ profile }: OverviewViewProps) {
   const { showToast, syncScrolledSection, navigateToSection, isProgrammaticScrollActive } =
     useSiteActions();
 
-  const [evolutionId, setEvolutionId] = useState<StarLabEvolutionId>("shared-context-os");
-  const [scenarioId, setScenarioId] = useState<string>(
-    profile.starlab.scenarios[0]?.id ?? "cross-agent-handoff",
-  );
-  const [approvedScenarioIds, setApprovedScenarioIds] = useState<ReadonlySet<string>>(
-    () => new Set(),
+  const [starlabInteraction, dispatchStarLab] = useReducer(
+    reduceStarLabInteraction,
+    profile.starlab,
+    createInitialStarLabInteractionState,
   );
 
   const starlabView = useMemo(
     () =>
       buildStarLabViewState({
         starlab: profile.starlab,
-        evolutionId,
-        scenarioId,
-        approvedScenarioIds,
+        ...starlabInteraction,
       }),
-    [approvedScenarioIds, evolutionId, profile.starlab, scenarioId],
+    [profile.starlab, starlabInteraction],
   );
 
   const { flagship: flagshipProjects, tools: toolProjects } = useMemo(
@@ -54,17 +60,25 @@ export function OverviewView({ profile }: OverviewViewProps) {
     [profile.projects],
   );
 
+  const handleSelectEvolution = useCallback((evolutionId: StarLabEvolutionId) => {
+    dispatchStarLab({ type: "select-evolution", evolutionId });
+  }, []);
+
+  const handleSelectScenario = useCallback((scenarioId: string) => {
+    dispatchStarLab({ type: "select-scenario", scenarioId });
+  }, []);
+
+  const handleTriggerFullSync = useCallback(() => {
+    dispatchStarLab({ type: "toggle-full-sync", scenarioId: starlabView.activeScenario.id });
+  }, [starlabView.activeScenario.id]);
+
   const handleApproveGate = useCallback(() => {
-    setApprovedScenarioIds((prev) => {
-      const next = new Set(prev);
-      next.add(starlabView.activeScenario.id);
-      return next;
-    });
-    showToast("Human approval gate confirmed.");
+    dispatchStarLab({ type: "approve-gate", scenarioId: starlabView.activeScenario.id });
+    showToast("Human sign-off confirmed.");
   }, [showToast, starlabView.activeScenario.id]);
 
-  const handleExploreWork = useCallback(() => {
-    navigateToSection("work");
+  const handleExploreFoundation = useCallback(() => {
+    navigateToSection("starlab");
   }, [navigateToSection]);
 
   // Sync URL #hash with scroll position via history.replaceState (never mutating Back history)
@@ -117,13 +131,29 @@ export function OverviewView({ profile }: OverviewViewProps) {
 
   return (
     <>
-      <MagneticHero identity={profile.identity} onExploreWork={handleExploreWork} />
+      <MagneticHero identity={profile.identity} onExploreWork={handleExploreFoundation} />
 
-      {/* Flagship Work: 1. StarLab (Evolution + 3-Layer Signal Architecture), 2. WebPilot */}
+      {/* Operating Foundation: StarLab 4-Layer Closed-Loop Personal Agent OS */}
+      <section
+        id="starlab"
+        aria-labelledby="starlab-stage-heading"
+        className="mt-14 scroll-mt-24 border-t border-[var(--border-subtle)] pt-14 sm:mt-20 sm:pt-16"
+      >
+        <StarLabStage
+          starlab={profile.starlab}
+          view={starlabView}
+          onSelectEvolution={handleSelectEvolution}
+          onSelectScenario={handleSelectScenario}
+          onTriggerFullSync={handleTriggerFullSync}
+          onApproveGate={handleApproveGate}
+        />
+      </section>
+
+      {/* Selected Work: Flagship products built on top of StarLab */}
       <section
         id="work"
         aria-labelledby="flagship-work-heading"
-        className="mt-14 scroll-mt-24 border-t border-[var(--border-subtle)] pt-14 sm:mt-20 sm:pt-16"
+        className="mt-20 scroll-mt-24 border-t border-[var(--border-subtle)] pt-14 sm:mt-24 sm:pt-16"
       >
         <div className="max-w-[58ch] select-text">
           <h2
@@ -133,27 +163,16 @@ export function OverviewView({ profile }: OverviewViewProps) {
             Selected work
           </h2>
           <p className="mt-2 text-body text-[var(--ink-secondary)]">
-            Systems and products built from zero to daily use, starting with the agent operating
-            system I run every day.
+            Products designed, built, and evolved on top of the StarLab operating foundation.
           </p>
         </div>
 
-        <div className="mt-10">
-          <StarLabStage
-            starlab={profile.starlab}
-            view={starlabView}
-            onSelectEvolution={setEvolutionId}
-            onSelectScenario={setScenarioId}
-            onApproveGate={handleApproveGate}
-          />
-        </div>
-
-        {flagshipProjects.map((project) => (
-          <FlagshipExhibit key={project.id} project={project} />
+        {flagshipProjects.map((project, index) => (
+          <FlagshipExhibit key={project.id} project={project} isFirst={index === 0} />
         ))}
       </section>
 
-      {/* Craft & Tools: Focused everyday utilities */}
+      {/* Craft & Tools: Focused everyday utilities built on top of StarLab */}
       <section
         id="tools"
         aria-labelledby="tools-heading"
@@ -167,8 +186,8 @@ export function OverviewView({ profile }: OverviewViewProps) {
             Craft &amp; tools
           </h2>
           <p className="mt-2 text-body text-[var(--ink-secondary)]">
-            Focused macOS and browser utilities built with coding agents to replace everyday
-            friction.
+            Focused macOS and browser utilities built on top of StarLab&apos;s coding workflows and
+            verification checks.
           </p>
         </div>
 
@@ -208,11 +227,13 @@ export function OverviewView({ profile }: OverviewViewProps) {
   );
 }
 
-function FlagshipExhibit({ project }: { project: ProjectItem }) {
+function FlagshipExhibit({ project, isFirst }: { project: ProjectItem; isFirst: boolean }) {
   return (
     <article
       id={project.slug}
-      className="mt-16 grid scroll-mt-24 grid-cols-1 items-center gap-8 border-t border-[var(--border-subtle)] pt-14 lg:mt-20 lg:grid-cols-12 lg:gap-12 lg:pt-16"
+      className={`grid scroll-mt-24 grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12 ${
+        isFirst ? "mt-10" : "mt-16 border-t border-[var(--border-subtle)] pt-14 lg:mt-20 lg:pt-16"
+      }`}
     >
       <div className="select-text lg:col-span-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

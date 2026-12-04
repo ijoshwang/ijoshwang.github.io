@@ -13,12 +13,18 @@ import {
 } from "../studio-view-model";
 
 describe("studio single-page navigation view model", () => {
-  it("exposes three minimal top-level section anchors", () => {
-    expect(PRIMARY_NAV_ITEMS.map((item) => item.id)).toEqual(["work", "thinking", "contact"]);
+  it("exposes four minimal top-level section anchors starting with StarLab foundation", () => {
+    expect(PRIMARY_NAV_ITEMS.map((item) => item.id)).toEqual([
+      "starlab",
+      "work",
+      "thinking",
+      "contact",
+    ]);
   });
 
   it("maps scrolled sections cleanly to active nav items", () => {
     expect(resolveNavForSection("top")).toBeNull();
+    expect(resolveNavForSection("starlab")).toBe("starlab");
     expect(resolveNavForSection("work")).toBe("work");
     expect(resolveNavForSection("tools")).toBe("work");
     expect(resolveNavForSection("thinking")).toBe("thinking");
@@ -27,44 +33,56 @@ describe("studio single-page navigation view model", () => {
 
   it("builds and parses section hash URLs while preserving query parameters", () => {
     expect(buildSectionHashUrl("/", "top")).toBe("/");
+    expect(buildSectionHashUrl("/", "starlab")).toBe("/#starlab");
     expect(buildSectionHashUrl("/", "work")).toBe("/#work");
     expect(buildSectionHashUrl("/", "thinking", "?theme=dark")).toBe("/?theme=dark#thinking");
     expect(buildSectionHashUrl("/", "top", "?theme=dark")).toBe("/?theme=dark");
+    expect(parseSectionHash("#starlab")).toBe("starlab");
     expect(parseSectionHash("#tools")).toBe("tools");
     expect(parseSectionHash("#unknown")).toBe("top");
   });
 
   it("resolves active section from scroll coordinates and bottom boundary", () => {
     const positions = [
-      { id: "work" as const, top: 600 },
-      { id: "tools" as const, top: 1500 },
-      { id: "thinking" as const, top: 2300 },
-      { id: "contact" as const, top: 2900 },
+      { id: "starlab" as const, top: 560 },
+      { id: "work" as const, top: 1400 },
+      { id: "tools" as const, top: 2100 },
+      { id: "thinking" as const, top: 2700 },
+      { id: "contact" as const, top: 3200 },
     ];
 
     expect(
       resolveScrolledSection({
         scrollTop: 50,
         viewportHeight: 900,
-        docHeight: 3400,
+        docHeight: 3700,
         sectionPositions: positions,
       }),
     ).toBe("top");
 
     expect(
       resolveScrolledSection({
-        scrollTop: 700,
+        scrollTop: 500,
         viewportHeight: 900,
-        docHeight: 3400,
+        docHeight: 3700,
+        sectionPositions: positions,
+      }),
+    ).toBe("starlab");
+
+    expect(
+      resolveScrolledSection({
+        scrollTop: 1300,
+        viewportHeight: 900,
+        docHeight: 3700,
         sectionPositions: positions,
       }),
     ).toBe("work");
 
     expect(
       resolveScrolledSection({
-        scrollTop: 2450,
+        scrollTop: 2800,
         viewportHeight: 900,
-        docHeight: 3400,
+        docHeight: 3700,
         sectionPositions: positions,
       }),
     ).toBe("contact");

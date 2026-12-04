@@ -2,8 +2,8 @@ import { ProfileSchema, type Profile } from "./profile-schema";
 import { SITE_URL } from "./site-config";
 
 const rawProfile: Profile = {
-  version: "2.1.0-exhibition",
-  updatedAt: "2026-12-01",
+  version: "2.2.0-foundation",
+  updatedAt: "2026-12-04",
   identity: {
     name: "Josh Wang",
     fullName: "Huijun (Josh) Wang",
@@ -12,7 +12,7 @@ const rawProfile: Profile = {
     availability: "Open to Senior & Staff AI or Full-Stack Roles",
     heroHeadlineLines: ["I'm building my", "Personal Agent OS."],
     heroSubheadline: "An AI builder shipping products and tools, evolving alongside agents.",
-    heroCtaLabel: "Explore work",
+    heroCtaLabel: "Explore StarLab",
     contact: {
       email: "ijoshwang@gmail.com",
       github: "https://github.com/ijoshwang",
@@ -22,14 +22,15 @@ const rawProfile: Profile = {
   },
   starlab: {
     id: "starlab",
+    eyebrow: "Operating foundation",
     name: "StarLab",
     period: "2026 to present",
     tagline:
-      "One shared core for rules, Notion docs, task boards, and permissions across every agent I use.",
+      "A 4-layer closed-loop personal agent OS uniting memory, taste, evals, and authority across every agent I run.",
     summary:
-      "Grok Bot, ChatGPT dot, Codex, and Gemini all enter through one StarLab layer where humans and agents collaborate on living rules, boards, and scoped permissions to drive real daily workflows.",
-    coreLabel: "StarLab Core",
-    coreSublabel: "Human + Agent Collaboration Layer",
+      "Grok Bot, ChatGPT dot, Codex, and Gemini all operate on top of one Git-native Home Repo where memory compounds overnight, independent Judge rubrics verify quality, and human sign-off governs every boundary.",
+    coreLabel: "StarLab Foundation",
+    coreSublabel: "4-Layer Closed-Loop Agent OS",
     evolution: [
       {
         id: "siloed-chats",
@@ -37,24 +38,24 @@ const rawProfile: Profile = {
         title: "Siloed chats",
         detail: "Useful context trapped in separate agent threads with constant manual copy-paste.",
         stageSummary:
-          "Each agent ran in its own closed window. Decisions made in one thread never reached the next tool.",
+          "Each agent ran in its own closed window. Decisions and taste lessons made in one thread never reached the next tool.",
       },
       {
         id: "custom-gateways",
         phase: "02",
         title: "Custom gateways",
-        detail: "Hand-rolled middleware bots that burned tokens and broke whenever models shifted.",
+        detail: "Hand-rolled polling bots that burned tokens and broke whenever models shifted.",
         stageSummary:
-          "Routing every model through custom polling glue created a fragile single bottleneck instead of clarity.",
+          "Routing every model through custom middleware created a fragile bottleneck and noisy write-only automation instead of clarity.",
       },
       {
         id: "shared-context-os",
         phase: "03",
-        title: "StarLab OS",
+        title: "Closed-loop OS",
         detail:
-          "Multiple swappable agents anchored to shared rules, Notion docs, task boards, and explicit permissions.",
+          "Swappable agents anchored to 4 durable layers, overnight self-evolution, independent Judge rubrics, and human sign-off.",
         stageSummary:
-          "Models and agents stay interchangeable at the edge while rules, boards, permissions, and human sign-off stay durable in the center.",
+          "Models stay interchangeable at the edge while memory, skills, evals, authority boundaries, and overnight synthesis compound in the center.",
       },
     ],
     agentEntries: [
@@ -85,79 +86,133 @@ const rawProfile: Profile = {
     ],
     corePillars: [
       {
-        id: "rules",
-        name: "Rules & Docs",
-        detail: "Shared rules, Home Repo & Notion docs",
+        id: "memory",
+        name: "Memory & Context",
+        detail: "2-tier Git-native memory, curated profile & daily logs",
         accent: "indigo",
       },
       {
-        id: "boards",
-        name: "Task Boards",
-        detail: "Live kanban & cross-agent tracking",
+        id: "skills",
+        name: "Skills & Taste",
+        detail: "Repo-tracked skills, standards & explicit veto lessons",
         accent: "teal",
       },
       {
-        id: "permissions",
-        name: "Permissions",
-        detail: "Scoped access & human approval gates",
+        id: "evals",
+        name: "Evals & Verification",
+        detail: "Deterministic checks, Pass/Fail rubrics & fresh-context Judge",
+        accent: "indigo",
+      },
+      {
+        id: "authority",
+        name: "Authority & Boundaries",
+        detail: "Scoped autonomy, worktree isolation & human sign-off gates",
         accent: "amber",
       },
     ],
+    evolutionLoop: {
+      title: "Overnight Self-Evolution Loop",
+      summary:
+        "Two-beat synthesis turns cross-host daily sessions into compounding memory and PR proposals without ever auto-editing main.",
+      beats: [
+        {
+          id: "nightly",
+          cadence: "04:00 HKT nightly",
+          title: "Daily synthesis",
+          detail: "Distills cross-host sessions, commits, and ops into structured daily memory.",
+          accent: "indigo",
+        },
+        {
+          id: "weekly",
+          cadence: "Monday 05:00 HKT",
+          title: "Weekly zoom-out retro",
+          detail: "Surfaces recurring friction to propose skill upgrades or deletions.",
+          accent: "teal",
+        },
+        {
+          id: "judge",
+          cadence: "Fresh-context gate",
+          title: "Independent Judge",
+          detail: "Scores drafts against binary Pass/Fail rubrics in an isolated context.",
+          accent: "indigo",
+        },
+        {
+          id: "sign-off",
+          cadence: "PR & Issue gate",
+          title: "Human sign-off",
+          detail:
+            "Curated memory, taste rules, and skills only land on main after explicit review.",
+          accent: "amber",
+        },
+      ],
+    },
     scenarios: [
       {
-        id: "cross-agent-handoff",
+        id: "parallel-worktree-build",
         indexLabel: "01",
-        shortLabel: "Cross-Agent Handoff",
-        title: "Track one task smoothly across Grok Bot, ChatGPT dot, and Codex",
+        shortLabel: "Parallel Worktree Build",
+        title: "Build isolated features in parallel git worktrees with shared rules and evals",
         summary:
-          "Update priorities on the go in Grok Bot or ChatGPT dot; StarLab updates shared rules and task boards so Codex resumes the exact same work at your desk with zero copy-paste.",
+          "Codex and Gemini read the same Home Repo memory, skills, and coding standards inside isolated git worktrees, running deterministic verification before opening a clean PR for review.",
         flowCaption:
-          "Grok Bot & ChatGPT dot -> StarLab Rules & Task Boards -> Codex resumes live task.",
+          "Codex & Gemini -> Memory, Skills & Evals -> Isolated worktree verified for PR review.",
         accent: "indigo",
-        activeAgentIds: ["grok-bot", "chatgpt-dot", "codex"],
-        activePillarIds: ["rules", "boards"],
-        contextPath: "boards/active-tasks.md",
-        beforeState: "Task changes buried in mobile chats while Codex reads yesterday's plan.",
+        activeAgentIds: ["codex", "gemini"],
+        activePillarIds: ["memory", "skills", "evals", "authority"],
+        activeLoopBeatIds: ["sign-off"],
+        contextPath: "worktrees/feat-branch + scripts/check.py",
+        beforeState:
+          "Agents colliding in one checkout, forgetting taste rules, or shipping unverified diffs.",
         afterState:
-          "Every agent shares one live task board and standing rules, keeping handoffs effortless.",
+          "Parallel worktrees pass deterministic checks cleanly while main stays protected behind PR review.",
         requiresApproval: false,
       },
       {
-        id: "shopping-workflow",
+        id: "overnight-synthesis-judge",
         indexLabel: "02",
-        shortLabel: "Shopping Workflow",
-        title: "Coordinate household shopping rules, then pause for human sign-off",
+        shortLabel: "Overnight Synthesis & Judge Gate",
+        title: "Synthesize daily work at 04:00 HKT and verify with a fresh-context Judge",
         summary:
-          "Shared shopping docs and standing preferences inside StarLab guide ChatGPT dot and Grok Bot to build the shortlist, then halt cleanly at the permissions gate before money moves.",
+          "Nightly 04:00 HKT synthesis distills cross-host sessions into daily logs and Monday 05:00 HKT retros find recurring friction. An independent Judge scores drafts on binary Pass/Fail rubrics before queuing a PR for human sign-off.",
         flowCaption:
-          "ChatGPT dot & Grok Bot -> StarLab Rules & Permissions -> Paused at human sign-off.",
+          "04:00 HKT nightly & Monday 05:00 HKT retro -> Fresh-context Judge -> PR paused for human sign-off.",
+        accent: "teal",
+        activeAgentIds: ["codex", "gemini"],
+        activePillarIds: ["memory", "skills", "evals", "authority"],
+        activeLoopBeatIds: ["nightly", "weekly", "judge", "sign-off"],
+        contextPath: "memory/daily/ + evals/judge-rubric.md",
+        beforeState:
+          "Hard-won lessons evaporated after each session, or unattended loops drifted without quality checks.",
+        afterState:
+          "Daily log passed fresh-context Judge rubrics; weekly rule proposal paused for your PR sign-off.",
+        requiresApproval: true,
+        gateActionLabel: "Approve PR proposal",
+        gateApprovedNote:
+          "Approved by you. Curated taste rule merged via PR; daily memory keeps compounding.",
+      },
+      {
+        id: "scoped-life-ops-signoff",
+        indexLabel: "03",
+        shortLabel: "Scoped Life Ops & Human Sign-Off",
+        title:
+          "Run scoped daily ops across mobile and cloud agents, pausing before irreversible actions",
+        summary:
+          "Grok Bot and ChatGPT dot coordinate inbox triage, reading queues, and household ops using scoped Notion workflows and standing rules, halting cleanly at the authority gate whenever money or external sends are involved.",
+        flowCaption:
+          "Grok Bot & ChatGPT dot -> Memory & Authority -> Paused at human sign-off gate.",
         accent: "amber",
         activeAgentIds: ["grok-bot", "chatgpt-dot"],
-        activePillarIds: ["rules", "permissions"],
-        contextPath: "workflows/shopping-list.md",
-        beforeState: "Scattered household messages and forgotten restock reminders.",
-        afterState: "Shortlist prepared from shared rules; order paused for your explicit click.",
-        requiresApproval: true,
-        gateActionLabel: "Approve order",
-        gateApprovedNote: "Approved by you. Order released and logged to the shared Notion list.",
-      },
-      {
-        id: "expense-tracking",
-        indexLabel: "03",
-        shortLabel: "Expense Tracking",
-        title: "Track bills with scoped read-only permissions and quiet ledgers",
-        summary:
-          "Least-privilege permissions govern statement intake into StarLab's shared financial docs and rules, logging routine bills quietly and surfacing only anomalies for human review.",
-        flowCaption:
-          "Scoped intake via ChatGPT dot & Gemini -> StarLab Permissions & Rules -> Quiet ledger sync.",
-        accent: "teal",
-        activeAgentIds: ["chatgpt-dot", "gemini"],
-        activePillarIds: ["permissions", "rules"],
-        contextPath: "ledger/monthly-expenses.json",
-        beforeState: "Manual bill logging or handing broad financial credentials to an open chat.",
+        activePillarIds: ["memory", "authority"],
+        activeLoopBeatIds: ["sign-off"],
+        contextPath: "ops/scoped-workflows + authority-gate",
+        beforeState:
+          "Scattered mobile chats or granting broad credentials to an unsupervised assistant.",
         afterState:
-          "Scoped read-only rules reconciled 14 bills quietly; 1 unusual charge surfaced for review.",
-        requiresApproval: false,
+          "Routine ops reconciled quietly under least-privilege rules; external action paused for your click.",
+        requiresApproval: true,
+        gateActionLabel: "Approve action",
+        gateApprovedNote:
+          "Approved by you. Scoped action released and logged cleanly to shared records.",
       },
     ],
   },

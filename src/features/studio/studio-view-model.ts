@@ -1,7 +1,7 @@
 export type ThemeMode = "light" | "dark";
 export type SurfaceMode = "human" | "agent";
-export type SectionId = "top" | "work" | "tools" | "thinking" | "contact";
-export type NavSectionId = "work" | "thinking" | "contact";
+export type SectionId = "top" | "starlab" | "work" | "tools" | "thinking" | "contact";
+export type NavSectionId = "starlab" | "work" | "thinking" | "contact";
 
 export interface NavItem {
   id: NavSectionId;
@@ -10,12 +10,14 @@ export interface NavItem {
 }
 
 export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
+  { id: "starlab", label: "StarLab", href: "/#starlab" },
   { id: "work", label: "Work", href: "/#work" },
   { id: "thinking", label: "Thinking", href: "/#thinking" },
   { id: "contact", label: "Contact", href: "/#contact" },
 ];
 
 export function resolveNavForSection(section: SectionId): NavSectionId | null {
+  if (section === "starlab") return "starlab";
   if (section === "work" || section === "tools") return "work";
   if (section === "thinking") return "thinking";
   if (section === "contact") return "contact";
@@ -34,6 +36,7 @@ export function buildSectionHashUrl(pathname: string, section: SectionId, search
 export function parseSectionHash(hash: string): SectionId {
   const normalized = hash.replace(/^#/, "").toLowerCase();
   if (
+    normalized === "starlab" ||
     normalized === "work" ||
     normalized === "tools" ||
     normalized === "thinking" ||

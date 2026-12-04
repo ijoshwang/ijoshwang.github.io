@@ -7,8 +7,10 @@ import {
   ArrowRight,
   BookOpen,
   Check,
+  Database,
   FileText,
-  Kanban,
+  RefreshCw,
+  Scale,
   ShieldCheck,
   Unlink,
 } from "lucide-react";
@@ -19,13 +21,19 @@ import type {
   StarLabEvolutionId,
   StarLabScenario,
 } from "@/domain/profile-schema";
-import { getAccentTokens, type StarLabViewState } from "./starlab-view-model";
+import {
+  getAccentTokens,
+  getEvolutionPalette,
+  type StarLabGeometryKey,
+  type StarLabViewState,
+} from "./starlab-view-model";
 
 export interface StarLabStageProps {
   starlab: Profile["starlab"];
   view: StarLabViewState;
   onSelectEvolution: (evolutionId: StarLabEvolutionId) => void;
   onSelectScenario: (scenarioId: string) => void;
+  onTriggerFullSync: () => void;
   onApproveGate: () => void;
 }
 
@@ -70,12 +78,6 @@ interface CoreRipple {
   id: number;
   color: string;
   delay: number;
-}
-
-interface EvolutionPalette {
-  color: string;
-  soft: string;
-  border: string;
 }
 
 const UPPER_TRACE_SPECS: Record<StarLabAgentEntryId, UpperTraceSpec> = {
@@ -127,7 +129,7 @@ const LOWER_TRACE_SPECS: readonly LowerTraceSpec[] = [
   },
 ];
 
-const HANDOFF_GEOMETRY: GeometryPreset = {
+const WORKTREE_BUILD_GEOMETRY: GeometryPreset = {
   outerPolygon: "M 90 46 L 104 76 L 134 90 L 104 104 L 90 134 L 76 104 L 46 90 L 76 76 Z",
   innerPolygon: "M 107 73 L 104 90 L 107 107 L 90 104 L 73 107 L 76 90 L 73 73 L 90 76 Z",
   orbitA: { rx: 66, ry: 26, rotate: -32 },
@@ -154,15 +156,6 @@ const GATE_APPROVED_GEOMETRY: GeometryPreset = {
   innerRotate: 45,
 };
 
-const EXPENSE_LEDGER_GEOMETRY: GeometryPreset = {
-  outerPolygon: "M 90 46 L 122 58 L 134 90 L 122 122 L 90 134 L 58 122 L 46 90 L 58 58 Z",
-  innerPolygon: "M 90 66 L 108 72 L 114 90 L 108 108 L 90 114 L 72 108 L 66 90 L 72 72 Z",
-  orbitA: { rx: 70, ry: 20, rotate: -42 },
-  orbitB: { rx: 60, ry: 26, rotate: 46 },
-  dialAngle: 120,
-  innerRotate: -15,
-};
-
 const FULL_SYNC_GEOMETRY: GeometryPreset = {
   outerPolygon: "M 90 38 L 107 73 L 142 90 L 107 107 L 90 142 L 73 107 L 38 90 L 73 73 Z",
   innerPolygon: "M 122 58 L 106 90 L 122 122 L 90 106 L 58 122 L 74 90 L 58 58 L 90 74 Z",
@@ -187,44 +180,12 @@ const COLOR_TRANSITION_STYLE = {
   transitionTimingFunction: "var(--ease-craft)",
 };
 
-function getEvolutionPalette(id: StarLabEvolutionId): EvolutionPalette {
-  if (id === "siloed-chats") {
-    return {
-      color: "var(--accent-danger)",
-      soft: "var(--accent-danger-soft)",
-      border: "var(--accent-danger-border)",
-    };
-  }
-  if (id === "custom-gateways") {
-    return {
-      color: "var(--accent-os)",
-      soft: "var(--accent-os-soft)",
-      border: "var(--accent-os-border)",
-    };
-  }
-  return {
-    color: "var(--accent-coding)",
-    soft: "var(--accent-coding-soft)",
-    border: "var(--accent-coding-border)",
-  };
-}
-
-function resolveCoreGeometry(
-  scenario: StarLabScenario,
-  isGateApproved: boolean,
-  isFullSync: boolean,
-): GeometryPreset {
-  if (isFullSync) {
-    return FULL_SYNC_GEOMETRY;
-  }
-  if (scenario.requiresApproval) {
-    return isGateApproved ? GATE_APPROVED_GEOMETRY : GATE_PENDING_GEOMETRY;
-  }
-  if (scenario.accent === "teal") {
-    return EXPENSE_LEDGER_GEOMETRY;
-  }
-  return HANDOFF_GEOMETRY;
-}
+const GEOMETRY_PRESETS: Record<StarLabGeometryKey, GeometryPreset> = {
+  "worktree-flow": WORKTREE_BUILD_GEOMETRY,
+  "gate-pending": GATE_PENDING_GEOMETRY,
+  "gate-approved": GATE_APPROVED_GEOMETRY,
+  "full-sync": FULL_SYNC_GEOMETRY,
+};
 
 function AgentEntryGlyph({
   id,
@@ -338,11 +299,14 @@ function AgentEntryGlyph({
 
 function CorePillarGlyph({ id, color }: { id: StarLabCorePillarId; color: string }) {
   const iconStyle = { color };
-  if (id === "rules") {
+  if (id === "memory") {
+    return <Database className="h-3.5 w-3.5 shrink-0" style={iconStyle} aria-hidden="true" />;
+  }
+  if (id === "skills") {
     return <BookOpen className="h-3.5 w-3.5 shrink-0" style={iconStyle} aria-hidden="true" />;
   }
-  if (id === "boards") {
-    return <Kanban className="h-3.5 w-3.5 shrink-0" style={iconStyle} aria-hidden="true" />;
+  if (id === "evals") {
+    return <Scale className="h-3.5 w-3.5 shrink-0" style={iconStyle} aria-hidden="true" />;
   }
   return <ShieldCheck className="h-3.5 w-3.5 shrink-0" style={iconStyle} aria-hidden="true" />;
 }
@@ -352,13 +316,13 @@ export function StarLabStage({
   view,
   onSelectEvolution,
   onSelectScenario,
+  onTriggerFullSync,
   onApproveGate,
 }: StarLabStageProps) {
   const prefersReducedMotion = useReducedMotion() ?? false;
   const uid = useId().replace(/:/g, "");
   const coreGradientId = `starlab-core-grad-${uid}`;
 
-  const [syncScenarioId, setSyncScenarioId] = useState<string | null>(null);
   const [syncSpins, setSyncSpins] = useState(0);
   const [upperPulses, setUpperPulses] = useState<readonly UpperSignalPulse[]>([]);
   const [lowerPulses, setLowerPulses] = useState<readonly LowerSignalPulse[]>([]);
@@ -376,8 +340,7 @@ export function StarLabStage({
     return id;
   }, []);
 
-  const isFullSync =
-    view.activeEvolution.id === "shared-context-os" && syncScenarioId === view.activeScenario.id;
+  const isFullSync = view.isFullSync;
 
   const fireScenarioPulses = useCallback(
     (scenario: StarLabScenario) => {
@@ -428,7 +391,6 @@ export function StarLabStage({
 
   const handleSelectEvolution = useCallback(
     (evolutionId: StarLabEvolutionId) => {
-      setSyncScenarioId(null);
       if (evolutionId !== "shared-context-os") {
         setUpperPulses([]);
         setLowerPulses([]);
@@ -471,7 +433,6 @@ export function StarLabStage({
 
   const handleSelectScenario = useCallback(
     (scenario: StarLabScenario) => {
-      setSyncScenarioId(null);
       onSelectScenario(scenario.id);
       fireScenarioPulses(scenario);
     },
@@ -506,7 +467,7 @@ export function StarLabStage({
   );
 
   const handleFullSystemSync = useCallback(() => {
-    setSyncScenarioId(view.activeScenario.id);
+    onTriggerFullSync();
     setSyncSpins((spins) => spins + 1);
 
     if (prefersReducedMotion) return;
@@ -536,16 +497,15 @@ export function StarLabStage({
     setUpperPulses((prev) => [...prev.slice(-4), ...batchUpper]);
     setRipples((prev) => [...prev.slice(-3), ...batchRipples]);
     setLowerPulses((prev) => [...prev.slice(-3), ...batchLower]);
-  }, [allocateId, prefersReducedMotion, view.activeScenario.id, view.agentEntries, view.scenarios]);
+  }, [allocateId, onTriggerFullSync, prefersReducedMotion, view.agentEntries, view.scenarios]);
 
   const handleApproveGate = useCallback(() => {
-    setSyncScenarioId(null);
     onApproveGate();
 
     if (prefersReducedMotion) return;
 
     const approvedColor = "var(--accent-shared)";
-    const activeIndex = view.scenarios.findIndex((item) => item.id === view.activeScenario.id);
+    const activeIndex = view.activeScenarioIndex;
 
     setRipples((prev) => [
       ...prev.slice(-4),
@@ -564,7 +524,7 @@ export function StarLabStage({
         },
       ]);
     }
-  }, [allocateId, onApproveGate, prefersReducedMotion, view.activeScenario.id, view.scenarios]);
+  }, [allocateId, onApproveGate, prefersReducedMotion, view.activeScenarioIndex]);
 
   const removeUpperPulse = useCallback((pulseId: number) => {
     setUpperPulses((prev) => prev.filter((item) => item.id !== pulseId));
@@ -578,7 +538,7 @@ export function StarLabStage({
     setRipples((prev) => prev.filter((item) => item.id !== rippleId));
   }, []);
 
-  const activeGeometry = resolveCoreGeometry(view.activeScenario, view.isGateApproved, isFullSync);
+  const activeGeometry = GEOMETRY_PRESETS[view.geometryKey];
   const coreAccent = isFullSync ? "var(--accent-coding)" : view.activeTokens.color;
   const coreAccentSoft = isFullSync ? "var(--accent-coding-soft)" : view.activeTokens.soft;
   const coreAccentBorder = isFullSync ? "var(--accent-coding-border)" : view.activeTokens.border;
@@ -594,10 +554,6 @@ export function StarLabStage({
     ? 0
     : activeGeometry.dialAngle + (isFullSync ? syncSpins * 60 : 0);
 
-  const activeScenarioIndex = view.scenarios.findIndex(
-    (scenario) => scenario.id === view.activeScenario.id,
-  );
-
   const stageAmbientBackground =
     view.activeEvolution.id === "siloed-chats"
       ? "radial-gradient(56% 72% at 50% 42%, color-mix(in srgb, var(--accent-danger) 9%, transparent), transparent 72%)"
@@ -608,10 +564,14 @@ export function StarLabStage({
           : `radial-gradient(56% 72% at 50% 48%, color-mix(in srgb, ${coreAccent} 12%, transparent), transparent 72%)`;
 
   return (
-    <section aria-labelledby="starlab-stage-heading" className="select-text">
-      {/* Editorial Section Header */}
+    <div className="select-text">
+      {/* Editorial Operating Foundation Header */}
       <div className="max-w-[68ch] select-text">
-        <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
+        <p className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--accent-coding)] uppercase">
+          {starlab.eyebrow}
+        </p>
+
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
           <h2
             id="starlab-stage-heading"
             className="font-display text-heading font-semibold tracking-[-0.03em] text-[var(--ink-primary)]"
@@ -1088,7 +1048,7 @@ export function StarLabStage({
 
                 <div className="relative z-10 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3.5">
                   {view.agentEntries.map((item) => {
-                    const isLit = item.isActive || isFullSync;
+                    const isLit = item.isLit;
 
                     return (
                       <div
@@ -1149,7 +1109,7 @@ export function StarLabStage({
                 <div className="relative h-[54px] w-full sm:h-[78px]">
                   {view.agentEntries.map((item) => {
                     const spec = UPPER_TRACE_SPECS[item.entry.id];
-                    const isLit = item.isActive || isFullSync;
+                    const isLit = item.isLit;
 
                     return (
                       <span
@@ -1176,7 +1136,7 @@ export function StarLabStage({
                   >
                     {view.agentEntries.map((item) => {
                       const spec = UPPER_TRACE_SPECS[item.entry.id];
-                      const isLit = item.isActive || isFullSync;
+                      const isLit = item.isLit;
 
                       return (
                         <g key={`upper-trace-${item.entry.id}`}>
@@ -1255,7 +1215,7 @@ export function StarLabStage({
 
                   {view.agentEntries.map((item) => {
                     const spec = UPPER_TRACE_SPECS[item.entry.id];
-                    const isLit = item.isActive || isFullSync;
+                    const isLit = item.isLit;
 
                     return (
                       <span
@@ -1287,39 +1247,25 @@ export function StarLabStage({
                   {/* Quiet Layer 2 Header */}
                   <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
                     <span className="font-mono text-xs text-[var(--ink-muted)] select-text">
-                      Layer 2 · {starlab.coreLabel} · Human + Agent Collaboration
+                      Layer 2 · {starlab.coreLabel} · 4-Layer Closed-Loop Core
                     </span>
                     <span
                       className="craft-color font-mono text-xs select-text"
-                      style={{
-                        color: isFullSync
-                          ? "var(--accent-coding)"
-                          : view.isGatePending
-                            ? "var(--accent-os)"
-                            : view.isGateApproved
-                              ? "var(--accent-shared)"
-                              : "var(--ink-muted)",
-                      }}
+                      style={{ color: view.coreStatusColor }}
                     >
-                      {isFullSync
-                        ? "Full-system sync across all layers"
-                        : view.isGatePending
-                          ? "Paused at permissions gate"
-                          : view.isGateApproved
-                            ? "Human sign-off confirmed"
-                            : "Select core orb to sync all layers"}
+                      {view.coreStatusLabel}
                     </span>
                   </div>
 
-                  {/* Unified Core Orb + 3 Core Design Pillars */}
-                  <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-[260px_1fr] lg:gap-6">
+                  {/* Unified Core Orb + 4 Foundational Layers */}
+                  <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-[240px_1fr] lg:gap-6">
                     {/* Clickable Living Morphing Geometric Core */}
                     <div className="flex flex-col items-center text-center">
                       <motion.button
                         type="button"
                         onClick={handleFullSystemSync}
                         aria-pressed={isFullSync}
-                        aria-label={`${starlab.coreLabel}: trigger full-system sync pulse across all three architecture layers`}
+                        aria-label={`${starlab.coreLabel}: trigger full-system sync pulse across all four foundational layers`}
                         title="Trigger full-system sync"
                         whileHover={prefersReducedMotion ? undefined : { scale: 1.035 }}
                         whileTap={prefersReducedMotion ? undefined : { scale: 0.955 }}
@@ -1549,14 +1495,14 @@ export function StarLabStage({
                       </div>
                     </div>
 
-                    {/* 3 Internal StarLab Core Pillars */}
+                    {/* 4 Foundational StarLab Core Layers */}
                     <div className="border-t border-[var(--border-subtle)] pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
                       <div className="mb-2.5 font-mono text-xs text-[var(--ink-muted)] select-text">
-                        Core design pillars
+                        4 foundational layers
                       </div>
-                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                         {view.corePillars.map((item) => {
-                          const isLit = item.isActive || isFullSync;
+                          const isLit = item.isLit;
                           const gateShadow = item.isGatePending
                             ? "0 0 0 1px color-mix(in srgb, var(--accent-os) 22%, transparent), 0 10px 22px -12px color-mix(in srgb, var(--accent-os) 55%, transparent)"
                             : item.isGateApproved
@@ -1634,31 +1580,93 @@ export function StarLabStage({
                       </div>
                     </div>
                   </div>
+
+                  {/* Closed-Loop Overnight Self-Evolution Strip */}
+                  <div className="mt-5 border-t border-[var(--border-subtle)] pt-4 select-text">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div className="inline-flex items-center gap-2">
+                        <RefreshCw
+                          className="h-3.5 w-3.5 shrink-0 text-[var(--accent-shared)]"
+                          aria-hidden="true"
+                        />
+                        <span className="font-mono text-xs font-medium text-[var(--ink-primary)]">
+                          {starlab.evolutionLoop.title}
+                        </span>
+                      </div>
+                      <span className="text-xs text-[var(--ink-muted)]">
+                        {starlab.evolutionLoop.summary}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                      {view.loopBeats.map((item) => {
+                        const isLit = item.isLit;
+                        return (
+                          <div
+                            key={item.beat.id}
+                            className="craft-color relative flex min-w-0 flex-col justify-between rounded-[12px] border px-3 py-2.5 select-text"
+                            style={{
+                              borderColor: isLit ? item.tokens.border : "var(--border-subtle)",
+                              backgroundColor: isLit
+                                ? `color-mix(in srgb, ${item.tokens.soft} 52%, var(--surface-elevated))`
+                                : "color-mix(in srgb, var(--surface-subtle) 65%, var(--surface-elevated))",
+                            }}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span
+                                className="craft-color font-mono text-[11px] font-medium"
+                                style={{
+                                  color: isLit ? item.tokens.color : "var(--ink-muted)",
+                                }}
+                              >
+                                {item.beat.cadence}
+                              </span>
+                              <span
+                                aria-hidden="true"
+                                className="craft-color h-1.5 w-1.5 shrink-0 rounded-full"
+                                style={{
+                                  backgroundColor: isLit
+                                    ? item.tokens.color
+                                    : "var(--border-strong)",
+                                }}
+                              />
+                            </div>
+                            <div
+                              className="mt-1.5 font-display text-xs font-semibold tracking-[-0.01em]"
+                              style={{
+                                color: isLit ? "var(--ink-primary)" : "var(--ink-secondary)",
+                              }}
+                            >
+                              {item.beat.title}
+                            </div>
+                            <p className="mt-1 text-[11px] leading-relaxed text-[var(--ink-muted)]">
+                              {item.beat.detail}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </div>
 
                 {/* LOWER CURVED SVG SIGNAL TRACES: Layer 2 -> Layer 3 */}
                 <div className="relative h-[48px] w-full sm:h-[74px]">
-                  {view.scenarios.slice(0, LOWER_TRACE_SPECS.length).map((scenario, index) => {
-                    const spec = LOWER_TRACE_SPECS[index];
+                  {view.scenarioItems.slice(0, LOWER_TRACE_SPECS.length).map((item) => {
+                    const spec = LOWER_TRACE_SPECS[item.index];
                     if (!spec) return null;
-
-                    const isSelected = index === activeScenarioIndex;
-                    const isLit = isSelected || isFullSync;
-                    const effectiveTokens =
-                      isSelected && view.isGateApproved
-                        ? getAccentTokens("teal")
-                        : getAccentTokens(scenario.accent);
 
                     return (
                       <span
-                        key={`lower-top-pin-${scenario.id}`}
+                        key={`lower-top-pin-${item.scenario.id}`}
                         aria-hidden="true"
                         className="craft-color pointer-events-none absolute -top-[3.5px] z-20 hidden h-[7px] w-[7px] -translate-x-1/2 rounded-full border sm:block"
                         style={{
                           left: spec.topPinLeftPercent,
-                          borderColor: isLit ? effectiveTokens.color : "var(--border-strong)",
-                          backgroundColor: isLit
-                            ? effectiveTokens.color
+                          borderColor: item.isLit
+                            ? item.effectiveTokens.color
+                            : "var(--border-strong)",
+                          backgroundColor: item.isLit
+                            ? item.effectiveTokens.color
                             : "var(--surface-elevated)",
                         }}
                       />
@@ -1671,20 +1679,12 @@ export function StarLabStage({
                     preserveAspectRatio="none"
                     className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
                   >
-                    {view.scenarios.slice(0, LOWER_TRACE_SPECS.length).map((scenario, index) => {
-                      const spec = LOWER_TRACE_SPECS[index];
+                    {view.scenarioItems.slice(0, LOWER_TRACE_SPECS.length).map((item) => {
+                      const spec = LOWER_TRACE_SPECS[item.index];
                       if (!spec) return null;
 
-                      const isSelected = index === activeScenarioIndex;
-                      const isLit = isSelected || isFullSync;
-                      const isPaused = isSelected && view.isGatePending && !isFullSync;
-                      const effectiveTokens =
-                        isSelected && view.isGateApproved
-                          ? getAccentTokens("teal")
-                          : getAccentTokens(scenario.accent);
-
                       return (
-                        <g key={`lower-trace-${scenario.id}`}>
+                        <g key={`lower-trace-${item.scenario.id}`}>
                           <path
                             d={spec.tracePath}
                             fill="none"
@@ -1698,12 +1698,12 @@ export function StarLabStage({
                             fill="none"
                             strokeWidth={2}
                             strokeLinecap="round"
-                            strokeDasharray={isPaused ? "6 5" : undefined}
+                            strokeDasharray={item.isPaused ? "6 5" : undefined}
                             vectorEffect="non-scaling-stroke"
                             style={{
                               ...COLOR_TRANSITION_STYLE,
-                              stroke: effectiveTokens.color,
-                              opacity: isLit ? (prefersReducedMotion ? 0.88 : 0.72) : 0,
+                              stroke: item.effectiveTokens.color,
+                              opacity: item.isLit ? (prefersReducedMotion ? 0.88 : 0.72) : 0,
                             }}
                           />
                         </g>
@@ -1761,30 +1761,25 @@ export function StarLabStage({
                       })}
                   </svg>
 
-                  {view.scenarios.slice(0, LOWER_TRACE_SPECS.length).map((scenario, index) => {
-                    const spec = LOWER_TRACE_SPECS[index];
+                  {view.scenarioItems.slice(0, LOWER_TRACE_SPECS.length).map((item) => {
+                    const spec = LOWER_TRACE_SPECS[item.index];
                     if (!spec) return null;
-
-                    const isSelected = index === activeScenarioIndex;
-                    const isLit = isSelected || isFullSync;
-                    const effectiveTokens =
-                      isSelected && view.isGateApproved
-                        ? getAccentTokens("teal")
-                        : getAccentTokens(scenario.accent);
 
                     return (
                       <span
-                        key={`lower-bottom-pin-${scenario.id}`}
+                        key={`lower-bottom-pin-${item.scenario.id}`}
                         aria-hidden="true"
                         className="craft-color pointer-events-none absolute -bottom-[3.5px] z-20 hidden h-[7px] w-[7px] -translate-x-1/2 rounded-full border sm:block"
                         style={{
                           left: spec.bottomPinLeftPercent,
-                          borderColor: isLit ? effectiveTokens.color : "var(--border-strong)",
-                          backgroundColor: isLit
-                            ? effectiveTokens.color
+                          borderColor: item.isLit
+                            ? item.effectiveTokens.color
+                            : "var(--border-strong)",
+                          backgroundColor: item.isLit
+                            ? item.effectiveTokens.color
                             : "var(--surface-elevated)",
-                          boxShadow: isLit
-                            ? `0 0 10px color-mix(in srgb, ${effectiveTokens.color} 75%, transparent)`
+                          boxShadow: item.isLit
+                            ? `0 0 10px color-mix(in srgb, ${item.effectiveTokens.color} 75%, transparent)`
                             : "none",
                         }}
                       />
@@ -1792,18 +1787,14 @@ export function StarLabStage({
                   })}
                 </div>
 
-                {/* LAYER 3: Derived scenarios (Interactive Tactile Scenario Keys) */}
+                {/* LAYER 3: Foundational scenarios (Interactive Tactile Scenario Keys) */}
                 <div
                   role="tablist"
-                  aria-label="StarLab derived scenarios"
+                  aria-label="StarLab foundational scenarios"
                   className="relative z-10 grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3.5"
                 >
-                  {view.scenarios.map((scenario, index) => {
-                    const isSelected = scenario.id === view.activeScenario.id;
-                    const effectiveTokens =
-                      isSelected && view.isGateApproved
-                        ? getAccentTokens("teal")
-                        : getAccentTokens(scenario.accent);
+                  {view.scenarioItems.map((item) => {
+                    const { scenario, index, isSelected, effectiveTokens } = item;
 
                     return (
                       <motion.button
@@ -1895,7 +1886,7 @@ export function StarLabStage({
 
                 <div className="mt-2.5 flex flex-wrap items-baseline justify-between gap-2">
                   <span className="font-mono text-xs text-[var(--ink-muted)] select-text">
-                    Layer 3 · Derived scenarios
+                    Layer 3 · Foundational scenarios
                   </span>
                   <span className="hidden font-mono text-xs text-[var(--ink-muted)] select-text sm:inline">
                     Select a scenario to trace signal flow
@@ -2006,7 +1997,7 @@ export function StarLabStage({
                         className="craft-color font-mono text-xs font-medium"
                         style={{ color: view.activeTokens.color }}
                       >
-                        {view.isGateApproved ? "Approved state" : "With StarLab"}
+                        {view.displayAfterLabel}
                       </div>
                       <p className="mt-1 text-sm leading-relaxed text-[var(--ink-primary)]">
                         {view.displayAfterState}
@@ -2019,6 +2010,6 @@ export function StarLabStage({
           )}
         </AnimatePresence>
       </div>
-    </section>
+    </div>
   );
 }
