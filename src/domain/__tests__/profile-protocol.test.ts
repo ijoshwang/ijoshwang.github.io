@@ -47,8 +47,9 @@ describe("profile single source of truth", () => {
     expect(parsed.designNotes).toHaveLength(3);
   });
 
-  it("curates StarLab 3-layer flagship plus WebPilot, COMET, and Snap without listing the site itself", () => {
+  it("curates StarLab 4-layer Operating Foundation plus WebPilot, COMET, and Snap without listing the site itself", () => {
     expect(PROFILE.starlab.id).toBe("starlab");
+    expect(PROFILE.starlab.eyebrow).toBe("Operating foundation");
     expect(PROFILE.starlab.evolution).toHaveLength(3);
     expect(PROFILE.starlab.agentEntries.map((entry) => entry.name)).toEqual([
       "Grok Bot",
@@ -57,14 +58,27 @@ describe("profile single source of truth", () => {
       "Gemini",
     ]);
     expect(PROFILE.starlab.corePillars.map((pillar) => pillar.id)).toEqual([
-      "rules",
-      "boards",
-      "permissions",
+      "memory",
+      "skills",
+      "evals",
+      "authority",
+    ]);
+    expect(PROFILE.starlab.corePillars.map((pillar) => pillar.name)).toEqual([
+      "Memory & Context",
+      "Skills & Taste",
+      "Evals & Verification",
+      "Authority & Boundaries",
+    ]);
+    expect(PROFILE.starlab.evolutionLoop.beats.map((beat) => beat.id)).toEqual([
+      "nightly",
+      "weekly",
+      "judge",
+      "sign-off",
     ]);
     expect(PROFILE.starlab.scenarios.map((s) => s.id)).toEqual([
-      "cross-agent-handoff",
-      "shopping-workflow",
-      "expense-tracking",
+      "parallel-worktree-build",
+      "overnight-synthesis-judge",
+      "scoped-life-ops-signoff",
     ]);
 
     expect(PROFILE.projects.map((p) => p.id)).toEqual(["webpilot", "comet", "snap"]);
@@ -78,19 +92,29 @@ describe("profile single source of truth", () => {
     expect(PROFILE.projects.some((p) => p.id === "ijoshwang-site")).toBe(false);
   });
 
-  it("exports /llms.txt with StarLab 3-layer architecture, public agent entries, and works", () => {
+  it("exports /llms.txt with StarLab 4-layer foundation, overnight evolution loop, public agent entries, and works", () => {
     const llms = formatLlmsTxt(PROFILE);
 
     expect(llms).toContain("# Huijun (Josh) Wang | AI Builder & Full-Stack Systems Engineer");
-    expect(llms).toContain("## Flagship Work: StarLab");
+    expect(llms).toContain("## Operating Foundation: StarLab");
     expect(llms).toContain("### Agent Entries");
-    expect(llms).toContain("### StarLab Core Design");
+    expect(llms).toContain("### 4-Layer Architecture");
+    expect(llms).toContain("Memory & Context");
+    expect(llms).toContain("Skills & Taste");
+    expect(llms).toContain("Evals & Verification");
+    expect(llms).toContain("Authority & Boundaries");
+    expect(llms).toContain("### Overnight Self-Evolution Loop");
+    expect(llms).toContain("04:00 HKT");
+    expect(llms).toContain("Monday 05:00 HKT");
+    expect(llms).toContain("Independent Judge");
     expect(llms).toContain("Grok Bot");
     expect(llms).toContain("ChatGPT dot");
     expect(llms).toContain("Codex");
     expect(llms).toContain("Gemini");
-    expect(llms).toContain("Shopping Workflow");
-    expect(llms).toContain("Expense Tracking");
+    expect(llms).toContain("Parallel Worktree Build");
+    expect(llms).toContain("Overnight Synthesis & Judge Gate");
+    expect(llms).toContain("Scoped Life Ops & Human Sign-Off");
+    expect(llms).toContain("## Products Built on StarLab");
     expect(llms).toContain("WebPilot");
     expect(llms).toContain("COMET");
     expect(llms).toContain("Snap");
@@ -99,6 +123,7 @@ describe("profile single source of truth", () => {
     expect(llms).not.toContain("## Education");
     expect(llms).not.toMatch(PERSONAL_PHONE_PATTERN);
     expect(llms).not.toContain("—");
+    expect(llms).not.toMatch(/\bSpec #\d+\b/i);
   });
 
   it("detects a synthetic phone number with or without formatting", () => {
