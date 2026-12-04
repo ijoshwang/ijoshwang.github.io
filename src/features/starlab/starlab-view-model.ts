@@ -25,8 +25,70 @@ export interface EvolutionPalette {
   border: string;
 }
 
-export type StarLabGeometryKey =
-  "full-sync" | "gate-pending" | "gate-approved" | "loop-verified" | "worktree-flow";
+export type StarLabGeometryKey = "full-sync" | "gate-pending" | "gate-approved" | "worktree-flow";
+
+export interface StarLabInteractionState {
+  evolutionId: StarLabEvolutionId;
+  scenarioId: string;
+  approvedScenarioIds: ReadonlySet<string>;
+  fullSyncScenarioId: string | null;
+}
+
+export type StarLabInteractionAction =
+  | { type: "select-evolution"; evolutionId: StarLabEvolutionId }
+  | { type: "select-scenario"; scenarioId: string }
+  | { type: "toggle-full-sync"; scenarioId?: string }
+  | { type: "approve-gate"; scenarioId?: string };
+
+export function createInitialStarLabInteractionState(
+  starlab: Profile["starlab"],
+): StarLabInteractionState {
+  return {
+    evolutionId: "shared-context-os",
+    scenarioId: starlab.scenarios[0]?.id ?? "parallel-worktree-build",
+    approvedScenarioIds: new Set<string>(),
+    fullSyncScenarioId: null,
+  };
+}
+
+export function reduceStarLabInteraction(
+  state: StarLabInteractionState,
+  action: StarLabInteractionAction,
+): StarLabInteractionState {
+  switch (action.type) {
+    case "select-evolution":
+      return {
+        ...state,
+        evolutionId: action.evolutionId,
+        fullSyncScenarioId: null,
+      };
+    case "select-scenario":
+      return {
+        ...state,
+        scenarioId: action.scenarioId,
+        fullSyncScenarioId: null,
+      };
+    case "toggle-full-sync": {
+      const targetScenarioId = action.scenarioId ?? state.scenarioId;
+      return {
+        ...state,
+        fullSyncScenarioId: state.fullSyncScenarioId === targetScenarioId ? null : targetScenarioId,
+      };
+    }
+    case "approve-gate": {
+      const targetScenarioId = action.scenarioId ?? state.scenarioId;
+      const nextApproved = new Set(state.approvedScenarioIds);
+      nextApproved.add(targetScenarioId);
+      return {
+        ...state,
+        approvedScenarioIds: nextApproved,
+        fullSyncScenarioId: null,
+      };
+    }
+    default:
+      return state;
+  }
+}
 
 export function getAccentTokens(accent: AccentTone): AccentTokens {
   if (accent === "indigo") {
@@ -86,10 +148,45 @@ export function resolveCoreGeometryKey(
   if (scenario.requiresApproval) {
     return isGateApproved ? "gate-approved" : "gate-pending";
   }
-  if (scenario.accent === "teal") {
-    return "loop-verified";
-  }
   return "worktree-flow";
+}
+
+interface CoreStatusDescriptor {
+  label: string;
+  color: string;
+}
+
+function resolveCoreStatus({
+  isFullSync,
+  isGatePending,
+  isGateApproved,
+}: {
+  isFullSync: boolean;
+  isGatePending: boolean;
+  isGateApproved: boolean;
+}): CoreStatusDescriptor {
+  if (isFullSync) {
+    return {
+      label: "Full-system sync across all 4 layers",
+      color: "var(--accent-coding)",
+    };
+  }
+  if (isGatePending) {
+    return {
+      label: "Paused at authority & sign-off gate",
+      color: "var(--accent-os)",
+    };
+  }
+  if (isGateApproved) {
+    return {
+      label: "Human sign-off confirmed",
+      color: "var(--accent-shared)",
+    };
+  }
+  return {
+    label: "Select core orb to sync all 4 layers",
+    color: "var(--ink-muted)",
+  };
 }
 
 export interface EnrichedAgentEntry {
@@ -250,22 +347,7 @@ export function buildStarLabViewState({
   });
 
   const geometryKey = resolveCoreGeometryKey(activeScenario, isGateApproved, isFullSync);
-
-  const coreStatusLabel = isFullSync
-    ? "Full-system sync across all 4 layers"
-    : isGatePending
-      ? "Paused at authority & sign-off gate"
-      : isGateApproved
-        ? "Human sign-off confirmed"
-        : "Select core orb to sync all 4 layers";
-
-  const coreStatusColor = isFullSync
-    ? "var(--accent-coding)"
-    : isGatePending
-      ? "var(--accent-os)"
-      : isGateApproved
-        ? "var(--accent-shared)"
-        : "var(--ink-muted)";
+  const coreStatus = resolveCoreStatus({ isFullSync, isGatePending, isGateApproved });
 
   const displayAfterLabel = isGateApproved ? "Approved state" : "With StarLab";
   const displayAfterState =
@@ -288,8 +370,8 @@ export function buildStarLabViewState({
     isGatePending,
     isGateApproved,
     geometryKey,
-    coreStatusLabel,
-    coreStatusColor,
+    coreStatusLabel: coreStatus.label,
+    coreStatusColor: coreStatus.color,
     displayAfterLabel,
     displayAfterState,
   };

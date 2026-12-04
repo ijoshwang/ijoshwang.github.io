@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { PROFILE } from "@/domain/profile-data";
-import { buildStarLabViewState } from "../starlab-view-model";
+import {
+  buildStarLabViewState,
+  createInitialStarLabInteractionState,
+  reduceStarLabInteraction,
+} from "../starlab-view-model";
 
 describe("StarLab 4-layer closed-loop foundation view model", () => {
   it("switches cleanly across the three evolution stages", () => {
@@ -137,5 +141,82 @@ describe("StarLab 4-layer closed-loop foundation view model", () => {
     });
 
     expect(state.activeScenario.id).toBe(PROFILE.starlab.scenarios[0]?.id);
+  });
+});
+
+describe("reduceStarLabInteraction", () => {
+  it("initializes on closed-loop OS and the first scenario with no approvals or full sync", () => {
+    const initial = createInitialStarLabInteractionState(PROFILE.starlab);
+
+    expect(initial.evolutionId).toBe("shared-context-os");
+    expect(initial.scenarioId).toBe(PROFILE.starlab.scenarios[0]?.id);
+    expect(initial.approvedScenarioIds.size).toBe(0);
+    expect(initial.fullSyncScenarioId).toBeNull();
+  });
+
+  it("toggles full-system sync on and off for the active scenario", () => {
+    const initial = createInitialStarLabInteractionState(PROFILE.starlab);
+
+    const synced = reduceStarLabInteraction(initial, {
+      type: "toggle-full-sync",
+      scenarioId: initial.scenarioId,
+    });
+    expect(synced.fullSyncScenarioId).toBe(initial.scenarioId);
+
+    const unsynced = reduceStarLabInteraction(synced, {
+      type: "toggle-full-sync",
+      scenarioId: initial.scenarioId,
+    });
+    expect(unsynced.fullSyncScenarioId).toBeNull();
+  });
+
+  it("clears full-system sync when switching evolution stage or scenario", () => {
+    const initial = createInitialStarLabInteractionState(PROFILE.starlab);
+    const synced = reduceStarLabInteraction(initial, { type: "toggle-full-sync" });
+    expect(synced.fullSyncScenarioId).toBe(initial.scenarioId);
+
+    const switchedEvolution = reduceStarLabInteraction(synced, {
+      type: "select-evolution",
+      evolutionId: "siloed-chats",
+    });
+    expect(switchedEvolution.evolutionId).toBe("siloed-chats");
+    expect(switchedEvolution.fullSyncScenarioId).toBeNull();
+
+    const resynced = reduceStarLabInteraction(
+      reduceStarLabInteraction(switchedEvolution, {
+        type: "select-evolution",
+        evolutionId: "shared-context-os",
+      }),
+      { type: "toggle-full-sync" },
+    );
+    expect(resynced.fullSyncScenarioId).toBe(initial.scenarioId);
+
+    const switchedScenario = reduceStarLabInteraction(resynced, {
+      type: "select-scenario",
+      scenarioId: "overnight-synthesis-judge",
+    });
+    expect(switchedScenario.scenarioId).toBe("overnight-synthesis-judge");
+    expect(switchedScenario.fullSyncScenarioId).toBeNull();
+  });
+
+  it("records gate approval immutably and clears full-system sync", () => {
+    const initial = createInitialStarLabInteractionState(PROFILE.starlab);
+    const onGateScenario = reduceStarLabInteraction(initial, {
+      type: "select-scenario",
+      scenarioId: "overnight-synthesis-judge",
+    });
+    const synced = reduceStarLabInteraction(onGateScenario, {
+      type: "toggle-full-sync",
+      scenarioId: "overnight-synthesis-judge",
+    });
+
+    const approved = reduceStarLabInteraction(synced, {
+      type: "approve-gate",
+      scenarioId: "overnight-synthesis-judge",
+    });
+
+    expect(approved.approvedScenarioIds.has("overnight-synthesis-judge")).toBe(true);
+    expect(synced.approvedScenarioIds.has("overnight-synthesis-judge")).toBe(false);
+    expect(approved.fullSyncScenarioId).toBeNull();
   });
 });

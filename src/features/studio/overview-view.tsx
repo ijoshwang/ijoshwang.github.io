@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer } from "react";
 import { ArrowUpRight } from "lucide-react";
 import {
   partitionProjectsByTier,
@@ -9,7 +9,11 @@ import {
   type StarLabEvolutionId,
 } from "@/domain/profile-schema";
 import { StarLabStage } from "@/features/starlab/starlab-stage";
-import { buildStarLabViewState } from "@/features/starlab/starlab-view-model";
+import {
+  buildStarLabViewState,
+  createInitialStarLabInteractionState,
+  reduceStarLabInteraction,
+} from "@/features/starlab/starlab-view-model";
 import { MagneticHero } from "./magnetic-hero";
 import { ShowcaseFrame } from "./showcase-frame";
 import { useSiteActions } from "./site-shell";
@@ -36,25 +40,19 @@ export function OverviewView({ profile }: OverviewViewProps) {
   const { showToast, syncScrolledSection, navigateToSection, isProgrammaticScrollActive } =
     useSiteActions();
 
-  const [evolutionId, setEvolutionId] = useState<StarLabEvolutionId>("shared-context-os");
-  const [scenarioId, setScenarioId] = useState<string>(
-    profile.starlab.scenarios[0]?.id ?? "parallel-worktree-build",
+  const [starlabInteraction, dispatchStarLab] = useReducer(
+    reduceStarLabInteraction,
+    profile.starlab,
+    createInitialStarLabInteractionState,
   );
-  const [approvedScenarioIds, setApprovedScenarioIds] = useState<ReadonlySet<string>>(
-    () => new Set(),
-  );
-  const [fullSyncScenarioId, setFullSyncScenarioId] = useState<string | null>(null);
 
   const starlabView = useMemo(
     () =>
       buildStarLabViewState({
         starlab: profile.starlab,
-        evolutionId,
-        scenarioId,
-        approvedScenarioIds,
-        fullSyncScenarioId,
+        ...starlabInteraction,
       }),
-    [approvedScenarioIds, evolutionId, fullSyncScenarioId, profile.starlab, scenarioId],
+    [profile.starlab, starlabInteraction],
   );
 
   const { flagship: flagshipProjects, tools: toolProjects } = useMemo(
@@ -62,27 +60,20 @@ export function OverviewView({ profile }: OverviewViewProps) {
     [profile.projects],
   );
 
-  const handleSelectEvolution = useCallback((nextEvolutionId: StarLabEvolutionId) => {
-    setFullSyncScenarioId(null);
-    setEvolutionId(nextEvolutionId);
+  const handleSelectEvolution = useCallback((evolutionId: StarLabEvolutionId) => {
+    dispatchStarLab({ type: "select-evolution", evolutionId });
   }, []);
 
-  const handleSelectScenario = useCallback((nextScenarioId: string) => {
-    setFullSyncScenarioId(null);
-    setScenarioId(nextScenarioId);
+  const handleSelectScenario = useCallback((scenarioId: string) => {
+    dispatchStarLab({ type: "select-scenario", scenarioId });
   }, []);
 
   const handleTriggerFullSync = useCallback(() => {
-    setFullSyncScenarioId(starlabView.activeScenario.id);
+    dispatchStarLab({ type: "toggle-full-sync", scenarioId: starlabView.activeScenario.id });
   }, [starlabView.activeScenario.id]);
 
   const handleApproveGate = useCallback(() => {
-    setFullSyncScenarioId(null);
-    setApprovedScenarioIds((prev) => {
-      const next = new Set(prev);
-      next.add(starlabView.activeScenario.id);
-      return next;
-    });
+    dispatchStarLab({ type: "approve-gate", scenarioId: starlabView.activeScenario.id });
     showToast("Human sign-off confirmed.");
   }, [showToast, starlabView.activeScenario.id]);
 

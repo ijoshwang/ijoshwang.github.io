@@ -129,7 +129,7 @@ const LOWER_TRACE_SPECS: readonly LowerTraceSpec[] = [
   },
 ];
 
-const HANDOFF_GEOMETRY: GeometryPreset = {
+const WORKTREE_BUILD_GEOMETRY: GeometryPreset = {
   outerPolygon: "M 90 46 L 104 76 L 134 90 L 104 104 L 90 134 L 76 104 L 46 90 L 76 76 Z",
   innerPolygon: "M 107 73 L 104 90 L 107 107 L 90 104 L 73 107 L 76 90 L 73 73 L 90 76 Z",
   orbitA: { rx: 66, ry: 26, rotate: -32 },
@@ -154,15 +154,6 @@ const GATE_APPROVED_GEOMETRY: GeometryPreset = {
   orbitB: { rx: 72, ry: 26, rotate: 72 },
   dialAngle: 90,
   innerRotate: 45,
-};
-
-const EXPENSE_LEDGER_GEOMETRY: GeometryPreset = {
-  outerPolygon: "M 90 46 L 122 58 L 134 90 L 122 122 L 90 134 L 58 122 L 46 90 L 58 58 Z",
-  innerPolygon: "M 90 66 L 108 72 L 114 90 L 108 108 L 90 114 L 72 108 L 66 90 L 72 72 Z",
-  orbitA: { rx: 70, ry: 20, rotate: -42 },
-  orbitB: { rx: 60, ry: 26, rotate: 46 },
-  dialAngle: 120,
-  innerRotate: -15,
 };
 
 const FULL_SYNC_GEOMETRY: GeometryPreset = {
@@ -190,10 +181,9 @@ const COLOR_TRANSITION_STYLE = {
 };
 
 const GEOMETRY_PRESETS: Record<StarLabGeometryKey, GeometryPreset> = {
-  "worktree-flow": HANDOFF_GEOMETRY,
+  "worktree-flow": WORKTREE_BUILD_GEOMETRY,
   "gate-pending": GATE_PENDING_GEOMETRY,
   "gate-approved": GATE_APPROVED_GEOMETRY,
-  "loop-verified": EXPENSE_LEDGER_GEOMETRY,
   "full-sync": FULL_SYNC_GEOMETRY,
 };
 
