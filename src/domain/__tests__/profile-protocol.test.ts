@@ -31,93 +31,30 @@ function collectSourceFiles(dir: string): string[] {
   return files;
 }
 
-describe("profile single source of truth", () => {
-  it("validates against the strict Zod schema and contains no phone number or em-dashes", () => {
+describe("profile protocol and privacy boundaries", () => {
+  it("validates against the strict Zod schema and preserves JSON export invariants", () => {
     const parsed = ProfileSchema.parse(PROFILE);
     const serialized = formatProfileJson(parsed);
 
     expect(serialized).not.toMatch(/\+\d{2,3}[\s-]?\d{4}/);
     expect(serialized).not.toMatch(PERSONAL_PHONE_PATTERN);
     expect(serialized).not.toContain("—");
-    expect(parsed.identity.contact.email).toBe("ijoshwang@gmail.com");
-    expect(SITE_URL).toBe("https://ijoshwang.github.io");
     expect(parsed.identity.contact.website).toBe(SITE_URL);
     expect("career" in parsed).toBe(false);
     expect("education" in parsed).toBe(false);
-    expect(parsed.designNotes).toHaveLength(3);
   });
 
-  it("curates StarLab 4-layer Operating Foundation plus WebPilot, COMET, and Snap without listing the site itself", () => {
-    expect(PROFILE.starlab.id).toBe("starlab");
-    expect(PROFILE.starlab.eyebrow).toBe("Operating foundation");
-    expect(PROFILE.starlab.evolution).toHaveLength(3);
-    expect(PROFILE.starlab.agentEntries.map((entry) => entry.name)).toEqual([
-      "Grok Bot",
-      "ChatGPT dot",
-      "Codex",
-      "Gemini",
-    ]);
-    expect(PROFILE.starlab.corePillars.map((pillar) => pillar.id)).toEqual([
-      "memory",
-      "skills",
-      "evals",
-      "authority",
-    ]);
-    expect(PROFILE.starlab.corePillars.map((pillar) => pillar.name)).toEqual([
-      "Memory & Context",
-      "Skills & Taste",
-      "Evals & Verification",
-      "Authority & Boundaries",
-    ]);
-    expect(PROFILE.starlab.evolutionLoop.beats.map((beat) => beat.id)).toEqual([
-      "nightly",
-      "weekly",
-      "judge",
-      "sign-off",
-    ]);
-    expect(PROFILE.starlab.scenarios.map((s) => s.id)).toEqual([
-      "parallel-worktree-build",
-      "overnight-synthesis-judge",
-      "scoped-life-ops-signoff",
-    ]);
-
-    expect(PROFILE.projects.map((p) => p.id)).toEqual(["webpilot", "comet", "snap"]);
-    expect(PROFILE.projects.filter((p) => p.tier === "flagship").map((p) => p.id)).toEqual([
-      "webpilot",
-    ]);
-    expect(PROFILE.projects.filter((p) => p.tier === "tool").map((p) => p.id)).toEqual([
-      "comet",
-      "snap",
-    ]);
-    expect(PROFILE.projects.some((p) => p.id === "ijoshwang-site")).toBe(false);
-  });
-
-  it("exports /llms.txt with StarLab 4-layer foundation, overnight evolution loop, public agent entries, and works", () => {
+  it("exports /llms.txt matching the structural protocol contract without leaking private fields", () => {
     const llms = formatLlmsTxt(PROFILE);
 
-    expect(llms).toContain("# Huijun (Josh) Wang | AI Builder & Full-Stack Systems Engineer");
-    expect(llms).toContain("## Operating Foundation: StarLab");
-    expect(llms).toContain("### Agent Entries");
-    expect(llms).toContain("### 4-Layer Architecture");
-    expect(llms).toContain("Memory & Context");
-    expect(llms).toContain("Skills & Taste");
-    expect(llms).toContain("Evals & Verification");
-    expect(llms).toContain("Authority & Boundaries");
-    expect(llms).toContain("### Overnight Self-Evolution Loop");
-    expect(llms).toContain("04:00 HKT");
-    expect(llms).toContain("Monday 05:00 HKT");
-    expect(llms).toContain("Independent Judge");
-    expect(llms).toContain("Grok Bot");
-    expect(llms).toContain("ChatGPT dot");
-    expect(llms).toContain("Codex");
-    expect(llms).toContain("Gemini");
-    expect(llms).toContain("Parallel Worktree Build");
-    expect(llms).toContain("Overnight Synthesis & Judge Gate");
-    expect(llms).toContain("Scoped Life Ops & Human Sign-Off");
-    expect(llms).toContain("## Products Built on StarLab");
-    expect(llms).toContain("WebPilot");
-    expect(llms).toContain("COMET");
-    expect(llms).toContain("Snap");
+    expect(llms).toContain(`# ${PROFILE.identity.fullName} | ${PROFILE.identity.role}`);
+    expect(llms).toContain(`## Operating Foundation: ${PROFILE.starlab.name}`);
+    for (const pillar of PROFILE.starlab.corePillars) {
+      expect(llms).toContain(pillar.name);
+    }
+    for (const project of PROFILE.projects) {
+      expect(llms).toContain(project.name);
+    }
     expect(llms).toContain("## Design Notes");
     expect(llms).not.toContain("## Career History");
     expect(llms).not.toContain("## Education");

@@ -286,15 +286,15 @@ export function MagneticHero({ identity, onExploreWork }: MagneticHeroProps) {
         }}
       />
 
-      <div className="pointer-events-none relative z-10 mx-auto flex max-w-4xl flex-col items-center px-6 py-12 text-center sm:px-10 sm:py-16">
-        <h1 className="font-display pointer-events-auto max-w-[20ch] cursor-text select-text text-balance text-[clamp(2.65rem,6.2vw,5.1rem)] leading-[1.02] font-bold tracking-[-0.044em] text-[var(--ink-primary)]">
-          <span className="block">{identity.heroHeadlineLines[0]}</span>
-          <span className="mt-1.5 block bg-gradient-to-r from-[var(--accent-coding)] via-[var(--ink-primary)] to-[var(--accent-shared)] bg-clip-text text-transparent">
+      <div className="pointer-events-none relative z-10 mx-auto flex max-w-5xl flex-col items-center px-6 py-12 text-center sm:px-10 sm:py-16">
+        <h1 className="font-display pointer-events-auto max-w-[32ch] cursor-text select-text text-balance text-[clamp(2.05rem,4.3vw,3.75rem)] leading-[1.08] font-medium tracking-[-0.03em]">
+          <span className="text-[var(--ink-primary)]/80">{identity.heroHeadlineLines[0]} </span>
+          <span className="bg-gradient-to-r from-[var(--accent-coding)] via-[var(--ink-primary)]/90 to-[var(--accent-shared)] bg-clip-text font-semibold text-transparent">
             {identity.heroHeadlineLines[1]}
           </span>
         </h1>
 
-        <p className="pointer-events-auto mt-6 max-w-[46ch] cursor-text select-text text-balance text-body text-[var(--ink-secondary)] sm:text-[1.125rem] sm:leading-[1.58]">
+        <p className="pointer-events-auto mt-5 max-w-[46ch] cursor-text select-text text-balance text-body text-[var(--ink-secondary)] sm:text-[1.125rem] sm:leading-[1.58]">
           {identity.heroSubheadline}
         </p>
 

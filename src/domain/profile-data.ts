@@ -3,15 +3,15 @@ import { SITE_URL } from "./site-config";
 
 const rawProfile: Profile = {
   version: "2.2.0-foundation",
-  updatedAt: "2026-12-04",
+  updatedAt: "2026-12-06",
   identity: {
     name: "Josh Wang",
     fullName: "Huijun (Josh) Wang",
-    role: "AI Builder & Full-Stack Systems Engineer",
+    role: "AI Builder",
     location: "Hong Kong / Worldwide Remote",
-    availability: "Open to Senior & Staff AI or Full-Stack Roles",
-    heroHeadlineLines: ["I'm building my", "Personal Agent OS."],
-    heroSubheadline: "An AI builder shipping products and tools, evolving alongside agents.",
+    availability: "Open to Senior & Staff AI, Agent, or Full-Stack Roles",
+    heroHeadlineLines: ["Building my", "Personal Agent OS."],
+    heroSubheadline: "Evolving together with agents in the Agentic Era.",
     heroCtaLabel: "Explore StarLab",
     contact: {
       email: "ijoshwang@gmail.com",
