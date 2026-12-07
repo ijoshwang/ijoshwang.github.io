@@ -1,32 +1,20 @@
 import { z } from "zod";
 
-export const StarLabAgentEntryIdSchema = z.enum(["grok-bot", "chatgpt-dot", "codex", "gemini"]);
+export const StarLabAgentEntryIdSchema = z.enum([
+  "codex",
+  "gemini",
+  "grok-bot",
+  "chatgpt-dot",
+  "claude-code",
+  "next-model",
+]);
 export type StarLabAgentEntryId = z.infer<typeof StarLabAgentEntryIdSchema>;
 
-export const StarLabCorePillarIdSchema = z.enum(["memory", "skills", "evals", "authority"]);
-export type StarLabCorePillarId = z.infer<typeof StarLabCorePillarIdSchema>;
-
-export const StarLabLoopBeatIdSchema = z.enum(["nightly", "weekly", "judge", "sign-off"]);
-export type StarLabLoopBeatId = z.infer<typeof StarLabLoopBeatIdSchema>;
-
-export const StarLabEvolutionIdSchema = z.enum([
-  "siloed-chats",
-  "custom-gateways",
-  "shared-context-os",
-]);
-export type StarLabEvolutionId = z.infer<typeof StarLabEvolutionIdSchema>;
+export const StarLabModuleIdSchema = z.enum(["memory", "skills", "schedule", "evolution"]);
+export type StarLabModuleId = z.infer<typeof StarLabModuleIdSchema>;
 
 export const AccentToneSchema = z.enum(["indigo", "amber", "teal"]);
 export type AccentTone = z.infer<typeof AccentToneSchema>;
-
-export const StarLabEvolutionStepSchema = z.object({
-  id: StarLabEvolutionIdSchema,
-  phase: z.string().min(1),
-  title: z.string().min(1),
-  detail: z.string().min(1),
-  stageSummary: z.string().min(1),
-});
-export type StarLabEvolutionStep = z.infer<typeof StarLabEvolutionStepSchema>;
 
 export const StarLabAgentEntrySchema = z.object({
   id: StarLabAgentEntryIdSchema,
@@ -36,49 +24,23 @@ export const StarLabAgentEntrySchema = z.object({
 });
 export type StarLabAgentEntry = z.infer<typeof StarLabAgentEntrySchema>;
 
-export const StarLabCorePillarSchema = z.object({
-  id: StarLabCorePillarIdSchema,
-  name: z.string().min(1),
-  detail: z.string().min(1),
-  accent: AccentToneSchema,
-});
-export type StarLabCorePillar = z.infer<typeof StarLabCorePillarSchema>;
-
-export const StarLabLoopBeatSchema = z.object({
-  id: StarLabLoopBeatIdSchema,
-  cadence: z.string().min(1),
-  title: z.string().min(1),
-  detail: z.string().min(1),
-  accent: AccentToneSchema,
-});
-export type StarLabLoopBeat = z.infer<typeof StarLabLoopBeatSchema>;
-
-export const StarLabEvolutionLoopSchema = z.object({
-  title: z.string().min(1),
-  summary: z.string().min(1),
-  beats: z.array(StarLabLoopBeatSchema).length(4),
-});
-export type StarLabEvolutionLoop = z.infer<typeof StarLabEvolutionLoopSchema>;
-
-export const StarLabScenarioSchema = z.object({
+export const StarLabChaosItemSchema = z.object({
   id: z.string().min(1),
-  indexLabel: z.string().min(1),
-  shortLabel: z.string().min(1),
-  title: z.string().min(1),
-  summary: z.string().min(1),
-  flowCaption: z.string().min(1),
-  accent: AccentToneSchema,
-  activeAgentIds: z.array(StarLabAgentEntryIdSchema).min(1),
-  activePillarIds: z.array(StarLabCorePillarIdSchema).min(1),
-  activeLoopBeatIds: z.array(StarLabLoopBeatIdSchema).min(1),
-  contextPath: z.string().min(1),
-  beforeState: z.string().min(1),
-  afterState: z.string().min(1),
-  requiresApproval: z.boolean(),
-  gateActionLabel: z.string().min(1).optional(),
-  gateApprovedNote: z.string().min(1).optional(),
+  windowLabel: z.string().min(1),
+  friction: z.string().min(1),
+  tag: z.string().min(1),
 });
-export type StarLabScenario = z.infer<typeof StarLabScenarioSchema>;
+export type StarLabChaosItem = z.infer<typeof StarLabChaosItemSchema>;
+
+export const StarLabModuleSchema = z.object({
+  id: StarLabModuleIdSchema,
+  name: z.string().min(1),
+  short: z.string().min(1),
+  detail: z.string().min(1),
+  pathHint: z.string().min(1),
+  accent: AccentToneSchema,
+});
+export type StarLabModule = z.infer<typeof StarLabModuleSchema>;
 
 export const PlaceholderMotifSchema = z.enum(["workspace", "lens", "capture"]);
 export type PlaceholderMotif = z.infer<typeof PlaceholderMotifSchema>;
@@ -111,6 +73,7 @@ export const ProjectItemSchema = z.object({
   name: z.string().min(1),
   tagline: z.string().min(1),
   period: z.string().min(1),
+  status: z.string().min(1).optional(),
   metricBadge: z.string().min(1),
   summary: z.string().min(1),
   craftNote: z.string().min(1),
@@ -125,12 +88,15 @@ export const ProjectItemSchema = z.object({
 });
 export type ProjectItem = z.infer<typeof ProjectItemSchema>;
 
-export const DesignNoteSchema = z.object({
+export const JourneyEraSchema = z.object({
   id: z.string().min(1),
+  period: z.string().min(1),
+  role: z.string().min(1),
   title: z.string().min(1),
-  body: z.string().min(1),
+  summary: z.string().min(1),
+  signal: z.string().min(1),
 });
-export type DesignNote = z.infer<typeof DesignNoteSchema>;
+export type JourneyEra = z.infer<typeof JourneyEraSchema>;
 
 export const ProfileSchema = z.object({
   version: z.string().min(1),
@@ -143,7 +109,6 @@ export const ProfileSchema = z.object({
     availability: z.string().min(1),
     heroHeadlineLines: z.tuple([z.string().min(1), z.string().min(1)]),
     heroSubheadline: z.string().min(1),
-    heroCtaLabel: z.string().min(1),
     contact: z.object({
       email: z.string().email(),
       github: z.string().url(),
@@ -153,21 +118,25 @@ export const ProfileSchema = z.object({
   }),
   starlab: z.object({
     id: z.literal("starlab"),
-    eyebrow: z.string().min(1),
     name: z.string().min(1),
     period: z.string().min(1),
     tagline: z.string().min(1),
-    summary: z.string().min(1),
-    coreLabel: z.string().min(1),
-    coreSublabel: z.string().min(1),
-    evolution: z.array(StarLabEvolutionStepSchema).length(3),
+    beforeTitle: z.string().min(1),
+    beforeSubtitle: z.string().min(1),
+    beforeLoadLabel: z.string().min(1),
+    chaosItems: z.array(StarLabChaosItemSchema).length(4),
+    afterTitle: z.string().min(1),
+    afterSubtitle: z.string().min(1),
     agentEntries: z.array(StarLabAgentEntrySchema).length(4),
-    corePillars: z.array(StarLabCorePillarSchema).length(4),
-    evolutionLoop: StarLabEvolutionLoopSchema,
-    scenarios: z.array(StarLabScenarioSchema).length(3),
+    onboardableAgents: z.array(StarLabAgentEntrySchema).min(1),
+    modules: z.array(StarLabModuleSchema).length(4),
   }),
   projects: z.array(ProjectItemSchema).min(1),
-  designNotes: z.array(DesignNoteSchema).min(3),
+  about: z.object({
+    headline: z.string().min(1),
+    intro: z.string().min(1),
+    eras: z.array(JourneyEraSchema).length(4),
+  }),
   colophon: z.object({
     summary: z.string().min(1),
     workHistoryNote: z.string().min(1),

@@ -8,35 +8,39 @@ import {
   parseInitialTheme,
   parseSectionHash,
   PRIMARY_NAV_ITEMS,
+  resolveActiveNav,
   resolveNavForSection,
   resolveScrolledSection,
 } from "../studio-view-model";
 
-describe("studio single-page navigation view model", () => {
-  it("exposes four minimal top-level section anchors starting with StarLab foundation", () => {
+describe("studio navigation view model", () => {
+  it("exposes four minimal top-level nav items with dedicated About route", () => {
     expect(PRIMARY_NAV_ITEMS.map((item) => item.id)).toEqual([
       "starlab",
       "work",
-      "thinking",
+      "about",
       "contact",
     ]);
+    expect(PRIMARY_NAV_ITEMS.find((item) => item.id === "about")?.kind).toBe("route");
   });
 
-  it("maps scrolled sections cleanly to active nav items", () => {
+  it("maps scrolled sections and routes cleanly to active nav items", () => {
     expect(resolveNavForSection("top")).toBeNull();
     expect(resolveNavForSection("starlab")).toBe("starlab");
     expect(resolveNavForSection("work")).toBe("work");
     expect(resolveNavForSection("tools")).toBe("work");
-    expect(resolveNavForSection("thinking")).toBe("thinking");
     expect(resolveNavForSection("contact")).toBe("contact");
+
+    expect(resolveActiveNav("/about", "top")).toBe("about");
+    expect(resolveActiveNav("/about/", "contact")).toBe("about");
+    expect(resolveActiveNav("/", "starlab")).toBe("starlab");
   });
 
   it("builds and parses section hash URLs while preserving query parameters", () => {
     expect(buildSectionHashUrl("/", "top")).toBe("/");
     expect(buildSectionHashUrl("/", "starlab")).toBe("/#starlab");
     expect(buildSectionHashUrl("/", "work")).toBe("/#work");
-    expect(buildSectionHashUrl("/", "thinking", "?theme=dark")).toBe("/?theme=dark#thinking");
-    expect(buildSectionHashUrl("/", "top", "?theme=dark")).toBe("/?theme=dark");
+    expect(buildSectionHashUrl("/", "contact", "?theme=light")).toBe("/?theme=light#contact");
     expect(parseSectionHash("#starlab")).toBe("starlab");
     expect(parseSectionHash("#tools")).toBe("tools");
     expect(parseSectionHash("#unknown")).toBe("top");
@@ -44,45 +48,44 @@ describe("studio single-page navigation view model", () => {
 
   it("resolves active section from scroll coordinates and bottom boundary", () => {
     const positions = [
-      { id: "starlab" as const, top: 560 },
-      { id: "work" as const, top: 1400 },
-      { id: "tools" as const, top: 2100 },
-      { id: "thinking" as const, top: 2700 },
-      { id: "contact" as const, top: 3200 },
+      { id: "starlab" as const, top: 460 },
+      { id: "work" as const, top: 1200 },
+      { id: "tools" as const, top: 1850 },
+      { id: "contact" as const, top: 2400 },
     ];
 
     expect(
       resolveScrolledSection({
         scrollTop: 50,
         viewportHeight: 900,
-        docHeight: 3700,
+        docHeight: 2800,
         sectionPositions: positions,
       }),
     ).toBe("top");
 
     expect(
       resolveScrolledSection({
-        scrollTop: 500,
+        scrollTop: 420,
         viewportHeight: 900,
-        docHeight: 3700,
+        docHeight: 2800,
         sectionPositions: positions,
       }),
     ).toBe("starlab");
 
     expect(
       resolveScrolledSection({
-        scrollTop: 1300,
+        scrollTop: 1100,
         viewportHeight: 900,
-        docHeight: 3700,
+        docHeight: 2800,
         sectionPositions: positions,
       }),
     ).toBe("work");
 
     expect(
       resolveScrolledSection({
-        scrollTop: 2800,
+        scrollTop: 1950,
         viewportHeight: 900,
-        docHeight: 3700,
+        docHeight: 2800,
         sectionPositions: positions,
       }),
     ).toBe("contact");
@@ -104,10 +107,10 @@ describe("studio single-page navigation view model", () => {
 
 describe("magnetic light field engine", () => {
   it("builds a bounded symmetric pin lattice and parses CSS colors safely", () => {
-    const { pins, spacing } = buildPinGrid(1200, 540);
+    const { pins, spacing } = buildPinGrid(1200, 440);
     expect(spacing).toBe(32);
-    expect(pins.length).toBeGreaterThan(200);
-    expect(pins.every((pin) => pin.x >= 0 && pin.x <= 1200 && pin.y >= 0 && pin.y <= 540)).toBe(
+    expect(pins.length).toBeGreaterThan(150);
+    expect(pins.every((pin) => pin.x >= 0 && pin.x <= 1200 && pin.y >= 0 && pin.y <= 440)).toBe(
       true,
     );
 

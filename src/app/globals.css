@@ -146,19 +146,13 @@ body {
   background-size: 22px 22px;
 }
 
-/* Rich full-bleed y=0 gallery top wash (Concept 2's atmospheric color brought to left-aligned layout) */
+/* Subtle airy gallery top daylight wash (restrained, zero neon cloud) */
 .editorial-top-bleed {
-  background:
-    radial-gradient(52% 90% at 14% 0%, var(--glow-coding), transparent 72%),
-    radial-gradient(48% 85% at 54% 4%, var(--glow-shared), transparent 74%),
-    radial-gradient(48% 85% at 88% 0%, var(--glow-os), transparent 72%);
+  background: radial-gradient(64% 72% at 50% 0%, rgba(79, 70, 229, 0.065), transparent 76%);
 }
 
 .stage-aura-wash {
-  background:
-    radial-gradient(46% 90% at 16% 0%, var(--glow-coding), transparent 72%),
-    radial-gradient(44% 90% at 50% 0%, var(--glow-os), transparent 72%),
-    radial-gradient(46% 90% at 84% 0%, var(--glow-shared), transparent 72%);
+  background: radial-gradient(60% 70% at 50% 0%, rgba(79, 70, 229, 0.05), transparent 76%);
 }
 
 .silo-plane-surface {

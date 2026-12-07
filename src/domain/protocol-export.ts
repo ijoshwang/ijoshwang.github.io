@@ -1,7 +1,7 @@
 import { partitionProjectsByTier, type Profile } from "./profile-schema";
 
 export function formatLlmsTxt(profile: Profile): string {
-  const { identity, starlab, projects, designNotes, colophon } = profile;
+  const { identity, starlab, projects, about, colophon } = profile;
 
   const { flagship: flagshipProjects, tools: toolProjects } = partitionProjectsByTier(projects);
 
@@ -20,29 +20,15 @@ export function formatLlmsTxt(profile: Profile): string {
     "",
     `## Operating Foundation: ${starlab.name} (${starlab.period})`,
     "",
-    `${starlab.tagline} ${starlab.summary}`,
+    `${starlab.tagline} ${starlab.afterSubtitle}`,
     "",
-    "### Agent Entries",
+    "### Swappable Agent Entries",
     ...starlab.agentEntries.map((entry) => `- **${entry.name}**: ${entry.role}`),
     "",
-    "### 4-Layer Architecture",
-    ...starlab.corePillars.map((pillar) => `- **${pillar.name}**: ${pillar.detail}`),
+    "### Modular Core",
+    ...starlab.modules.map((mod) => `- **${mod.name}**: ${mod.short}. ${mod.detail}`),
     "",
-    `### ${starlab.evolutionLoop.title}`,
-    starlab.evolutionLoop.summary,
-    ...starlab.evolutionLoop.beats.map(
-      (beat) => `- **${beat.title}** (${beat.cadence}): ${beat.detail}`,
-    ),
-    "",
-    "### Evolution",
-    ...starlab.evolution.map((step) => `- **${step.phase} ${step.title}**: ${step.detail}`),
-    "",
-    "### Foundational Scenarios",
-    ...starlab.scenarios.map(
-      (scenario) => `- **${scenario.indexLabel} ${scenario.shortLabel}**: ${scenario.summary}`,
-    ),
-    "",
-    "## Products Built on StarLab",
+    "## Selected Work",
     "",
     ...flagshipProjects.map((project) => {
       const linkSuffix =
@@ -52,18 +38,19 @@ export function formatLlmsTxt(profile: Profile): string {
       return `- **${project.name}** (${project.metricBadge}, ${project.period}): ${project.tagline}. ${project.summary}${linkSuffix}`;
     }),
     "",
-    "## Craft & Tools Built on StarLab",
+    "## Daily Tools",
     "",
     ...toolProjects.map(
       (project) =>
         `- **${project.name}** (${project.metricBadge}, ${project.period}): ${project.tagline}. ${project.summary}`,
     ),
     "",
-    "## Design Notes",
+    "## About & Journey",
     "",
-    ...designNotes.map((note) => `- **${note.title}** ${note.body}`),
+    about.intro,
+    ...about.eras.map((era) => `- **${era.period} (${era.role})**: ${era.summary}`),
     "",
-    "## Colophon & Work History",
+    "## Colophon & Contact",
     "",
     colophon.summary,
     `${colophon.workHistoryNote} LinkedIn: ${identity.contact.linkedin} | Email: ${identity.contact.email}`,

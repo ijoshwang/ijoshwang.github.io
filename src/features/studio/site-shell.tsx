@@ -12,21 +12,20 @@ import {
 } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MotionConfig } from "motion/react";
-import { ArrowUpRight, Check, Copy, Mail, Moon, Sun } from "lucide-react";
+import { motion, MotionConfig } from "motion/react";
+import { ArrowUpRight, Check, Copy, Mail } from "lucide-react";
 import type { Profile } from "@/domain/profile-schema";
 import { AgentSurface } from "./agent-surface";
 import { BrandMark } from "./brand-mark";
 import {
   buildSectionHashUrl,
   parseInitialSurface,
-  parseInitialTheme,
   PRIMARY_NAV_ITEMS,
-  resolveNavForSection,
-  type NavSectionId,
+  resolveActiveNav,
+  type NavItem,
+  type NavItemId,
   type SectionId,
   type SurfaceMode,
-  type ThemeMode,
 } from "./studio-view-model";
 
 const subscribeNoop = () => () => {};
@@ -71,15 +70,11 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
   const isHomeRoute = pathname === "/" || pathname === "";
 
   const urlSearch = useSyncExternalStore(subscribeNoop, getClientSearch, getServerSearch);
-  const urlDefaults = useMemo(() => {
+  const urlDefaultSurface = useMemo(() => {
     const params = new URLSearchParams(urlSearch);
-    return {
-      theme: parseInitialTheme(params.get("theme")),
-      surface: parseInitialSurface(params.get("surface")),
-    };
+    return parseInitialSurface(params.get("surface"));
   }, [urlSearch]);
 
-  const [themeOverride, setThemeOverride] = useState<ThemeMode | null>(null);
   const [surfaceOverride, setSurfaceOverride] = useState<SurfaceMode | null>(null);
   const [agentFormat, setAgentFormat] = useState<"llms" | "json">("llms");
   const [activeSection, setActiveSection] = useState<SectionId>("top");
@@ -89,27 +84,17 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
 
   const programmaticScrollUntilRef = useRef(0);
 
-  const theme = themeOverride ?? urlDefaults.theme;
-  const surface = surfaceOverride ?? urlDefaults.surface;
-  const activeNav: NavSectionId | null =
-    surface === "human" && isHomeRoute ? resolveNavForSection(activeSection) : null;
-
-  const setTheme = useCallback(
-    (updater: ThemeMode | ((prev: ThemeMode) => ThemeMode)) =>
-      setThemeOverride((prev) => {
-        const current = prev ?? urlDefaults.theme;
-        return typeof updater === "function" ? updater(current) : updater;
-      }),
-    [urlDefaults.theme],
-  );
+  const surface = surfaceOverride ?? urlDefaultSurface;
+  const activeNav: NavItemId | null =
+    surface === "human" ? resolveActiveNav(pathname, activeSection) : null;
 
   const setSurface = useCallback(
     (updater: SurfaceMode | ((prev: SurfaceMode) => SurfaceMode)) =>
       setSurfaceOverride((prev) => {
-        const current = prev ?? urlDefaults.surface;
+        const current = prev ?? urlDefaultSurface;
         return typeof updater === "function" ? updater(current) : updater;
       }),
-    [urlDefaults.surface],
+    [urlDefaultSurface],
   );
 
   const showToast = useCallback((message: string) => {
@@ -194,15 +179,27 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
   }, []);
 
   const handleNavClick = useCallback(
-    (event: React.MouseEvent<HTMLAnchorElement>, sectionId: NavSectionId) => {
+    (event: React.MouseEvent<HTMLAnchorElement>, item: NavItem) => {
+      if (item.kind === "route") {
+        setSurface("human");
+        return;
+      }
+      if (item.id === "contact") {
+        const contactEl = document.getElementById("contact");
+        if (contactEl && surface === "human") {
+          event.preventDefault();
+          contactEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+      }
       if (!isHomeRoute) {
         setSurface("human");
         return;
       }
       event.preventDefault();
-      navigateToSection(sectionId);
+      navigateToSection(item.id);
     },
-    [isHomeRoute, navigateToSection, setSurface],
+    [isHomeRoute, navigateToSection, setSurface, surface],
   );
 
   const handleBrandClick = useCallback(
@@ -221,17 +218,17 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
     <MotionConfig reducedMotion="user">
       <SiteActionsContext.Provider value={actionsValue}>
         <div
-          data-theme={theme}
+          data-theme="light"
           className="craft-color relative min-h-screen overflow-x-clip bg-[var(--bg-canvas)] text-[var(--ink-primary)]"
         >
           {surface === "human" && isHomeRoute && (
             <div
               aria-hidden="true"
-              className="editorial-top-bleed pointer-events-none absolute inset-x-0 top-0 h-[520px]"
+              className="editorial-top-bleed pointer-events-none absolute inset-x-0 top-0 h-[420px]"
             />
           )}
 
-          {/* Minimal Single-Line Header: Brand + Core Section Nav + Theme Toggle */}
+          {/* Refined Single-Line Navigation: Brand + Precision Pill Nav */}
           <header
             className={`craft-color sticky top-0 z-30 ${
               scrolled
@@ -239,53 +236,51 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
                 : "border-b border-transparent bg-transparent"
             }`}
           >
-            <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8">
+            <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-8">
               <Link
                 href="/"
                 onClick={handleBrandClick}
                 className="craft-color flex shrink-0 cursor-pointer items-center gap-2.5 text-left hover:opacity-80"
               >
                 <BrandMark className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
-                <span className="font-display text-base font-semibold tracking-[-0.025em] text-[var(--ink-primary)] sm:text-lg">
+                <span className="font-display text-base font-semibold tracking-[-0.025em] text-[var(--ink-primary)] sm:text-[1.0625rem]">
                   {profile.identity.name}
                 </span>
               </Link>
 
-              <nav aria-label="Primary" className="flex items-center gap-5 sm:gap-8">
+              <nav
+                aria-label="Primary"
+                className="flex items-center gap-0.5 rounded-full border border-[var(--border-subtle)]/90 bg-[var(--surface-elevated)]/85 p-1 shadow-[var(--shadow-mini)] backdrop-blur-sm sm:gap-1"
+              >
                 {PRIMARY_NAV_ITEMS.map((item) => {
                   const active = activeNav === item.id;
                   return (
                     <Link
                       key={item.id}
                       href={item.href}
-                      onClick={(event) => handleNavClick(event, item.id)}
-                      aria-current={active ? "location" : undefined}
-                      className={`craft-color relative cursor-pointer py-1 text-sm font-medium ${
+                      onClick={(event) => handleNavClick(event, item)}
+                      aria-current={
+                        active ? (item.kind === "route" ? "page" : "location") : undefined
+                      }
+                      className={`craft-color relative cursor-pointer rounded-full px-3 py-1.5 text-sm font-medium sm:px-4 ${
                         active
                           ? "text-[var(--ink-primary)]"
                           : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
                       }`}
                     >
-                      {item.label}
                       {active && (
-                        <span
+                        <motion.span
+                          layoutId="primary-nav-pill"
                           aria-hidden="true"
-                          className="absolute inset-x-0 -bottom-0.5 h-[2px] bg-[var(--accent-coding)]"
+                          className="pointer-events-none absolute inset-0 rounded-full bg-[var(--surface-subtle)]"
+                          transition={{ type: "spring", stiffness: 360, damping: 32 }}
                         />
                       )}
+                      <span className="relative z-10">{item.label}</span>
                     </Link>
                   );
                 })}
               </nav>
-
-              <button
-                type="button"
-                onClick={() => setTheme((prev) => (prev === "light" ? "dark" : "light"))}
-                aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-                className="craft-interactive inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/85 text-[var(--ink-secondary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink-primary)]"
-              >
-                {theme === "light" ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-              </button>
             </div>
           </header>
 
@@ -298,22 +293,21 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
               onReturnToHuman={() => setSurface("human")}
             />
           ) : (
-            <main className="relative z-10 mx-auto max-w-6xl px-4 pt-4 pb-20 sm:px-8 sm:pt-6">
+            <main className="relative z-10 mx-auto max-w-6xl px-4 pt-2 pb-16 sm:px-8 sm:pt-4">
               {children}
 
-              {/* Quiet Contact, Colophon & Footer-Anchored Agent Surface */}
+              {/* Quiet Contact & Agent Surface Footer */}
               <footer
                 id="contact"
-                className="mt-24 scroll-mt-24 border-t border-[var(--border-subtle)] pt-12 sm:mt-28 sm:pt-14"
+                className="mt-20 scroll-mt-24 border-t border-[var(--border-subtle)] pt-12 sm:mt-24 sm:pt-14"
               >
                 <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-                  <div className="max-w-[54ch] select-text">
+                  <div className="max-w-[52ch] select-text">
                     <h2 className="font-display text-heading font-semibold tracking-[-0.03em] text-[var(--ink-primary)]">
                       Get in touch
                     </h2>
-                    <p className="mt-2.5 text-body text-[var(--ink-secondary)]">
-                      {profile.identity.location}. {profile.identity.availability}.{" "}
-                      {profile.colophon.workHistoryNote}
+                    <p className="mt-2 text-body text-[var(--ink-secondary)]">
+                      {profile.identity.location}. {profile.identity.availability}.
                     </p>
                   </div>
 
@@ -355,9 +349,11 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
                   </div>
                 </div>
 
-                {/* Colophon & Agent Surface */}
-                <div className="mt-12 flex flex-col justify-between gap-3 border-t border-[var(--border-subtle)] pt-6 text-sm text-[var(--ink-muted)] lg:flex-row lg:items-center">
-                  <p className="select-text">{profile.colophon.summary}</p>
+                {/* Colophon & Agent Protocol */}
+                <div className="mt-10 flex flex-col justify-between gap-3 border-t border-[var(--border-subtle)] pt-6 text-sm text-[var(--ink-muted)] lg:flex-row lg:items-center">
+                  <p className="select-text">
+                    {profile.colophon.summary} {profile.colophon.workHistoryNote}
+                  </p>
 
                   <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2">
                     <button

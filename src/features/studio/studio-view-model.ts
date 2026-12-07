@@ -1,26 +1,29 @@
 export type ThemeMode = "light" | "dark";
 export type SurfaceMode = "human" | "agent";
-export type SectionId = "top" | "starlab" | "work" | "tools" | "thinking" | "contact";
-export type NavSectionId = "starlab" | "work" | "thinking" | "contact";
+export type SectionId = "top" | "starlab" | "work" | "tools" | "contact";
+export type NavItemId = "starlab" | "work" | "about" | "contact";
 
-export interface NavItem {
-  id: NavSectionId;
-  label: string;
-  href: string;
-}
+export type NavItem =
+  | { id: "starlab" | "work" | "contact"; label: string; href: string; kind: "section" }
+  | { id: "about"; label: string; href: string; kind: "route" };
 
 export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
-  { id: "starlab", label: "StarLab", href: "/#starlab" },
-  { id: "work", label: "Work", href: "/#work" },
-  { id: "thinking", label: "Thinking", href: "/#thinking" },
-  { id: "contact", label: "Contact", href: "/#contact" },
+  { id: "starlab", label: "StarLab", href: "/#starlab", kind: "section" },
+  { id: "work", label: "Work", href: "/#work", kind: "section" },
+  { id: "about", label: "About", href: "/about", kind: "route" },
+  { id: "contact", label: "Contact", href: "/#contact", kind: "section" },
 ];
 
-export function resolveNavForSection(section: SectionId): NavSectionId | null {
+export function resolveNavForSection(section: SectionId): NavItemId | null {
   if (section === "starlab") return "starlab";
   if (section === "work" || section === "tools") return "work";
-  if (section === "thinking") return "thinking";
   if (section === "contact") return "contact";
+  return null;
+}
+
+export function resolveActiveNav(pathname: string, section: SectionId): NavItemId | null {
+  if (pathname.startsWith("/about")) return "about";
+  if (pathname === "/" || pathname === "") return resolveNavForSection(section);
   return null;
 }
 
@@ -39,7 +42,6 @@ export function parseSectionHash(hash: string): SectionId {
     normalized === "starlab" ||
     normalized === "work" ||
     normalized === "tools" ||
-    normalized === "thinking" ||
     normalized === "contact"
   ) {
     return normalized;
@@ -63,7 +65,7 @@ export function resolveScrolledSection({
   docHeight: number;
   sectionPositions: readonly SectionPosition[];
 }): SectionId {
-  if (scrollTop < 160) return "top";
+  if (scrollTop < 140) return "top";
   if (docHeight - (scrollTop + viewportHeight) < 96) return "contact";
 
   const focusLine = scrollTop + viewportHeight * 0.34;

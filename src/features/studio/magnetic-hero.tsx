@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { ArrowDown } from "lucide-react";
 import type { Profile } from "@/domain/profile-schema";
 import {
   buildPinGrid,
@@ -15,10 +14,9 @@ import {
 
 interface MagneticHeroProps {
   identity: Profile["identity"];
-  onExploreWork: () => void;
 }
 
-export function MagneticHero({ identity, onExploreWork }: MagneticHeroProps) {
+export function MagneticHero({ identity }: MagneticHeroProps) {
   const stageRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const simRef = useRef<FieldSimulation | null>(null);
@@ -105,12 +103,6 @@ export function MagneticHero({ identity, onExploreWork }: MagneticHeroProps) {
     });
     if (themeHost) {
       themeObserver.observe(themeHost, {
-        attributes: true,
-        attributeFilter: ["data-theme", "class", "style"],
-      });
-    }
-    if (themeHost !== document.documentElement) {
-      themeObserver.observe(document.documentElement, {
         attributes: true,
         attributeFilter: ["data-theme", "class", "style"],
       });
@@ -268,47 +260,33 @@ export function MagneticHero({ identity, onExploreWork }: MagneticHeroProps) {
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerRelease}
       onPointerCancel={handlePointerRelease}
-      className="relative -mx-4 flex min-h-[460px] touch-pan-y items-center justify-center overflow-hidden sm:-mx-8 sm:min-h-[540px] xl:-mx-20 min-[1400px]:-mx-32"
+      className="relative -mx-4 flex min-h-[340px] touch-pan-y items-center justify-center overflow-hidden sm:-mx-8 sm:min-h-[410px] xl:-mx-20 min-[1400px]:-mx-32"
     >
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-75"
       />
 
-      {/* Soft optical clearing backdrop feather for WCAG AA contrast without a card cage */}
+      {/* Soft optical clearing backdrop for effortless WCAG AA readability */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 48% 54% at 50% 50%, color-mix(in srgb, var(--bg-canvas) 94%, transparent) 0%, color-mix(in srgb, var(--bg-canvas) 78%, transparent) 40%, color-mix(in srgb, var(--bg-canvas) 22%, transparent) 66%, transparent 84%)",
+            "radial-gradient(ellipse 52% 58% at 50% 50%, color-mix(in srgb, var(--bg-canvas) 96%, transparent) 0%, color-mix(in srgb, var(--bg-canvas) 82%, transparent) 44%, color-mix(in srgb, var(--bg-canvas) 24%, transparent) 72%, transparent 88%)",
         }}
       />
 
-      <div className="pointer-events-none relative z-10 mx-auto flex max-w-5xl flex-col items-center px-6 py-12 text-center sm:px-10 sm:py-16">
-        <h1 className="font-display pointer-events-auto max-w-[32ch] cursor-text select-text text-balance text-[clamp(2.05rem,4.3vw,3.75rem)] leading-[1.08] font-medium tracking-[-0.03em]">
-          <span className="text-[var(--ink-primary)]/80">{identity.heroHeadlineLines[0]} </span>
-          <span className="bg-gradient-to-r from-[var(--accent-coding)] via-[var(--ink-primary)]/90 to-[var(--accent-shared)] bg-clip-text font-semibold text-transparent">
-            {identity.heroHeadlineLines[1]}
-          </span>
+      <div className="pointer-events-none relative z-10 mx-auto flex max-w-4xl flex-col items-center px-6 py-10 text-center sm:px-10 sm:py-14">
+        <h1 className="font-display pointer-events-auto cursor-text text-[clamp(2.25rem,5vw,4.1rem)] leading-[1.06] font-semibold tracking-[-0.035em] text-balance select-text">
+          <span className="text-[var(--ink-primary)]">{identity.heroHeadlineLines[0]} </span>
+          <span className="text-[var(--accent-coding)]">{identity.heroHeadlineLines[1]}</span>
         </h1>
 
-        <p className="pointer-events-auto mt-5 max-w-[46ch] cursor-text select-text text-balance text-body text-[var(--ink-secondary)] sm:text-[1.125rem] sm:leading-[1.58]">
+        <p className="pointer-events-auto mt-4 max-w-[44ch] cursor-text text-body text-balance text-[var(--ink-secondary)] select-text sm:mt-5 sm:text-[1.125rem] sm:leading-[1.58]">
           {identity.heroSubheadline}
         </p>
-
-        <div className="pointer-events-auto mt-8">
-          <button
-            type="button"
-            onPointerDown={(event) => event.stopPropagation()}
-            onClick={onExploreWork}
-            className="craft-interactive group inline-flex cursor-pointer items-center gap-2.5 rounded-full bg-[var(--ink-primary)] px-6 py-3 text-sm font-medium text-[var(--bg-canvas)] shadow-[var(--shadow-mini)] hover:-translate-y-0.5 hover:opacity-90 active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--accent-coding)]"
-          >
-            <span>{identity.heroCtaLabel}</span>
-            <ArrowDown className="craft-interactive h-4 w-4 group-hover:translate-y-0.5" />
-          </button>
-        </div>
       </div>
     </section>
   );
