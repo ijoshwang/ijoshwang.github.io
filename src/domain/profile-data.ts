@@ -2,8 +2,8 @@ import { ProfileSchema, type Profile } from "./profile-schema";
 import { SITE_URL } from "./site-config";
 
 const rawProfile: Profile = {
-  version: "2.2.0-foundation",
-  updatedAt: "2026-12-06",
+  version: "3.2.0-starlab",
+  updatedAt: "2026-12-08",
   identity: {
     name: "Josh Wang",
     fullName: "Huijun (Josh) Wang",
@@ -25,194 +25,210 @@ const rawProfile: Profile = {
     eyebrow: "Operating foundation",
     name: "StarLab",
     period: "2026 to present",
-    tagline:
-      "A 4-layer closed-loop personal agent OS uniting memory, taste, evals, and authority across every agent I run.",
+    tagline: "Lift your context out of siloed agent harnesses into one externalized brain you own.",
     summary:
-      "Grok Bot, ChatGPT dot, Codex, and Gemini all operate on top of one Git-native Home Repo where memory compounds overnight, independent Judge rubrics verify quality, and human sign-off governs every boundary.",
-    coreLabel: "StarLab Foundation",
-    coreSublabel: "4-Layer Closed-Loop Agent OS",
-    evolution: [
+      "External agents plug in from above by functional role while StarLab OS underneath holds shared memory, reusable skills, guardrails, and a deterministic self-evolution loop gated by human sign-off.",
+    beforeTitle: "Before: deep vertical agent silos",
+    beforeSubtitle: "Every vendor harness traps its own sessions, memory, and rules.",
+    beforeHumanLabel: "Overloaded human sync",
+    beforeLoadLabel: "98% cognitive overload",
+    beforeSilos: [
       {
-        id: "siloed-chats",
-        phase: "01",
-        title: "Siloed chats",
-        detail: "Useful context trapped in separate agent threads with constant manual copy-paste.",
-        stageSummary:
-          "Each agent ran in its own closed window. Decisions and taste lessons made in one thread never reached the next tool.",
+        id: "chat-silo",
+        name: "Chat app",
+        layers: ["Model", "Closed harness", "Trapped memory"],
       },
       {
-        id: "custom-gateways",
-        phase: "02",
-        title: "Custom gateways",
-        detail: "Hand-rolled polling bots that burned tokens and broke whenever models shifted.",
-        stageSummary:
-          "Routing every model through custom middleware created a fragile bottleneck and noisy write-only automation instead of clarity.",
+        id: "ide-silo",
+        name: "Coding IDE",
+        layers: ["Model", "Closed harness", "Trapped rules"],
       },
       {
-        id: "shared-context-os",
-        phase: "03",
-        title: "Closed-loop OS",
-        detail:
-          "Swappable agents anchored to 4 durable layers, overnight self-evolution, independent Judge rubrics, and human sign-off.",
-        stageSummary:
-          "Models stay interchangeable at the edge while memory, skills, evals, authority boundaries, and overnight synthesis compound in the center.",
+        id: "mobile-silo",
+        name: "Mobile bot",
+        layers: ["Model", "Closed harness", "Trapped context"],
       },
     ],
-    agentEntries: [
-      {
-        id: "grok-bot",
-        name: "Grok Bot",
-        role: "Mobile & fast ops",
-        accent: "indigo",
-      },
+    bridgeLabel: "Externalize your brain into StarLab OS",
+    externalLayerLabel: "External layer · Active agents (solo or parallel swarm)",
+    osTitle: "StarLab OS",
+    osSubtitle: "Shared OS Core + deterministic evolution loop underneath vendor harnesses.",
+    agentChips: [
       {
         id: "chatgpt-dot",
         name: "ChatGPT dot",
-        role: "Always-on cloud agent",
+        roleGroup: "orchestrator",
+        short: "Daily coordinator",
+        accent: "amber",
+      },
+      {
+        id: "grok-bot",
+        name: "Grok Bot",
+        roleGroup: "orchestrator",
+        short: "Mobile ops",
         accent: "amber",
       },
       {
         id: "codex",
         name: "Codex",
-        role: "Coding workbench",
+        roleGroup: "specialists",
+        short: "Coding agent",
+        accent: "indigo",
+      },
+      {
+        id: "antigravity",
+        name: "Antigravity",
+        roleGroup: "specialists",
+        short: "Coding & research",
         accent: "teal",
       },
       {
-        id: "gemini",
-        name: "Gemini",
-        role: "Research & synthesis",
+        id: "claude-code",
+        name: "Claude Code",
+        roleGroup: "specialists",
+        short: "Coding agent",
         accent: "indigo",
       },
     ],
+    coreTitle: "Shared OS Core",
+    coreSubtitle: "Externalized brain you own (static SSoT)",
     corePillars: [
       {
         id: "memory",
-        name: "Memory & Context",
-        detail: "2-tier Git-native memory, curated profile & daily logs",
+        name: "Memory",
+        short: "Profile, glossary, ADRs & daily logs",
+        detail:
+          "Two-tier Git-native memory keeps curated preferences compact and chronological logs on demand across every agent.",
         accent: "indigo",
       },
       {
         id: "skills",
-        name: "Skills & Taste",
-        detail: "Repo-tracked skills, standards & explicit veto lessons",
+        name: "Skills",
+        short: "Reusable workflows, standards & taste",
+        detail:
+          "Repo-tracked skills, coding standards, and explicit veto lessons load progressively on trigger.",
+        accent: "teal",
+      },
+      {
+        id: "guardrails",
+        name: "Guardrails",
+        short: "Authority A0-A4, worktrees & boundaries",
+        detail:
+          "Scoped autonomy tiers, isolated git worktrees, and strict trust boundaries govern what agents may touch.",
+        accent: "amber",
+      },
+    ],
+    loopTitle: "Evolution Loop",
+    loopSubtitle: "Deterministic runtime (dynamic cycle)",
+    loopStages: [
+      {
+        id: "schedules",
+        name: "OS Schedules & Distill",
+        short: "Native cron jobs, zero LLM polling",
+        detail:
+          "Deterministic schedules skip idle days at zero token cost, running recurring checks and distilling daily sessions.",
         accent: "teal",
       },
       {
         id: "evals",
-        name: "Evals & Verification",
-        detail: "Deterministic checks, Pass/Fail rubrics & fresh-context Judge",
+        name: "Verification & Evals",
+        short: "Fast checks + fresh-context Judge",
+        detail:
+          "Deterministic checks verify technical correctness while an independent fresh-context Judge grades subjective outputs on Pass/Fail rubrics.",
         accent: "indigo",
       },
       {
-        id: "authority",
-        name: "Authority & Boundaries",
-        detail: "Scoped autonomy, worktree isolation & human sign-off gates",
+        id: "validation",
+        name: "Human Sign-Off",
+        short: "Approval & PR gate before Core updates",
+        detail:
+          "External side effects pause for your approval, and durable OS upgrades only land via reviewable PRs.",
         accent: "amber",
       },
     ],
-    evolutionLoop: {
-      title: "Overnight Self-Evolution Loop",
-      summary:
-        "Two-beat synthesis turns cross-host daily sessions into compounding memory and PR proposals without ever auto-editing main.",
-      beats: [
-        {
-          id: "nightly",
-          cadence: "04:00 HKT nightly",
-          title: "Daily synthesis",
-          detail: "Distills cross-host sessions, commits, and ops into structured daily memory.",
-          accent: "indigo",
-        },
-        {
-          id: "weekly",
-          cadence: "Monday 05:00 HKT",
-          title: "Weekly zoom-out retro",
-          detail: "Surfaces recurring friction to propose skill upgrades or deletions.",
-          accent: "teal",
-        },
-        {
-          id: "judge",
-          cadence: "Fresh-context gate",
-          title: "Independent Judge",
-          detail: "Scores drafts against binary Pass/Fail rubrics in an isolated context.",
-          accent: "indigo",
-        },
-        {
-          id: "sign-off",
-          cadence: "PR & Issue gate",
-          title: "Human sign-off",
-          detail:
-            "Curated memory, taste rules, and skills only land on main after explicit review.",
-          accent: "amber",
-        },
-      ],
-    },
     scenarios: [
       {
-        id: "parallel-worktree-build",
-        indexLabel: "01",
-        shortLabel: "Parallel Worktree Build",
-        title: "Build isolated features in parallel git worktrees with shared rules and evals",
+        id: "swap-agents",
+        shortLabel: "Swap Agents",
+        headline: "Hot-swap coding agents mid-task on the exact same Shared OS Core.",
         summary:
-          "Codex and Gemini read the same Home Repo memory, skills, and coding standards inside isolated git worktrees, running deterministic verification before opening a clean PR for review.",
-        flowCaption:
-          "Codex & Gemini -> Memory, Skills & Evals -> Isolated worktree verified for PR review.",
+          "Specialist coding agents switch seamlessly on an isolated feature worktree without re-briefing rules, memory, or architecture decisions.",
         accent: "indigo",
-        activeAgentIds: ["codex", "gemini"],
-        activePillarIds: ["memory", "skills", "evals", "authority"],
-        activeLoopBeatIds: ["sign-off"],
-        contextPath: "worktrees/feat-branch + scripts/check.py",
-        beforeState:
-          "Agents colliding in one checkout, forgetting taste rules, or shipping unverified diffs.",
-        afterState:
-          "Parallel worktrees pass deterministic checks cleanly while main stays protected behind PR review.",
+        activeAgentIds: ["codex", "antigravity", "claude-code"],
+        activePillarIds: ["memory", "skills", "guardrails"],
+        activeLoopStageIds: ["evals"],
         requiresApproval: false,
       },
       {
-        id: "overnight-synthesis-judge",
-        indexLabel: "02",
-        shortLabel: "Overnight Synthesis & Judge Gate",
-        title: "Synthesize daily work at 04:00 HKT and verify with a fresh-context Judge",
+        id: "daily-ops",
+        shortLabel: "Daily Ops",
+        headline: "Scheduled daily run triages work and pushes an approval queue to Orchestrator.",
         summary:
-          "Nightly 04:00 HKT synthesis distills cross-host sessions into daily logs and Monday 05:00 HKT retros find recurring friction. An independent Judge scores drafts on binary Pass/Fail rubrics before queuing a PR for human sign-off.",
-        flowCaption:
-          "04:00 HKT nightly & Monday 05:00 HKT retro -> Fresh-context Judge -> PR paused for human sign-off.",
-        accent: "teal",
-        activeAgentIds: ["codex", "gemini"],
-        activePillarIds: ["memory", "skills", "evals", "authority"],
-        activeLoopBeatIds: ["nightly", "weekly", "judge", "sign-off"],
-        contextPath: "memory/daily/ + evals/judge-rubric.md",
-        beforeState:
-          "Hard-won lessons evaporated after each session, or unattended loops drifted without quality checks.",
-        afterState:
-          "Daily log passed fresh-context Judge rubrics; weekly rule proposal paused for your PR sign-off.",
+          "An OS schedule runs automatically, compiles routine context under A0-A3 autonomy, and pushes only external A4 actions up to your Orchestrator for one-click approval.",
+        accent: "amber",
+        activeAgentIds: ["chatgpt-dot", "grok-bot"],
+        activePillarIds: ["memory", "guardrails"],
+        activeLoopStageIds: ["schedules", "validation"],
+        orchestratorPushLabel: "Push: 2 actions to approve",
+        approvalItems: [
+          { id: "reply", label: "Send follow-up email", scopeBadge: "A4 External" },
+          { id: "release", label: "Publish public site update", scopeBadge: "A4 Public" },
+        ],
         requiresApproval: true,
-        gateActionLabel: "Approve PR proposal",
-        gateApprovedNote:
-          "Approved by you. Curated taste rule merged via PR; daily memory keeps compounding.",
+        approveActionLabel: "Approve list",
+        approvedNote: "Approved. Orchestrator released both A4 actions cleanly.",
       },
       {
-        id: "scoped-life-ops-signoff",
-        indexLabel: "03",
-        shortLabel: "Scoped Life Ops & Human Sign-Off",
-        title:
-          "Run scoped daily ops across mobile and cloud agents, pausing before irreversible actions",
+        id: "proactive-shopping",
+        shortLabel: "Proactive Shopping",
+        headline:
+          "Scheduled restock checks household rules, prepares one cart, and evolves prices.",
         summary:
-          "Grok Bot and ChatGPT dot coordinate inbox triage, reading queues, and household ops using scoped Notion workflows and standing rules, halting cleanly at the authority gate whenever money or external sends are involved.",
-        flowCaption:
-          "Grok Bot & ChatGPT dot -> Memory & Authority -> Paused at human sign-off gate.",
-        accent: "amber",
-        activeAgentIds: ["grok-bot", "chatgpt-dot"],
-        activePillarIds: ["memory", "authority"],
-        activeLoopBeatIds: ["sign-off"],
-        contextPath: "ops/scoped-workflows + authority-gate",
-        beforeState:
-          "Scattered mobile chats or granting broad credentials to an unsupervised assistant.",
-        afterState:
-          "Routine ops reconciled quietly under least-privilege rules; external action paused for your click.",
+          "Zero manual prompting: a scheduled cooldown check verifies unit-price history, vouchers, and free delivery with no filler, then pushes a ready cart to Orchestrator and saves verified prices back to Memory.",
+        accent: "teal",
+        activeAgentIds: ["chatgpt-dot"],
+        activePillarIds: ["memory", "skills", "guardrails"],
+        activeLoopStageIds: ["schedules", "validation"],
+        checkedRules: [
+          "7-day cooldown elapsed",
+          "Unit-price history matched",
+          "Best voucher + free delivery",
+          "Zero filler items",
+        ],
+        orchestratorPushLabel: "Push: Cart ready",
+        approvalItems: [
+          {
+            id: "cart",
+            label: "4 weekly staples · Best voucher applied",
+            scopeBadge: "A4 Checkout",
+          },
+        ],
         requiresApproval: true,
-        gateActionLabel: "Approve action",
-        gateApprovedNote:
-          "Approved by you. Scoped action released and logged cleanly to shared records.",
+        approveActionLabel: "Approve cart",
+        approvedNote: "Order confirmed. Verified unit prices written back to Memory.",
+        updatesCoreOnApprove: true,
+      },
+      {
+        id: "self-evolution",
+        shortLabel: "Self-Evolution Loop",
+        headline: "Core and Evolution Loop interlock automatically to draft, verify, and PR fixes.",
+        summary:
+          "Deterministic schedules spot recurring friction, draft a targeted rule fix, verify it through a fresh-context Judge rubric, and open a reviewable PR that upgrades Shared OS Core only after your sign-off.",
+        accent: "indigo",
+        activeAgentIds: ["chatgpt-dot", "codex", "antigravity"],
+        activePillarIds: ["memory", "skills", "guardrails"],
+        activeLoopStageIds: ["schedules", "evals", "validation"],
+        approvalItems: [
+          {
+            id: "pr-fix",
+            label: "PR: Codify repeated UI taste rule (Judge 3/3 Pass)",
+            scopeBadge: "PR Gate",
+          },
+        ],
+        requiresApproval: true,
+        approveActionLabel: "Approve PR",
+        approvedNote: "PR merged. Shared OS Core upgraded for every plugged-in agent.",
+        updatesCoreOnApprove: true,
       },
     ],
   },

@@ -6,7 +6,7 @@ import {
   partitionProjectsByTier,
   type Profile,
   type ProjectItem,
-  type StarLabEvolutionId,
+  type StarLabScenarioId,
 } from "@/domain/profile-schema";
 import { StarLabStage } from "@/features/starlab/starlab-stage";
 import {
@@ -60,22 +60,22 @@ export function OverviewView({ profile }: OverviewViewProps) {
     [profile.projects],
   );
 
-  const handleSelectEvolution = useCallback((evolutionId: StarLabEvolutionId) => {
-    dispatchStarLab({ type: "select-evolution", evolutionId });
-  }, []);
-
-  const handleSelectScenario = useCallback((scenarioId: string) => {
+  const handleSelectScenario = useCallback((scenarioId: StarLabScenarioId) => {
     dispatchStarLab({ type: "select-scenario", scenarioId });
   }, []);
 
-  const handleTriggerFullSync = useCallback(() => {
-    dispatchStarLab({ type: "toggle-full-sync", scenarioId: starlabView.activeScenario.id });
-  }, [starlabView.activeScenario.id]);
+  const handleAdvanceSwapAgent = useCallback(() => {
+    dispatchStarLab({ type: "advance-swap-agent" });
+  }, []);
+
+  const handleReplay = useCallback(() => {
+    dispatchStarLab({ type: "replay" });
+  }, []);
 
   const handleApproveGate = useCallback(() => {
     dispatchStarLab({ type: "approve-gate", scenarioId: starlabView.activeScenario.id });
-    showToast("Human sign-off confirmed.");
-  }, [showToast, starlabView.activeScenario.id]);
+    showToast(starlabView.activeScenario.approvedNote ?? "Human sign-off confirmed.");
+  }, [showToast, starlabView.activeScenario.approvedNote, starlabView.activeScenario.id]);
 
   const handleExploreFoundation = useCallback(() => {
     navigateToSection("starlab");
@@ -133,7 +133,7 @@ export function OverviewView({ profile }: OverviewViewProps) {
     <>
       <MagneticHero identity={profile.identity} onExploreWork={handleExploreFoundation} />
 
-      {/* Operating Foundation: StarLab 4-Layer Closed-Loop Personal Agent OS */}
+      {/* Operating Foundation: StarLab Personal Agent OS */}
       <section
         id="starlab"
         aria-labelledby="starlab-stage-heading"
@@ -142,10 +142,10 @@ export function OverviewView({ profile }: OverviewViewProps) {
         <StarLabStage
           starlab={profile.starlab}
           view={starlabView}
-          onSelectEvolution={handleSelectEvolution}
           onSelectScenario={handleSelectScenario}
-          onTriggerFullSync={handleTriggerFullSync}
+          onAdvanceSwapAgent={handleAdvanceSwapAgent}
           onApproveGate={handleApproveGate}
+          onReplay={handleReplay}
         />
       </section>
 

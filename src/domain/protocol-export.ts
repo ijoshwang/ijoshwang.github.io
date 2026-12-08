@@ -5,6 +5,9 @@ export function formatLlmsTxt(profile: Profile): string {
 
   const { flagship: flagshipProjects, tools: toolProjects } = partitionProjectsByTier(projects);
 
+  const orchestrators = starlab.agentChips.filter((chip) => chip.roleGroup === "orchestrator");
+  const specialists = starlab.agentChips.filter((chip) => chip.roleGroup === "specialists");
+
   const lines: string[] = [
     `# ${identity.fullName} | ${identity.role}`,
     "",
@@ -22,25 +25,18 @@ export function formatLlmsTxt(profile: Profile): string {
     "",
     `${starlab.tagline} ${starlab.summary}`,
     "",
-    "### Agent Entries",
-    ...starlab.agentEntries.map((entry) => `- **${entry.name}**: ${entry.role}`),
+    "### External Layer: Active Agents",
+    `- **Orchestrator**: ${orchestrators.map((item) => item.name).join(", ")} (daily coordinator & mobile ops)`,
+    `- **Specialist Agents**: ${specialists.map((item) => item.name).join(", ")} (coding, research & domain execution)`,
     "",
-    "### 4-Layer Architecture",
+    `### 1. ${starlab.coreTitle} (${starlab.coreSubtitle})`,
     ...starlab.corePillars.map((pillar) => `- **${pillar.name}**: ${pillar.detail}`),
     "",
-    `### ${starlab.evolutionLoop.title}`,
-    starlab.evolutionLoop.summary,
-    ...starlab.evolutionLoop.beats.map(
-      (beat) => `- **${beat.title}** (${beat.cadence}): ${beat.detail}`,
-    ),
+    `### 2. ${starlab.loopTitle} (${starlab.loopSubtitle})`,
+    ...starlab.loopStages.map((stage) => `- **${stage.name}**: ${stage.detail}`),
     "",
-    "### Evolution",
-    ...starlab.evolution.map((step) => `- **${step.phase} ${step.title}**: ${step.detail}`),
-    "",
-    "### Foundational Scenarios",
-    ...starlab.scenarios.map(
-      (scenario) => `- **${scenario.indexLabel} ${scenario.shortLabel}**: ${scenario.summary}`,
-    ),
+    "### Interactive Scenarios",
+    ...starlab.scenarios.map((scenario) => `- **${scenario.shortLabel}**: ${scenario.summary}`),
     "",
     "## Products Built on StarLab",
     "",
