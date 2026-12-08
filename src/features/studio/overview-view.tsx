@@ -6,15 +6,13 @@ import {
   partitionProjectsByTier,
   type Profile,
   type ProjectItem,
-  type StarLabAgentEntryId,
-  type StarLabModuleId,
+  type StarLabNodeId,
 } from "@/domain/profile-schema";
 import { StarLabStage } from "@/features/starlab/starlab-stage";
 import {
   buildStarLabViewState,
   createInitialStarLabInteractionState,
   reduceStarLabInteraction,
-  type StarLabViewMode,
 } from "@/features/starlab/starlab-view-model";
 import { MagneticHero } from "./magnetic-hero";
 import { ShowcaseFrame } from "./showcase-frame";
@@ -40,7 +38,7 @@ export function OverviewView({ profile }: OverviewViewProps) {
       state: ReturnType<typeof createInitialStarLabInteractionState>,
       action: Parameters<typeof reduceStarLabInteraction>[1],
     ) => reduceStarLabInteraction(state, action, profile.starlab),
-    profile.starlab,
+    undefined,
     createInitialStarLabInteractionState,
   );
 
@@ -58,20 +56,12 @@ export function OverviewView({ profile }: OverviewViewProps) {
     [profile.projects],
   );
 
-  const handleSetMode = useCallback((mode: StarLabViewMode) => {
-    dispatchStarLab({ type: "set-mode", mode });
+  const handleSelectNode = useCallback((nodeId: StarLabNodeId) => {
+    dispatchStarLab({ type: "select-node", nodeId });
   }, []);
 
-  const handleSelectAgent = useCallback((agentId: StarLabAgentEntryId) => {
-    dispatchStarLab({ type: "select-agent", agentId });
-  }, []);
-
-  const handleOnboardNextAgent = useCallback(() => {
-    dispatchStarLab({ type: "onboard-next-agent" });
-  }, []);
-
-  const handleSelectModule = useCallback((moduleId: StarLabModuleId) => {
-    dispatchStarLab({ type: "select-module", moduleId });
+  const handlePlugNextAgent = useCallback(() => {
+    dispatchStarLab({ type: "plug-next-agent" });
   }, []);
 
   // Sync URL #hash with scroll position via history.replaceState (never mutating Back history)
@@ -135,10 +125,8 @@ export function OverviewView({ profile }: OverviewViewProps) {
         <StarLabStage
           starlab={profile.starlab}
           view={starlabView}
-          onSetMode={handleSetMode}
-          onSelectAgent={handleSelectAgent}
-          onOnboardNextAgent={handleOnboardNextAgent}
-          onSelectModule={handleSelectModule}
+          onSelectNode={handleSelectNode}
+          onPlugNextAgent={handlePlugNextAgent}
         />
       </section>
 

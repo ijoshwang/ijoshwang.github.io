@@ -22,11 +22,19 @@ export function formatLlmsTxt(profile: Profile): string {
     "",
     `${starlab.tagline} ${starlab.afterSubtitle}`,
     "",
-    "### Swappable Agent Entries",
-    ...starlab.agentEntries.map((entry) => `- **${entry.name}**: ${entry.role}`),
+    "### Swappable Agents",
+    ...starlab.agentRoles.map(
+      (role) =>
+        `- **${role.name}** (${role.examples.join(", ")}, etc.): ${role.short}. ${role.detail}`,
+    ),
     "",
-    "### Modular Core",
-    ...starlab.modules.map((mod) => `- **${mod.name}**: ${mod.short}. ${mod.detail}`),
+    "### Shared OS Core",
+    ...starlab.corePillars.map(
+      (pillar) => `- **${pillar.name}**: ${pillar.short}. ${pillar.detail}`,
+    ),
+    "",
+    "### Deterministic Runtime & Evolution Loop",
+    ...starlab.loopStages.map((stage) => `- **${stage.name}**: ${stage.short}. ${stage.detail}`),
     "",
     "## Selected Work",
     "",

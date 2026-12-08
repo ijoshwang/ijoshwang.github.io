@@ -1,13 +1,11 @@
 import type {
   AccentTone,
   Profile,
-  StarLabAgentEntry,
-  StarLabAgentEntryId,
-  StarLabModule,
-  StarLabModuleId,
+  StarLabAgentRole,
+  StarLabCorePillar,
+  StarLabLoopStage,
+  StarLabNodeId,
 } from "@/domain/profile-schema";
-
-export type StarLabViewMode = "compare" | "before" | "after";
 
 export interface AccentTokens {
   color: string;
@@ -16,27 +14,19 @@ export interface AccentTokens {
 }
 
 export interface StarLabInteractionState {
-  mode: StarLabViewMode;
-  activeAgentId: StarLabAgentEntryId;
-  onboardedCount: number;
-  selectedModuleId: StarLabModuleId;
+  selectedNodeId: StarLabNodeId;
+  pluggedExtraCount: number;
 }
 
 export type StarLabInteractionAction =
-  | { type: "set-mode"; mode: StarLabViewMode }
-  | { type: "select-agent"; agentId: StarLabAgentEntryId }
-  | { type: "onboard-next-agent" }
-  | { type: "reset-agents" }
-  | { type: "select-module"; moduleId: StarLabModuleId };
+  | { type: "select-node"; nodeId: StarLabNodeId }
+  | { type: "plug-next-agent" }
+  | { type: "reset-agents" };
 
-export function createInitialStarLabInteractionState(
-  starlab: Profile["starlab"],
-): StarLabInteractionState {
+export function createInitialStarLabInteractionState(): StarLabInteractionState {
   return {
-    mode: "compare",
-    activeAgentId: starlab.agentEntries[0]?.id ?? "codex",
-    onboardedCount: 0,
-    selectedModuleId: starlab.modules[0]?.id ?? "memory",
+    selectedNodeId: "memory",
+    pluggedExtraCount: 0,
   };
 }
 
@@ -46,39 +36,28 @@ export function reduceStarLabInteraction(
   starlab: Profile["starlab"],
 ): StarLabInteractionState {
   switch (action.type) {
-    case "set-mode":
-      return { ...state, mode: action.mode };
-    case "select-agent":
-      return {
-        ...state,
-        activeAgentId: action.agentId,
-        mode: state.mode === "before" ? "after" : state.mode,
-      };
-    case "onboard-next-agent": {
-      const nextIndex = state.onboardedCount;
-      const nextAgent = starlab.onboardableAgents[nextIndex];
-      if (!nextAgent) {
+    case "select-node":
+      return { ...state, selectedNodeId: action.nodeId };
+    case "plug-next-agent": {
+      const nextAddition = starlab.swappableAdditions[state.pluggedExtraCount];
+      if (!nextAddition) {
         return {
           ...state,
-          onboardedCount: 0,
-          activeAgentId: starlab.agentEntries[0]?.id ?? "codex",
+          pluggedExtraCount: 0,
+          selectedNodeId: "memory",
         };
       }
       return {
         ...state,
-        onboardedCount: nextIndex + 1,
-        activeAgentId: nextAgent.id,
-        mode: state.mode === "before" ? "after" : state.mode,
+        pluggedExtraCount: state.pluggedExtraCount + 1,
+        selectedNodeId: nextAddition.targetRole,
       };
     }
     case "reset-agents":
       return {
         ...state,
-        onboardedCount: 0,
-        activeAgentId: starlab.agentEntries[0]?.id ?? "codex",
+        pluggedExtraCount: 0,
       };
-    case "select-module":
-      return { ...state, selectedModuleId: action.moduleId };
     default:
       return state;
   }
@@ -106,95 +85,141 @@ export function getAccentTokens(accent: AccentTone): AccentTokens {
   };
 }
 
-export interface EnrichedAgentEntry {
-  entry: StarLabAgentEntry;
+export interface EnrichedAgentRole {
+  role: StarLabAgentRole;
+  visibleExamples: readonly string[];
+  addedExamples: readonly string[];
   tokens: AccentTokens;
   isSelected: boolean;
-  isOnboarded: boolean;
 }
 
-export interface EnrichedStarLabModule {
-  module: StarLabModule;
+export interface EnrichedCorePillar {
+  pillar: StarLabCorePillar;
   tokens: AccentTokens;
   isSelected: boolean;
+}
+
+export interface EnrichedLoopStage {
+  stage: StarLabLoopStage;
+  tokens: AccentTokens;
+  isSelected: boolean;
+}
+
+export interface InspectedNode {
+  id: StarLabNodeId;
+  groupLabel: string;
+  name: string;
+  detail: string;
+  pathHint: string;
+  tokens: AccentTokens;
 }
 
 export interface StarLabViewState {
-  mode: StarLabViewMode;
-  visibleAgents: readonly EnrichedAgentEntry[];
-  activeAgent: EnrichedAgentEntry;
-  canOnboardMore: boolean;
-  nextOnboardLabel: string;
-  modules: readonly EnrichedStarLabModule[];
-  selectedModule: EnrichedStarLabModule;
-  statusLine: string;
+  agentRoles: readonly EnrichedAgentRole[];
+  corePillars: readonly EnrichedCorePillar[];
+  loopStages: readonly EnrichedLoopStage[];
+  inspected: InspectedNode;
+  canPlugMore: boolean;
+  nextPlugLabel: string;
+  activeZone: "agents" | "core" | "loop";
 }
 
 export function buildStarLabViewState({
   starlab,
-  mode,
-  activeAgentId,
-  onboardedCount,
-  selectedModuleId,
+  selectedNodeId,
+  pluggedExtraCount,
 }: {
   starlab: Profile["starlab"];
-  mode: StarLabViewMode;
-  activeAgentId: StarLabAgentEntryId;
-  onboardedCount: number;
-  selectedModuleId: StarLabModuleId;
+  selectedNodeId: StarLabNodeId;
+  pluggedExtraCount: number;
 }): StarLabViewState {
-  const clampedOnboarded = Math.max(0, Math.min(onboardedCount, starlab.onboardableAgents.length));
-  const extraEntries = starlab.onboardableAgents.slice(0, clampedOnboarded);
-  const allEntries = [...starlab.agentEntries, ...extraEntries];
+  const clampedCount = Math.max(0, Math.min(pluggedExtraCount, starlab.swappableAdditions.length));
+  const activeAdditions = starlab.swappableAdditions.slice(0, clampedCount);
 
-  const resolvedAgentId = allEntries.some((item) => item.id === activeAgentId)
-    ? activeAgentId
-    : (allEntries[0]?.id ?? "codex");
+  const agentRoles: EnrichedAgentRole[] = starlab.agentRoles.map((role) => {
+    const extras = activeAdditions
+      .filter((item) => item.targetRole === role.id)
+      .map((item) => item.name);
+    return {
+      role,
+      visibleExamples: [...role.examples, ...extras],
+      addedExamples: extras,
+      tokens: getAccentTokens(role.accent),
+      isSelected: role.id === selectedNodeId,
+    };
+  });
 
-  const extraIds = new Set<StarLabAgentEntryId>(extraEntries.map((item) => item.id));
-
-  const visibleAgents: EnrichedAgentEntry[] = allEntries.map((entry) => ({
-    entry,
-    tokens: getAccentTokens(entry.accent),
-    isSelected: entry.id === resolvedAgentId,
-    isOnboarded: extraIds.has(entry.id),
+  const corePillars: EnrichedCorePillar[] = starlab.corePillars.map((pillar) => ({
+    pillar,
+    tokens: getAccentTokens(pillar.accent),
+    isSelected: pillar.id === selectedNodeId,
   }));
 
-  const activeAgent = visibleAgents.find((item) => item.isSelected) ?? visibleAgents[0];
-
-  const resolvedModuleId = starlab.modules.some((mod) => mod.id === selectedModuleId)
-    ? selectedModuleId
-    : (starlab.modules[0]?.id ?? "memory");
-
-  const modules: EnrichedStarLabModule[] = starlab.modules.map((mod) => ({
-    module: mod,
-    tokens: getAccentTokens(mod.accent),
-    isSelected: mod.id === resolvedModuleId,
+  const loopStages: EnrichedLoopStage[] = starlab.loopStages.map((stage) => ({
+    stage,
+    tokens: getAccentTokens(stage.accent),
+    isSelected: stage.id === selectedNodeId,
   }));
 
-  const selectedModule = modules.find((item) => item.isSelected) ?? modules[0];
+  const matchedRole = agentRoles.find((item) => item.isSelected);
+  const matchedPillar = corePillars.find((item) => item.isSelected);
+  const matchedStage = loopStages.find((item) => item.isSelected);
 
-  if (!activeAgent || !selectedModule) {
-    throw new Error("StarLab view requires at least one agent entry and one module.");
+  let inspected: InspectedNode;
+  let activeZone: "agents" | "core" | "loop";
+
+  if (matchedRole) {
+    activeZone = "agents";
+    const extraNotice =
+      matchedRole.addedExamples.length > 0
+        ? ` Newly plugged in: ${matchedRole.addedExamples.join(", ")}.`
+        : "";
+    inspected = {
+      id: matchedRole.role.id,
+      groupLabel: "Swappable Agents",
+      name: matchedRole.role.name,
+      detail: `${matchedRole.role.detail}${extraNotice}`,
+      pathHint: matchedRole.role.pathHint,
+      tokens: matchedRole.tokens,
+    };
+  } else if (matchedStage) {
+    activeZone = "loop";
+    inspected = {
+      id: matchedStage.stage.id,
+      groupLabel: "Evolution Loop",
+      name: matchedStage.stage.name,
+      detail: matchedStage.stage.detail,
+      pathHint: matchedStage.stage.pathHint,
+      tokens: matchedStage.tokens,
+    };
+  } else {
+    const fallbackPillar = matchedPillar ?? corePillars[0];
+    if (!fallbackPillar) {
+      throw new Error("StarLab view requires at least one core pillar.");
+    }
+    activeZone = "core";
+    inspected = {
+      id: fallbackPillar.pillar.id,
+      groupLabel: "Shared OS Core",
+      name: fallbackPillar.pillar.name,
+      detail: fallbackPillar.pillar.detail,
+      pathHint: fallbackPillar.pillar.pathHint,
+      tokens: fallbackPillar.tokens,
+    };
   }
 
-  const canOnboardMore = clampedOnboarded < starlab.onboardableAgents.length;
-  const nextAgent = starlab.onboardableAgents[clampedOnboarded];
-  const nextOnboardLabel =
-    canOnboardMore && nextAgent ? `Onboard ${nextAgent.name}` : "Reset demo agents";
-
-  const statusLine = activeAgent.isOnboarded
-    ? `${activeAgent.entry.name} onboarded in 1 click. Instantly inherits your Memory, Unified Skills, and Schedule.`
-    : `${activeAgent.entry.name} connected directly to your unified Memory, Skills, and Schedule with zero manual sync.`;
+  const canPlugMore = clampedCount < starlab.swappableAdditions.length;
+  const nextAddition = starlab.swappableAdditions[clampedCount];
+  const nextPlugLabel =
+    canPlugMore && nextAddition ? `Plug in ${nextAddition.name}` : "Reset agents";
 
   return {
-    mode,
-    visibleAgents,
-    activeAgent,
-    canOnboardMore,
-    nextOnboardLabel,
-    modules,
-    selectedModule,
-    statusLine,
+    agentRoles,
+    corePillars,
+    loopStages,
+    inspected,
+    canPlugMore,
+    nextPlugLabel,
+    activeZone,
   };
 }

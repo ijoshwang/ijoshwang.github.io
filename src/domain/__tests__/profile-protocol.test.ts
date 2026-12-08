@@ -49,8 +49,14 @@ describe("profile protocol and privacy boundaries", () => {
 
     expect(llms).toContain(`# ${PROFILE.identity.fullName} | ${PROFILE.identity.role}`);
     expect(llms).toContain(`## Operating Foundation: ${PROFILE.starlab.name}`);
-    for (const mod of PROFILE.starlab.modules) {
-      expect(llms).toContain(mod.name);
+    for (const role of PROFILE.starlab.agentRoles) {
+      expect(llms).toContain(role.name);
+    }
+    for (const pillar of PROFILE.starlab.corePillars) {
+      expect(llms).toContain(pillar.name);
+    }
+    for (const stage of PROFILE.starlab.loopStages) {
+      expect(llms).toContain(stage.name);
     }
     for (const project of PROFILE.projects) {
       expect(llms).toContain(project.name);

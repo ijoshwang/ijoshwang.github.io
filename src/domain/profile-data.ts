@@ -2,8 +2,8 @@ import { ProfileSchema, type Profile } from "./profile-schema";
 import { SITE_URL } from "./site-config";
 
 const rawProfile: Profile = {
-  version: "3.0.0-refined",
-  updatedAt: "2026-12-06",
+  version: "3.1.0",
+  updatedAt: "2026-12-07",
   identity: {
     name: "Josh Wang",
     fullName: "Huijun (Josh) Wang",
@@ -23,115 +23,126 @@ const rawProfile: Profile = {
     id: "starlab",
     name: "StarLab",
     period: "2026 to present",
-    tagline: "One personal context in Git. Plug in any agent and let everything compound.",
-    beforeTitle: "Before: isolated agents",
-    beforeSubtitle: "Context scattered across chat threads. You become the manual sync layer.",
+    tagline: "Lift your context out of siloed agent harnesses into one externalized brain you own.",
+    beforeTitle: "Before: deep vertical agent silos",
+    beforeSubtitle: "Every vendor harness traps its own sessions, memory, and rules.",
+    beforeHumanLabel: "Manual sync by you",
     beforeLoadLabel: "High cognitive load",
-    chaosItems: [
+    beforeSilos: [
       {
-        id: "web-chat",
-        windowLabel: "Web Chat",
-        friction: "Re-explain your taste and project context every new thread.",
-        tag: "Forgotten rules",
+        id: "chat-silo",
+        name: "Chat app",
+        layers: ["Model", "Closed harness", "Trapped memory"],
       },
       {
-        id: "ide-agent",
-        windowLabel: "IDE Agent",
-        friction: "No memory of decisions made in another tool an hour ago.",
-        tag: "Context drift",
+        id: "ide-silo",
+        name: "Coding IDE",
+        layers: ["Model", "Closed harness", "Trapped rules"],
       },
       {
-        id: "mobile-bot",
-        windowLabel: "Mobile Bot",
-        friction: "Disconnected from repo standards, notes, and schedules.",
-        tag: "Siloed state",
-      },
-      {
-        id: "human-glue",
-        windowLabel: "Manual Sync",
-        friction: "Constant copy-paste across tools while hard-won lessons evaporate.",
-        tag: "Cognitive tax",
+        id: "mobile-silo",
+        name: "Mobile bot",
+        layers: ["Model", "Closed harness", "Trapped context"],
       },
     ],
-    afterTitle: "With StarLab: unified personal OS",
+    bridgeLabel: "Externalize your brain into StarLab OS",
+    afterTitle: "StarLab: Personal Agent OS",
     afterSubtitle:
-      "Own your memory, skills, and schedules in one place. Add or swap any agent anytime.",
-    agentEntries: [
+      "Role-based agents plug in on top. Shared context lives underneath, refined through deterministic schedules and human sign-off.",
+    agentRoles: [
       {
-        id: "codex",
-        name: "Codex",
-        role: "Coding workbench",
-        accent: "indigo",
-      },
-      {
-        id: "gemini",
-        name: "Gemini",
-        role: "Research & synthesis",
-        accent: "teal",
-      },
-      {
-        id: "grok-bot",
-        name: "Grok Bot",
-        role: "Mobile & fast ops",
-        accent: "indigo",
-      },
-      {
-        id: "chatgpt-dot",
-        name: "ChatGPT dot",
-        role: "Always-on cloud",
+        id: "orchestrator",
+        name: "Orchestrator",
+        short: "Always-on daily coordinator & priorities",
+        examples: ["ChatGPT dot", "Grok Bot"],
+        detail:
+          "Acts as the primary daily brain across inbox, calendar, notes, and priorities, without locking into any single model vendor.",
+        pathHint: "Role: Orchestrator (swappable cloud & mobile agents)",
         accent: "amber",
       },
-    ],
-    onboardableAgents: [
       {
-        id: "claude-code",
-        name: "Claude Code",
-        role: "Onboarded agent",
-        accent: "teal",
+        id: "specialists",
+        name: "Specialist Agents",
+        short: "Coding, research & domain execution",
+        examples: ["Codex", "Antigravity", "Claude Code"],
+        detail:
+          "Domain-focused coding and research harnesses plug into the exact same memory, standards, and guardrails with zero manual copy-paste.",
+        pathHint: "Role: Specialist Agents (coding, research, etc.)",
+        accent: "indigo",
+      },
+    ],
+    swappableAdditions: [
+      {
+        id: "research-agent",
+        name: "Research Agent",
+        targetRole: "specialists",
       },
       {
         id: "next-model",
         name: "Next Model",
-        role: "Future drop-in",
-        accent: "amber",
+        targetRole: "orchestrator",
       },
     ],
-    modules: [
+    coreTitle: "Shared OS Core",
+    coreSubtitle: "Externalized brain you own (static SSoT)",
+    corePillars: [
       {
         id: "memory",
         name: "Memory",
-        short: "One Git-native personal context owned by you",
+        short: "Profile, glossary, ADRs & daily logs",
         detail:
-          "Profile, taste vetoes, and daily logs live in one repo so every agent entry shares the exact same ground truth.",
-        pathHint: "memory/user-profile.md + memory/daily/",
+          "Two-tier Git-native memory keeps curated preferences compact and chronological daily logs on demand across every agent.",
+        pathHint: "memory/user-profile.md + GLOSSARY.md + memory/daily/",
         accent: "indigo",
       },
       {
         id: "skills",
-        name: "Unified Skills",
-        short: "Shared workflows, standards, and taste rules",
+        name: "Skills",
+        short: "Reusable workflows, standards & taste",
         detail:
-          "Reusable skills and explicit engineering standards load on trigger across every agent without manual prompting.",
-        pathHint: ".agents/skills/ + CODING_STANDARDS.md",
+          "Repo-tracked skills, engineering standards, and explicit veto lessons load progressively on trigger instead of bloating prompts.",
+        pathHint: ".agents/skills/ + CODING_STANDARDS.md + taste-and-vetoes.md",
         accent: "teal",
       },
       {
-        id: "schedule",
-        name: "Schedule",
-        short: "Predictable routines and overnight synthesis",
+        id: "guardrails",
+        name: "Guardrails",
+        short: "Authority tiers, isolation & boundaries",
         detail:
-          "Nightly 04:00 HKT session distillation and Monday retros keep context fresh without manual babysitting.",
-        pathHint: "04:00 HKT nightly · Mon 05:00 HKT retro",
+          "Scoped autonomy tiers, isolated git worktrees, and strict private-versus-public boundaries define what agents may touch.",
+        pathHint: "docs/agents/guardrails.md + worktree isolation",
         accent: "amber",
       },
+    ],
+    loopTitle: "Evolution Loop",
+    loopSubtitle: "Deterministic runtime (dynamic cycle)",
+    loopStages: [
       {
-        id: "evolution",
-        name: "Self-Evolution",
-        short: "Fresh-context Judge and human sign-off gates",
+        id: "schedules",
+        name: "OS Schedules & Distill",
+        short: "Native cron jobs, zero LLM polling",
         detail:
-          "Recurring friction turns into proposed rule upgrades checked by an independent Judge before landing on main.",
-        pathHint: "evals/judge-rubric.md -> PR sign-off",
+          "OS-native schedules skip idle days at zero token cost, distilling sessions, commits, and operations into compact logs and weekly proposals.",
+        pathHint: "OS scheduler -> nightly distill & weekly retro",
+        accent: "teal",
+      },
+      {
+        id: "evals",
+        name: "Verification & Evals",
+        short: "Fast checks + fresh-context Judge",
+        detail:
+          "Deterministic checks verify technical correctness while an independent fresh-context Judge grades subjective outputs against Pass/Fail rubrics.",
+        pathHint: "Deterministic checks + evals/*/rubric.md",
         accent: "indigo",
+      },
+      {
+        id: "validation",
+        name: "Human Sign-Off",
+        short: "PR & Issue gate before updating Core",
+        detail:
+          "You step out of manual sync and into calm validation: durable rule, skill, and memory upgrades land only after explicit PR or Issue approval.",
+        pathHint: "Validation gate -> approved PR updates Core",
+        accent: "amber",
       },
     ],
   },
@@ -230,7 +241,7 @@ const rawProfile: Profile = {
         title: "High-traffic web and multimodal AI tools",
         summary:
           "Led 20 to 30 engineer teams delivering sub-2s product launches (95 Lighthouse) and an all-in-one multimodal AI annotation suite (+30% efficiency).",
-        signal: "20–30 Engineers · +30% Efficiency",
+        signal: "20-30 Engineers · +30% Efficiency",
       },
       {
         id: "product-platform",

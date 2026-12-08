@@ -6,71 +6,66 @@ import {
   reduceStarLabInteraction,
 } from "../starlab-view-model";
 
-describe("StarLab simplified contrast view model", () => {
-  it("initializes in compare mode with the first agent and Memory selected", () => {
-    const initial = createInitialStarLabInteractionState(PROFILE.starlab);
+describe("StarLab architecture diagram view model", () => {
+  it("initializes with Memory inspected and zero extra plugged agents", () => {
+    const initial = createInitialStarLabInteractionState();
 
-    expect(initial.mode).toBe("compare");
-    expect(initial.activeAgentId).toBe("codex");
-    expect(initial.onboardedCount).toBe(0);
-    expect(initial.selectedModuleId).toBe("memory");
+    expect(initial.selectedNodeId).toBe("memory");
+    expect(initial.pluggedExtraCount).toBe(0);
+
+    const view = buildStarLabViewState({ starlab: PROFILE.starlab, ...initial });
+    expect(view.activeZone).toBe("core");
+    expect(view.inspected.name).toBe("Memory");
+    expect(view.agentRoles).toHaveLength(2);
+    expect(view.corePillars).toHaveLength(3);
+    expect(view.loopStages).toHaveLength(3);
   });
 
-  it("switches view modes cleanly between before, compare, and after", () => {
-    const initial = createInitialStarLabInteractionState(PROFILE.starlab);
+  it("inspects any node across Swappable Agents, Shared OS Core, and Evolution Loop", () => {
+    let state = createInitialStarLabInteractionState();
 
-    const beforeState = reduceStarLabInteraction(
-      initial,
-      { type: "set-mode", mode: "before" },
+    state = reduceStarLabInteraction(
+      state,
+      { type: "select-node", nodeId: "orchestrator" },
       PROFILE.starlab,
     );
-    expect(beforeState.mode).toBe("before");
+    const onOrchestrator = buildStarLabViewState({ starlab: PROFILE.starlab, ...state });
+    expect(onOrchestrator.activeZone).toBe("agents");
+    expect(onOrchestrator.inspected.name).toBe("Orchestrator");
 
-    const afterState = reduceStarLabInteraction(
-      beforeState,
-      { type: "set-mode", mode: "after" },
+    state = reduceStarLabInteraction(
+      state,
+      { type: "select-node", nodeId: "validation" },
       PROFILE.starlab,
     );
-    expect(afterState.mode).toBe("after");
+    const onValidation = buildStarLabViewState({ starlab: PROFILE.starlab, ...state });
+    expect(onValidation.activeZone).toBe("loop");
+    expect(onValidation.inspected.name).toBe("Human Sign-Off");
+    expect(onValidation.inspected.pathHint).toContain("PR");
   });
 
-  it("onboards new agents incrementally, updates status, and resets cleanly", () => {
-    let state = createInitialStarLabInteractionState(PROFILE.starlab);
+  it("plugs in swappable agent additions incrementally and resets cleanly", () => {
+    let state = createInitialStarLabInteractionState();
 
-    state = reduceStarLabInteraction(state, { type: "onboard-next-agent" }, PROFILE.starlab);
-    expect(state.onboardedCount).toBe(1);
-    expect(state.activeAgentId).toBe("claude-code");
+    state = reduceStarLabInteraction(state, { type: "plug-next-agent" }, PROFILE.starlab);
+    expect(state.pluggedExtraCount).toBe(1);
+    expect(state.selectedNodeId).toBe("specialists");
 
     const viewAfterFirst = buildStarLabViewState({ starlab: PROFILE.starlab, ...state });
-    expect(viewAfterFirst.visibleAgents).toHaveLength(5);
-    expect(viewAfterFirst.activeAgent.isOnboarded).toBe(true);
-    expect(viewAfterFirst.statusLine).toContain("Claude Code onboarded");
+    const specialists = viewAfterFirst.agentRoles.find((item) => item.role.id === "specialists");
+    expect(specialists?.visibleExamples).toContain("Research Agent");
+    expect(viewAfterFirst.inspected.detail).toContain("Research Agent");
 
-    state = reduceStarLabInteraction(state, { type: "onboard-next-agent" }, PROFILE.starlab);
-    expect(state.onboardedCount).toBe(2);
-    expect(state.activeAgentId).toBe("next-model");
+    state = reduceStarLabInteraction(state, { type: "plug-next-agent" }, PROFILE.starlab);
+    expect(state.pluggedExtraCount).toBe(2);
+    expect(state.selectedNodeId).toBe("orchestrator");
 
     const viewAtMax = buildStarLabViewState({ starlab: PROFILE.starlab, ...state });
-    expect(viewAtMax.canOnboardMore).toBe(false);
-    expect(viewAtMax.nextOnboardLabel).toBe("Reset demo agents");
+    expect(viewAtMax.canPlugMore).toBe(false);
+    expect(viewAtMax.nextPlugLabel).toBe("Reset agents");
 
-    // Clicking once more wraps back to the base 4 agents cleanly
-    state = reduceStarLabInteraction(state, { type: "onboard-next-agent" }, PROFILE.starlab);
-    expect(state.onboardedCount).toBe(0);
-    expect(state.activeAgentId).toBe("codex");
-  });
-
-  it("selects core modules and exposes their architecture detail and path hint", () => {
-    const initial = createInitialStarLabInteractionState(PROFILE.starlab);
-    const onSchedule = reduceStarLabInteraction(
-      initial,
-      { type: "select-module", moduleId: "schedule" },
-      PROFILE.starlab,
-    );
-
-    const view = buildStarLabViewState({ starlab: PROFILE.starlab, ...onSchedule });
-    expect(view.selectedModule.module.id).toBe("schedule");
-    expect(view.selectedModule.module.name).toBe("Schedule");
-    expect(view.selectedModule.module.pathHint).toContain("04:00 HKT");
+    state = reduceStarLabInteraction(state, { type: "plug-next-agent" }, PROFILE.starlab);
+    expect(state.pluggedExtraCount).toBe(0);
+    expect(state.selectedNodeId).toBe("memory");
   });
 });
