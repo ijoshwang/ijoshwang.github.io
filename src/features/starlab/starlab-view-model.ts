@@ -1,53 +1,50 @@
 import type {
   AccentTone,
   Profile,
-  StarLabAgentEntry,
-  StarLabAgentEntryId,
+  StarLabAgentChip,
+  StarLabAgentId,
   StarLabCorePillar,
-  StarLabCorePillarId,
-  StarLabEvolutionId,
-  StarLabEvolutionStep,
-  StarLabLoopBeat,
-  StarLabLoopBeatId,
+  StarLabLoopStage,
   StarLabScenario,
+  StarLabScenarioId,
 } from "@/domain/profile-schema";
 
 export interface AccentTokens {
   color: string;
   soft: string;
   border: string;
-  glow: string;
 }
 
-export interface EvolutionPalette {
-  color: string;
-  soft: string;
-  border: string;
-}
+export const SWAP_SPECIALIST_ORDER: readonly StarLabAgentId[] = [
+  "codex",
+  "antigravity",
+  "claude-code",
+];
 
-export type StarLabGeometryKey = "full-sync" | "gate-pending" | "gate-approved" | "worktree-flow";
+export type StarLabFlowMode =
+  "swap-connectors" | "schedule-push-approval" | "schedule-rules-cart" | "closed-loop-gears";
 
 export interface StarLabInteractionState {
-  evolutionId: StarLabEvolutionId;
-  scenarioId: string;
-  approvedScenarioIds: ReadonlySet<string>;
-  fullSyncScenarioId: string | null;
+  scenarioId: StarLabScenarioId;
+  approvedScenarioIds: ReadonlySet<StarLabScenarioId>;
+  swapActiveIndex: number;
+  replayNonce: number;
 }
 
 export type StarLabInteractionAction =
-  | { type: "select-evolution"; evolutionId: StarLabEvolutionId }
-  | { type: "select-scenario"; scenarioId: string }
-  | { type: "toggle-full-sync"; scenarioId?: string }
-  | { type: "approve-gate"; scenarioId?: string };
+  | { type: "select-scenario"; scenarioId: StarLabScenarioId }
+  | { type: "advance-swap-agent" }
+  | { type: "approve-gate"; scenarioId?: StarLabScenarioId }
+  | { type: "replay" };
 
 export function createInitialStarLabInteractionState(
   starlab: Profile["starlab"],
 ): StarLabInteractionState {
   return {
-    evolutionId: "shared-context-os",
-    scenarioId: starlab.scenarios[0]?.id ?? "parallel-worktree-build",
-    approvedScenarioIds: new Set<string>(),
-    fullSyncScenarioId: null,
+    scenarioId: starlab.scenarios[0]?.id ?? "swap-agents",
+    approvedScenarioIds: new Set<StarLabScenarioId>(),
+    swapActiveIndex: 0,
+    replayNonce: 0,
   };
 }
 
@@ -56,33 +53,35 @@ export function reduceStarLabInteraction(
   action: StarLabInteractionAction,
 ): StarLabInteractionState {
   switch (action.type) {
-    case "select-evolution":
-      return {
-        ...state,
-        evolutionId: action.evolutionId,
-        fullSyncScenarioId: null,
-      };
     case "select-scenario":
       return {
         ...state,
         scenarioId: action.scenarioId,
-        fullSyncScenarioId: null,
+        swapActiveIndex: action.scenarioId === "swap-agents" ? 0 : state.swapActiveIndex,
+        replayNonce: state.replayNonce + 1,
       };
-    case "toggle-full-sync": {
-      const targetScenarioId = action.scenarioId ?? state.scenarioId;
+    case "advance-swap-agent":
       return {
         ...state,
-        fullSyncScenarioId: state.fullSyncScenarioId === targetScenarioId ? null : targetScenarioId,
+        swapActiveIndex: (state.swapActiveIndex + 1) % SWAP_SPECIALIST_ORDER.length,
       };
-    }
     case "approve-gate": {
-      const targetScenarioId = action.scenarioId ?? state.scenarioId;
+      const targetId = action.scenarioId ?? state.scenarioId;
       const nextApproved = new Set(state.approvedScenarioIds);
-      nextApproved.add(targetScenarioId);
+      nextApproved.add(targetId);
       return {
         ...state,
         approvedScenarioIds: nextApproved,
-        fullSyncScenarioId: null,
+      };
+    }
+    case "replay": {
+      const nextApproved = new Set(state.approvedScenarioIds);
+      nextApproved.delete(state.scenarioId);
+      return {
+        ...state,
+        approvedScenarioIds: nextApproved,
+        swapActiveIndex: state.scenarioId === "swap-agents" ? 0 : state.swapActiveIndex,
+        replayNonce: state.replayNonce + 1,
       };
     }
     default:
@@ -96,7 +95,6 @@ export function getAccentTokens(accent: AccentTone): AccentTokens {
       color: "var(--accent-coding)",
       soft: "var(--accent-coding-soft)",
       border: "var(--accent-coding-border)",
-      glow: "var(--glow-coding)",
     };
   }
   if (accent === "amber") {
@@ -104,181 +102,87 @@ export function getAccentTokens(accent: AccentTone): AccentTokens {
       color: "var(--accent-os)",
       soft: "var(--accent-os-soft)",
       border: "var(--accent-os-border)",
-      glow: "var(--glow-os)",
     };
   }
   return {
     color: "var(--accent-shared)",
     soft: "var(--accent-shared-soft)",
     border: "var(--accent-shared-border)",
-    glow: "var(--glow-shared)",
   };
 }
 
-export function getEvolutionPalette(id: StarLabEvolutionId): EvolutionPalette {
-  if (id === "siloed-chats") {
-    return {
-      color: "var(--accent-danger)",
-      soft: "var(--accent-danger-soft)",
-      border: "var(--accent-danger-border)",
-    };
-  }
-  if (id === "custom-gateways") {
-    return {
-      color: "var(--accent-os)",
-      soft: "var(--accent-os-soft)",
-      border: "var(--accent-os-border)",
-    };
-  }
-  return {
-    color: "var(--accent-coding)",
-    soft: "var(--accent-coding-soft)",
-    border: "var(--accent-coding-border)",
-  };
-}
-
-export function resolveCoreGeometryKey(
-  scenario: StarLabScenario,
-  isGateApproved: boolean,
-  isFullSync: boolean,
-): StarLabGeometryKey {
-  if (isFullSync) {
-    return "full-sync";
-  }
-  if (scenario.requiresApproval) {
-    return isGateApproved ? "gate-approved" : "gate-pending";
-  }
-  return "worktree-flow";
-}
-
-interface CoreStatusDescriptor {
-  label: string;
-  color: string;
-}
-
-function resolveCoreStatus({
-  isFullSync,
-  isGatePending,
-  isGateApproved,
-}: {
-  isFullSync: boolean;
-  isGatePending: boolean;
-  isGateApproved: boolean;
-}): CoreStatusDescriptor {
-  if (isFullSync) {
-    return {
-      label: "Full-system sync across all 4 layers",
-      color: "var(--accent-coding)",
-    };
-  }
-  if (isGatePending) {
-    return {
-      label: "Paused at authority & sign-off gate",
-      color: "var(--accent-os)",
-    };
-  }
-  if (isGateApproved) {
-    return {
-      label: "Human sign-off confirmed",
-      color: "var(--accent-shared)",
-    };
-  }
-  return {
-    label: "Select core orb to sync all 4 layers",
-    color: "var(--ink-muted)",
-  };
-}
-
-export interface EnrichedAgentEntry {
-  entry: StarLabAgentEntry;
+export interface EnrichedAgentChip {
+  chip: StarLabAgentChip;
   tokens: AccentTokens;
   isActive: boolean;
-  isLit: boolean;
+  connectionStyle: "solid" | "dashed" | "idle";
+  statusPill: string | null;
 }
 
 export interface EnrichedCorePillar {
   pillar: StarLabCorePillar;
   tokens: AccentTokens;
   isActive: boolean;
-  isLit: boolean;
-  isGatePending: boolean;
-  isGateApproved: boolean;
+  isUpgraded: boolean;
+  statusPill: string | null;
 }
 
-export interface EnrichedLoopBeat {
-  beat: StarLabLoopBeat;
+export interface EnrichedLoopStage {
+  stage: StarLabLoopStage;
   tokens: AccentTokens;
   isActive: boolean;
-  isLit: boolean;
   isGatePending: boolean;
   isGateApproved: boolean;
-}
-
-export interface EnrichedScenarioItem {
-  scenario: StarLabScenario;
-  index: number;
-  isSelected: boolean;
-  isLit: boolean;
-  isPaused: boolean;
-  effectiveTokens: AccentTokens;
+  statusPill: string | null;
 }
 
 export interface StarLabViewState {
-  activeEvolution: StarLabEvolutionStep;
-  evolutionSteps: readonly StarLabEvolutionStep[];
   activeScenario: StarLabScenario;
-  activeScenarioIndex: number;
-  activeTokens: AccentTokens;
   scenarios: readonly StarLabScenario[];
-  scenarioItems: readonly EnrichedScenarioItem[];
-  agentEntries: readonly EnrichedAgentEntry[];
+  activeTokens: AccentTokens;
+  flowMode: StarLabFlowMode;
+  orchestrators: readonly EnrichedAgentChip[];
+  specialists: readonly EnrichedAgentChip[];
+  allAgents: readonly EnrichedAgentChip[];
   corePillars: readonly EnrichedCorePillar[];
-  loopBeats: readonly EnrichedLoopBeat[];
-  isFullSync: boolean;
+  loopStages: readonly EnrichedLoopStage[];
   isGatePending: boolean;
   isGateApproved: boolean;
-  geometryKey: StarLabGeometryKey;
-  coreStatusLabel: string;
-  coreStatusColor: string;
-  displayAfterLabel: string;
-  displayAfterState: string;
-}
-
-export interface BuildStarLabViewInput {
-  starlab: Profile["starlab"];
-  evolutionId: StarLabEvolutionId;
-  scenarioId: string;
-  approvedScenarioIds: ReadonlySet<string>;
-  fullSyncScenarioId?: string | null;
+  showCoreUpgradeReturn: boolean;
+  showInterlockingGears: boolean;
+  swapActiveAgentId: StarLabAgentId;
+  swapPreviousAgentId: StarLabAgentId;
+  replayNonce: number;
 }
 
 export function buildStarLabViewState({
   starlab,
-  evolutionId,
   scenarioId,
   approvedScenarioIds,
-  fullSyncScenarioId = null,
-}: BuildStarLabViewInput): StarLabViewState {
-  const activeEvolution =
-    starlab.evolution.find((step) => step.id === evolutionId) ??
-    starlab.evolution[starlab.evolution.length - 1];
+  swapActiveIndex,
+  replayNonce,
+}: {
+  starlab: Profile["starlab"];
+  scenarioId: StarLabScenarioId;
+  approvedScenarioIds: ReadonlySet<StarLabScenarioId>;
+  swapActiveIndex: number;
+  replayNonce: number;
+}): StarLabViewState {
+  const activeScenario =
+    starlab.scenarios.find((item) => item.id === scenarioId) ?? starlab.scenarios[0];
 
-  const activeScenarioIndexRaw = starlab.scenarios.findIndex(
-    (scenario) => scenario.id === scenarioId,
-  );
-  const activeScenarioIndex = activeScenarioIndexRaw >= 0 ? activeScenarioIndexRaw : 0;
-  const activeScenario = starlab.scenarios[activeScenarioIndex];
-
-  if (!activeEvolution || !activeScenario) {
-    throw new Error("StarLab showcase requires evolution stages and at least one scenario.");
+  if (!activeScenario) {
+    throw new Error("StarLab requires at least one scenario.");
   }
 
-  const isFullSync =
-    activeEvolution.id === "shared-context-os" && fullSyncScenarioId === activeScenario.id;
-
-  const activeAgentSet = new Set<StarLabAgentEntryId>(activeScenario.activeAgentIds);
-  const activePillarSet = new Set<StarLabCorePillarId>(activeScenario.activePillarIds);
-  const activeLoopBeatSet = new Set<StarLabLoopBeatId>(activeScenario.activeLoopBeatIds);
+  const normalizedSwapIndex =
+    ((swapActiveIndex % SWAP_SPECIALIST_ORDER.length) + SWAP_SPECIALIST_ORDER.length) %
+    SWAP_SPECIALIST_ORDER.length;
+  const swapActiveAgentId = SWAP_SPECIALIST_ORDER[normalizedSwapIndex] ?? "codex";
+  const swapPreviousAgentId =
+    SWAP_SPECIALIST_ORDER[
+      (normalizedSwapIndex + SWAP_SPECIALIST_ORDER.length - 1) % SWAP_SPECIALIST_ORDER.length
+    ] ?? "claude-code";
 
   const isGateApproved =
     activeScenario.requiresApproval && approvedScenarioIds.has(activeScenario.id);
@@ -287,92 +191,181 @@ export function buildStarLabViewState({
   const effectiveAccent: AccentTone = isGateApproved ? "teal" : activeScenario.accent;
   const activeTokens = getAccentTokens(effectiveAccent);
 
-  const agentEntries: EnrichedAgentEntry[] = starlab.agentEntries.map((entry) => {
-    const isActive = activeAgentSet.has(entry.id);
+  const flowMode: StarLabFlowMode =
+    activeScenario.id === "swap-agents"
+      ? "swap-connectors"
+      : activeScenario.id === "daily-ops"
+        ? "schedule-push-approval"
+        : activeScenario.id === "proactive-shopping"
+          ? "schedule-rules-cart"
+          : "closed-loop-gears";
+
+  const allAgents: EnrichedAgentChip[] = starlab.agentChips.map((chip) => {
+    const tokens = getAccentTokens(chip.accent);
+    const inScenario = activeScenario.activeAgentIds.includes(chip.id);
+
+    if (activeScenario.id === "swap-agents") {
+      if (chip.id === swapActiveAgentId) {
+        return {
+          chip,
+          tokens,
+          isActive: true,
+          connectionStyle: "solid",
+          statusPill: "Active",
+        };
+      }
+      if (chip.id === swapPreviousAgentId) {
+        return {
+          chip,
+          tokens,
+          isActive: false,
+          connectionStyle: "dashed",
+          statusPill: "Swapped",
+        };
+      }
+      if (inScenario) {
+        return {
+          chip,
+          tokens,
+          isActive: false,
+          connectionStyle: "dashed",
+          statusPill: "Standby",
+        };
+      }
+      return {
+        chip,
+        tokens,
+        isActive: false,
+        connectionStyle: "idle",
+        statusPill: null,
+      };
+    }
+
+    if (!inScenario) {
+      return {
+        chip,
+        tokens,
+        isActive: false,
+        connectionStyle: "idle",
+        statusPill: null,
+      };
+    }
+
+    if (activeScenario.id === "self-evolution") {
+      return {
+        chip,
+        tokens,
+        isActive: isGateApproved,
+        connectionStyle: isGateApproved ? "solid" : "dashed",
+        statusPill: isGateApproved ? "Upgraded" : "Connected",
+      };
+    }
+
     return {
-      entry,
-      tokens: getAccentTokens(entry.accent),
-      isActive,
-      isLit: isActive || isFullSync,
+      chip,
+      tokens,
+      isActive: true,
+      connectionStyle: "solid",
+      statusPill: isGateApproved ? "Released" : "Pushed",
     };
   });
 
+  const orchestrators = allAgents.filter((item) => item.chip.roleGroup === "orchestrator");
+  const specialists = allAgents.filter((item) => item.chip.roleGroup === "specialists");
+
+  const showCoreUpgradeReturn = Boolean(activeScenario.updatesCoreOnApprove && isGateApproved);
+
   const corePillars: EnrichedCorePillar[] = starlab.corePillars.map((pillar) => {
-    const isActive = activePillarSet.has(pillar.id);
-    const pillarGatePending = pillar.id === "authority" && isGatePending;
-    const pillarGateApproved = pillar.id === "authority" && isGateApproved;
-    const pillarAccent: AccentTone = pillarGateApproved ? "teal" : pillar.accent;
+    const tokens = getAccentTokens(pillar.accent);
+    const isActive = activeScenario.activePillarIds.includes(pillar.id);
+    const isUpgraded =
+      showCoreUpgradeReturn &&
+      (pillar.id === "memory" ||
+        (activeScenario.id === "self-evolution" && pillar.id === "skills"));
+
+    let statusPill: string | null = null;
+    if (isUpgraded) {
+      statusPill = "Updated";
+    } else if (isActive) {
+      if (activeScenario.id === "swap-agents") {
+        statusPill = pillar.id === "guardrails" ? "Worktree" : "Synced";
+      } else if (activeScenario.id === "daily-ops") {
+        statusPill =
+          pillar.id === "guardrails" ? (isGateApproved ? "A4 Cleared" : "A4 Gate") : "Loaded";
+      } else if (activeScenario.id === "proactive-shopping") {
+        statusPill =
+          pillar.id === "memory"
+            ? "Price memory"
+            : pillar.id === "skills"
+              ? "4 rules checked"
+              : isGateApproved
+                ? "A4 Cleared"
+                : "A4 Checkout";
+      } else {
+        statusPill = pillar.id === "guardrails" ? "PR Gate" : "Distilling";
+      }
+    }
 
     return {
       pillar,
-      tokens: getAccentTokens(pillarAccent),
+      tokens,
       isActive,
-      isLit: isActive || isFullSync,
-      isGatePending: pillarGatePending,
-      isGateApproved: pillarGateApproved,
+      isUpgraded,
+      statusPill,
     };
   });
 
-  const loopBeats: EnrichedLoopBeat[] = starlab.evolutionLoop.beats.map((beat) => {
-    const isActive = activeLoopBeatSet.has(beat.id);
-    const beatGatePending = beat.id === "sign-off" && isGatePending;
-    const beatGateApproved = beat.id === "sign-off" && isGateApproved;
-    const beatAccent: AccentTone = beatGateApproved ? "teal" : beat.accent;
+  const loopStages: EnrichedLoopStage[] = starlab.loopStages.map((stage) => {
+    const tokens = getAccentTokens(stage.accent);
+    const isActive = activeScenario.activeLoopStageIds.includes(stage.id);
+    const isValidation = stage.id === "validation";
+    const stageGatePending = isValidation && isGatePending;
+    const stageGateApproved = isValidation && isGateApproved;
+
+    let statusPill: string | null = null;
+    if (stageGateApproved) {
+      statusPill = "Approved";
+    } else if (stageGatePending) {
+      statusPill = activeScenario.id === "self-evolution" ? "PR awaiting" : "Awaiting";
+    } else if (isActive) {
+      if (stage.id === "schedules") {
+        statusPill =
+          activeScenario.id === "proactive-shopping"
+            ? "Cooldown due"
+            : activeScenario.id === "self-evolution"
+              ? "Auto-running"
+              : "Scheduled";
+      } else if (stage.id === "evals") {
+        statusPill = activeScenario.id === "self-evolution" ? "Judge 3/3 Pass" : "Checks Pass";
+      }
+    }
 
     return {
-      beat,
-      tokens: getAccentTokens(beatAccent),
+      stage,
+      tokens,
       isActive,
-      isLit: isActive || isFullSync,
-      isGatePending: beatGatePending,
-      isGateApproved: beatGateApproved,
+      isGatePending: stageGatePending,
+      isGateApproved: stageGateApproved,
+      statusPill,
     };
   });
-
-  const scenarioItems: EnrichedScenarioItem[] = starlab.scenarios.map((scenario, index) => {
-    const isSelected = index === activeScenarioIndex;
-    const isLit = isSelected || isFullSync;
-    const isPaused = isSelected && isGatePending && !isFullSync;
-    const effectiveTokens =
-      isSelected && isGateApproved ? getAccentTokens("teal") : getAccentTokens(scenario.accent);
-
-    return {
-      scenario,
-      index,
-      isSelected,
-      isLit,
-      isPaused,
-      effectiveTokens,
-    };
-  });
-
-  const geometryKey = resolveCoreGeometryKey(activeScenario, isGateApproved, isFullSync);
-  const coreStatus = resolveCoreStatus({ isFullSync, isGatePending, isGateApproved });
-
-  const displayAfterLabel = isGateApproved ? "Approved state" : "With StarLab";
-  const displayAfterState =
-    isGateApproved && activeScenario.gateApprovedNote
-      ? activeScenario.gateApprovedNote
-      : activeScenario.afterState;
 
   return {
-    activeEvolution,
-    evolutionSteps: starlab.evolution,
     activeScenario,
-    activeScenarioIndex,
-    activeTokens,
     scenarios: starlab.scenarios,
-    scenarioItems,
-    agentEntries,
+    activeTokens,
+    flowMode,
+    orchestrators,
+    specialists,
+    allAgents,
     corePillars,
-    loopBeats,
-    isFullSync,
+    loopStages,
     isGatePending,
     isGateApproved,
-    geometryKey,
-    coreStatusLabel: coreStatus.label,
-    coreStatusColor: coreStatus.color,
-    displayAfterLabel,
-    displayAfterState,
+    showCoreUpgradeReturn,
+    showInterlockingGears: activeScenario.id === "self-evolution",
+    swapActiveAgentId,
+    swapPreviousAgentId,
+    replayNonce,
   };
 }

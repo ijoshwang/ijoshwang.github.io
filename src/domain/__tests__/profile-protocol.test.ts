@@ -48,12 +48,18 @@ describe("profile protocol and privacy boundaries", () => {
     const llms = formatLlmsTxt(PROFILE);
 
     expect(llms).toContain(`# ${PROFILE.identity.fullName} | ${PROFILE.identity.role}`);
-    expect(llms).toContain(`## Operating Foundation: ${PROFILE.starlab.name}`);
+    expect(llms).toContain(`## ${PROFILE.starlab.name}`);
+    expect(llms).toContain(`${PROFILE.starlab.tagline} ${PROFILE.starlab.summary}`);
+    expect(llms).toContain("## Selected work");
+    expect(llms).not.toContain("Products Built on StarLab");
     for (const pillar of PROFILE.starlab.corePillars) {
       expect(llms).toContain(pillar.name);
     }
     for (const project of PROFILE.projects) {
       expect(llms).toContain(project.name);
+      for (const highlight of project.highlights ?? []) {
+        expect(llms).toContain(highlight);
+      }
     }
     expect(llms).toContain("## Design Notes");
     expect(llms).not.toContain("## Career History");

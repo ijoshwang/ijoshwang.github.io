@@ -6,8 +6,9 @@ import {
   partitionProjectsByTier,
   type Profile,
   type ProjectItem,
-  type StarLabEvolutionId,
+  type StarLabScenarioId,
 } from "@/domain/profile-schema";
+import { WORK_SECTION_LABEL } from "@/domain/site-config";
 import { StarLabStage } from "@/features/starlab/starlab-stage";
 import {
   buildStarLabViewState,
@@ -19,22 +20,14 @@ import { ShowcaseFrame } from "./showcase-frame";
 import { useSiteActions } from "./site-shell";
 import {
   parseSectionHash,
+  PRIMARY_NAV_ITEMS,
   resolveScrolledSection,
-  type SectionId,
   type SectionPosition,
 } from "./studio-view-model";
 
 interface OverviewViewProps {
   profile: Profile;
 }
-
-const OBSERVED_SECTION_IDS: readonly SectionId[] = [
-  "starlab",
-  "work",
-  "tools",
-  "thinking",
-  "contact",
-];
 
 export function OverviewView({ profile }: OverviewViewProps) {
   const { showToast, syncScrolledSection, navigateToSection, isProgrammaticScrollActive } =
@@ -55,45 +48,50 @@ export function OverviewView({ profile }: OverviewViewProps) {
     [profile.starlab, starlabInteraction],
   );
 
-  const { flagship: flagshipProjects, tools: toolProjects } = useMemo(
+  const { flagship: featuredProjects } = useMemo(
     () => partitionProjectsByTier(profile.projects),
     [profile.projects],
   );
 
-  const handleSelectEvolution = useCallback((evolutionId: StarLabEvolutionId) => {
-    dispatchStarLab({ type: "select-evolution", evolutionId });
-  }, []);
-
-  const handleSelectScenario = useCallback((scenarioId: string) => {
+  const handleSelectScenario = useCallback((scenarioId: StarLabScenarioId) => {
     dispatchStarLab({ type: "select-scenario", scenarioId });
   }, []);
 
-  const handleTriggerFullSync = useCallback(() => {
-    dispatchStarLab({ type: "toggle-full-sync", scenarioId: starlabView.activeScenario.id });
-  }, [starlabView.activeScenario.id]);
+  const handleAdvanceSwapAgent = useCallback(() => {
+    dispatchStarLab({ type: "advance-swap-agent" });
+  }, []);
+
+  const handleReplay = useCallback(() => {
+    dispatchStarLab({ type: "replay" });
+  }, []);
 
   const handleApproveGate = useCallback(() => {
     dispatchStarLab({ type: "approve-gate", scenarioId: starlabView.activeScenario.id });
-    showToast("Human sign-off confirmed.");
-  }, [showToast, starlabView.activeScenario.id]);
+    showToast(starlabView.activeScenario.approvedNote ?? "Human sign-off confirmed.");
+  }, [showToast, starlabView.activeScenario.approvedNote, starlabView.activeScenario.id]);
 
-  const handleExploreFoundation = useCallback(() => {
+  const handleExploreStarLab = useCallback(() => {
     navigateToSection("starlab");
   }, [navigateToSection]);
 
   // Sync URL #hash with scroll position via history.replaceState (never mutating Back history)
   useEffect(() => {
-    const initialSection = parseSectionHash(window.location.hash);
-    if (initialSection !== "top") {
-      syncScrolledSection(initialSection);
-    }
+    const navigateFromHash = () => {
+      const section = parseSectionHash(window.location.hash);
+      if (section !== "top") {
+        navigateToSection(section);
+      }
+    };
+
+    navigateFromHash();
+    window.addEventListener("hashchange", navigateFromHash);
 
     const syncFromScroll = () => {
       if (isProgrammaticScrollActive()) return;
 
       const scrollTop = window.scrollY;
       const sectionPositions: SectionPosition[] = [];
-      for (const id of OBSERVED_SECTION_IDS) {
+      for (const { id } of PRIMARY_NAV_ITEMS) {
         const element = document.getElementById(id);
         if (!element) continue;
         sectionPositions.push({
@@ -122,18 +120,18 @@ export function OverviewView({ profile }: OverviewViewProps) {
 
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
+      window.removeEventListener("hashchange", navigateFromHash);
       window.removeEventListener("scroll", onScroll);
       if (rafId !== 0) {
         window.cancelAnimationFrame(rafId);
       }
     };
-  }, [isProgrammaticScrollActive, syncScrolledSection]);
+  }, [isProgrammaticScrollActive, navigateToSection, syncScrolledSection]);
 
   return (
     <>
-      <MagneticHero identity={profile.identity} onExploreWork={handleExploreFoundation} />
+      <MagneticHero identity={profile.identity} onExploreWork={handleExploreStarLab} />
 
-      {/* Operating Foundation: StarLab 4-Layer Closed-Loop Personal Agent OS */}
       <section
         id="starlab"
         aria-labelledby="starlab-stage-heading"
@@ -142,123 +140,63 @@ export function OverviewView({ profile }: OverviewViewProps) {
         <StarLabStage
           starlab={profile.starlab}
           view={starlabView}
-          onSelectEvolution={handleSelectEvolution}
           onSelectScenario={handleSelectScenario}
-          onTriggerFullSync={handleTriggerFullSync}
+          onAdvanceSwapAgent={handleAdvanceSwapAgent}
           onApproveGate={handleApproveGate}
+          onReplay={handleReplay}
         />
       </section>
 
-      {/* Selected Work: Flagship products built on top of StarLab */}
       <section
         id="work"
-        aria-labelledby="flagship-work-heading"
-        className="mt-20 scroll-mt-24 border-t border-[var(--border-subtle)] pt-14 sm:mt-24 sm:pt-16"
-      >
-        <div className="max-w-[58ch] select-text">
-          <h2
-            id="flagship-work-heading"
-            className="font-display text-heading font-semibold tracking-[-0.03em] text-[var(--ink-primary)]"
-          >
-            Selected work
-          </h2>
-          <p className="mt-2 text-body text-[var(--ink-secondary)]">
-            Products designed, built, and evolved on top of the StarLab operating foundation.
-          </p>
-        </div>
-
-        {flagshipProjects.map((project, index) => (
-          <FlagshipExhibit key={project.id} project={project} isFirst={index === 0} />
-        ))}
-      </section>
-
-      {/* Craft & Tools: Focused everyday utilities built on top of StarLab */}
-      <section
-        id="tools"
-        aria-labelledby="tools-heading"
-        className="mt-20 scroll-mt-24 border-t border-[var(--border-subtle)] pt-14 sm:mt-24 sm:pt-16"
-      >
-        <div className="max-w-[58ch] select-text">
-          <h2
-            id="tools-heading"
-            className="font-display text-heading font-semibold tracking-[-0.03em] text-[var(--ink-primary)]"
-          >
-            Craft &amp; tools
-          </h2>
-          <p className="mt-2 text-body text-[var(--ink-secondary)]">
-            Focused macOS and browser utilities built on top of StarLab&apos;s coding workflows and
-            verification checks.
-          </p>
-        </div>
-
-        <div className="mt-10 grid grid-cols-1 gap-x-10 gap-y-12 md:grid-cols-2">
-          {toolProjects.map((project) => (
-            <ToolExhibit key={project.id} project={project} />
-          ))}
-        </div>
-      </section>
-
-      {/* Brief Design Notes: Ultra-concise, zero bragging */}
-      <section
-        id="thinking"
-        aria-labelledby="thinking-heading"
+        aria-labelledby="work-heading"
         className="mt-20 scroll-mt-24 border-t border-[var(--border-subtle)] pt-14 sm:mt-24 sm:pt-16"
       >
         <h2
-          id="thinking-heading"
-          className="font-display text-heading font-semibold tracking-[-0.03em] text-[var(--ink-primary)] select-text"
+          id="work-heading"
+          className="font-display select-text text-heading font-semibold tracking-[-0.03em] text-[var(--ink-primary)]"
         >
-          Design notes
+          {WORK_SECTION_LABEL}
         </h2>
 
-        <div className="mt-8 grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-3">
-          {profile.designNotes.map((note) => (
-            <article
-              key={note.id}
-              className="border-t border-[var(--border-subtle)] pt-5 select-text"
-            >
-              <h3 className="text-body font-semibold text-[var(--ink-primary)]">{note.title}</h3>
-              <p className="mt-2 text-body text-[var(--ink-secondary)]">{note.body}</p>
-            </article>
-          ))}
-        </div>
+        {featuredProjects.map((project) => (
+          <ProjectExhibit key={project.id} project={project} />
+        ))}
       </section>
     </>
   );
 }
 
-function FlagshipExhibit({ project, isFirst }: { project: ProjectItem; isFirst: boolean }) {
+function ProjectExhibit({ project }: { project: ProjectItem }) {
+  const hasMedia = project.media.kind !== "placeholder";
+
   return (
     <article
       id={project.slug}
-      className={`grid scroll-mt-24 grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12 ${
-        isFirst ? "mt-10" : "mt-16 border-t border-[var(--border-subtle)] pt-14 lg:mt-20 lg:pt-16"
-      }`}
+      className={`mt-8 scroll-mt-24 ${hasMedia ? "grid items-center gap-8 lg:grid-cols-2 lg:gap-12" : ""}`}
     >
-      <div className="select-text lg:col-span-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="font-display text-heading font-semibold tracking-[-0.03em] text-[var(--ink-primary)]">
+      <div className="max-w-[64ch] select-text">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
             {project.name}
           </h3>
           <span className="text-sm text-[var(--ink-muted)]">{project.period}</span>
         </div>
 
-        <p className="mt-2 text-body font-medium text-[var(--ink-primary)]">{project.tagline}</p>
+        <p className="mt-2.5 text-body text-[var(--ink-secondary)]">{project.summary}</p>
 
-        <p className="mt-1.5 text-sm font-medium text-[var(--accent-coding)]">
-          {project.metricBadge}
-        </p>
-
-        <p className="mt-4 max-w-[54ch] text-body text-[var(--ink-secondary)]">{project.summary}</p>
-
-        <p className="mt-3 max-w-[54ch] text-sm leading-relaxed text-[var(--ink-muted)]">
-          {project.craftNote}
-        </p>
+        {project.highlights && project.highlights.length > 0 && (
+          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-body text-[var(--ink-secondary)]">
+            {project.highlights.map((highlight) => (
+              <li key={highlight}>{highlight}</li>
+            ))}
+          </ul>
+        )}
 
         <p className="mt-4 text-sm text-[var(--ink-muted)]">{project.stack.join(" · ")}</p>
 
         {project.links.length > 0 && (
-          <div className="mt-5 flex flex-wrap gap-5">
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
             {project.links.map((link) => (
               <a
                 key={link.href}
@@ -275,38 +213,7 @@ function FlagshipExhibit({ project, isFirst }: { project: ProjectItem; isFirst: 
         )}
       </div>
 
-      <div className="lg:col-span-7">
-        <ShowcaseFrame media={project.media} aspectClassName="aspect-[16/10]" />
-      </div>
-    </article>
-  );
-}
-
-function ToolExhibit({ project }: { project: ProjectItem }) {
-  return (
-    <article id={project.slug} className="flex scroll-mt-24 flex-col">
-      <ShowcaseFrame media={project.media} aspectClassName="aspect-[16/10]" />
-
-      <div className="mt-5 select-text">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="text-body font-semibold text-[var(--ink-primary)]">{project.name}</h3>
-          <span className="text-sm text-[var(--ink-muted)]">
-            {project.metricBadge} · {project.period}
-          </span>
-        </div>
-
-        <p className="mt-1.5 text-body font-medium text-[var(--ink-secondary)]">
-          {project.tagline}
-        </p>
-
-        <p className="mt-2.5 max-w-[56ch] text-body text-[var(--ink-secondary)]">
-          {project.summary}
-        </p>
-
-        <p className="mt-2.5 text-sm text-[var(--ink-muted)]">{project.craftNote}</p>
-
-        <p className="mt-3 text-sm text-[var(--ink-muted)]">{project.stack.join(" · ")}</p>
-      </div>
+      {hasMedia && <ShowcaseFrame media={project.media} />}
     </article>
   );
 }

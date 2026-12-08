@@ -6,217 +6,119 @@ import {
   reduceStarLabInteraction,
 } from "../starlab-view-model";
 
-describe("StarLab 4-layer closed-loop foundation view model", () => {
-  it("switches cleanly across the three evolution stages", () => {
-    const siloed = buildStarLabViewState({
-      starlab: PROFILE.starlab,
-      evolutionId: "siloed-chats",
-      scenarioId: "parallel-worktree-build",
-      approvedScenarioIds: new Set(),
-    });
-    expect(siloed.activeEvolution.id).toBe("siloed-chats");
-    expect(siloed.activeEvolution.phase).toBe("01");
-
-    const gateway = buildStarLabViewState({
-      starlab: PROFILE.starlab,
-      evolutionId: "custom-gateways",
-      scenarioId: "parallel-worktree-build",
-      approvedScenarioIds: new Set(),
-    });
-    expect(gateway.activeEvolution.id).toBe("custom-gateways");
-    expect(gateway.activeEvolution.phase).toBe("02");
-  });
-
-  it("maps agent entries, 4 foundational pillars, and loop beats for parallel worktree build", () => {
+describe("StarLab external-agents + OS core + evolution loop view model", () => {
+  it("defaults to swap-agents with Codex active and other specialists dashed", () => {
+    const initial = createInitialStarLabInteractionState(PROFILE.starlab);
     const state = buildStarLabViewState({
       starlab: PROFILE.starlab,
-      evolutionId: "shared-context-os",
-      scenarioId: "parallel-worktree-build",
-      approvedScenarioIds: new Set(),
+      ...initial,
     });
 
-    expect(state.activeScenario.id).toBe("parallel-worktree-build");
-    expect(state.isGatePending).toBe(false);
-    expect(state.isGateApproved).toBe(false);
-    expect(state.geometryKey).toBe("worktree-flow");
-    expect(state.displayAfterLabel).toBe("With StarLab");
+    expect(state.activeScenario.id).toBe("swap-agents");
+    expect(state.flowMode).toBe("swap-connectors");
+    expect(state.swapActiveAgentId).toBe("codex");
 
-    const activeAgents = state.agentEntries
-      .filter((item) => item.isActive)
-      .map((item) => item.entry.id);
-    expect(activeAgents).toEqual(["codex", "gemini"]);
+    const codex = state.specialists.find((item) => item.chip.id === "codex");
+    const antigravity = state.specialists.find((item) => item.chip.id === "antigravity");
+    const claude = state.specialists.find((item) => item.chip.id === "claude-code");
 
-    const activePillars = state.corePillars
-      .filter((item) => item.isActive)
-      .map((item) => item.pillar.id);
-    expect(activePillars).toEqual(["memory", "skills", "evals", "authority"]);
-
-    const activeBeats = state.loopBeats.filter((item) => item.isActive).map((item) => item.beat.id);
-    expect(activeBeats).toEqual(["sign-off"]);
+    expect(codex?.connectionStyle).toBe("solid");
+    expect(codex?.statusPill).toBe("Active");
+    expect(antigravity?.connectionStyle).toBe("dashed");
+    expect(claude?.connectionStyle).toBe("dashed");
+    expect(state.corePillars.every((item) => item.isActive)).toBe(true);
   });
 
-  it("activates all 4 evolution loop beats and pauses Authority gate for overnight synthesis until approved", () => {
-    const pending = buildStarLabViewState({
+  it("cycles active specialist agent cleanly on advance-swap-agent", () => {
+    const initial = createInitialStarLabInteractionState(PROFILE.starlab);
+    const next = reduceStarLabInteraction(initial, { type: "advance-swap-agent" });
+    const state = buildStarLabViewState({
       starlab: PROFILE.starlab,
-      evolutionId: "shared-context-os",
-      scenarioId: "overnight-synthesis-judge",
-      approvedScenarioIds: new Set(),
+      ...next,
     });
 
-    expect(pending.isGatePending).toBe(true);
-    expect(pending.isGateApproved).toBe(false);
-    expect(pending.geometryKey).toBe("gate-pending");
-    expect(pending.corePillars.find((item) => item.pillar.id === "authority")?.isGatePending).toBe(
-      true,
+    expect(state.swapActiveAgentId).toBe("antigravity");
+    expect(state.swapPreviousAgentId).toBe("codex");
+    expect(state.specialists.find((item) => item.chip.id === "antigravity")?.connectionStyle).toBe(
+      "solid",
     );
-    expect(pending.loopBeats.filter((item) => item.isActive).map((item) => item.beat.id)).toEqual([
-      "nightly",
-      "weekly",
-      "judge",
-      "sign-off",
-    ]);
+    expect(state.specialists.find((item) => item.chip.id === "codex")?.statusPill).toBe("Swapped");
+  });
+
+  it("drives scheduled daily-ops push to orchestrator and clears pending gate on approval", () => {
+    const initial = createInitialStarLabInteractionState(PROFILE.starlab);
+    const daily = reduceStarLabInteraction(initial, {
+      type: "select-scenario",
+      scenarioId: "daily-ops",
+    });
+    const pending = buildStarLabViewState({
+      starlab: PROFILE.starlab,
+      ...daily,
+    });
+
+    expect(pending.flowMode).toBe("schedule-push-approval");
+    expect(pending.isGatePending).toBe(true);
+    expect(pending.orchestrators.every((item) => item.isActive)).toBe(true);
+    expect(pending.activeScenario.approvalItems?.length).toBeGreaterThanOrEqual(2);
+
+    const approvedState = buildStarLabViewState({
+      starlab: PROFILE.starlab,
+      ...reduceStarLabInteraction(daily, { type: "approve-gate" }),
+    });
+    expect(approvedState.isGatePending).toBe(false);
+    expect(approvedState.isGateApproved).toBe(true);
+    expect(
+      approvedState.loopStages.find((item) => item.stage.id === "validation")?.statusPill,
+    ).toBe("Approved");
+  });
+
+  it("checks household shopping rules and triggers Core price writeback on cart approval", () => {
+    const initial = createInitialStarLabInteractionState(PROFILE.starlab);
+    const shopping = reduceStarLabInteraction(initial, {
+      type: "select-scenario",
+      scenarioId: "proactive-shopping",
+    });
+    const pending = buildStarLabViewState({
+      starlab: PROFILE.starlab,
+      ...shopping,
+    });
+
+    expect(pending.flowMode).toBe("schedule-rules-cart");
+    expect(pending.activeScenario.checkedRules?.length).toBe(4);
+    expect(pending.showCoreUpgradeReturn).toBe(false);
 
     const approved = buildStarLabViewState({
       starlab: PROFILE.starlab,
-      evolutionId: "shared-context-os",
-      scenarioId: "overnight-synthesis-judge",
-      approvedScenarioIds: new Set(["overnight-synthesis-judge"]),
+      ...reduceStarLabInteraction(shopping, { type: "approve-gate" }),
     });
-
-    expect(approved.isGatePending).toBe(false);
-    expect(approved.isGateApproved).toBe(true);
-    expect(approved.geometryKey).toBe("gate-approved");
-    expect(approved.displayAfterLabel).toBe("Approved state");
-    expect(approved.displayAfterState).toContain("Approved by you");
+    expect(approved.showCoreUpgradeReturn).toBe(true);
+    expect(approved.corePillars.find((item) => item.pillar.id === "memory")?.isUpgraded).toBe(true);
   });
 
-  it("routes Grok Bot and ChatGPT dot through Memory & Authority for scoped life ops sign-off", () => {
+  it("enables interlocking gears for self-evolution and resets approval cleanly on replay", () => {
+    const initial = createInitialStarLabInteractionState(PROFILE.starlab);
+    const evo = reduceStarLabInteraction(initial, {
+      type: "select-scenario",
+      scenarioId: "self-evolution",
+    });
     const pending = buildStarLabViewState({
       starlab: PROFILE.starlab,
-      evolutionId: "shared-context-os",
-      scenarioId: "scoped-life-ops-signoff",
-      approvedScenarioIds: new Set(),
+      ...evo,
     });
 
-    expect(
-      pending.agentEntries.filter((item) => item.isActive).map((item) => item.entry.id),
-    ).toEqual(["grok-bot", "chatgpt-dot"]);
-    expect(
-      pending.corePillars.filter((item) => item.isActive).map((item) => item.pillar.id),
-    ).toEqual(["memory", "authority"]);
+    expect(pending.showInterlockingGears).toBe(true);
     expect(pending.isGatePending).toBe(true);
 
+    const approvedAction = reduceStarLabInteraction(evo, { type: "approve-gate" });
     const approved = buildStarLabViewState({
       starlab: PROFILE.starlab,
-      evolutionId: "shared-context-os",
-      scenarioId: "scoped-life-ops-signoff",
-      approvedScenarioIds: new Set(["scoped-life-ops-signoff"]),
+      ...approvedAction,
     });
-    expect(approved.isGateApproved).toBe(true);
-    expect(approved.displayAfterState).toContain("Approved by you");
-  });
+    expect(approved.showCoreUpgradeReturn).toBe(true);
+    expect(approved.corePillars.find((item) => item.pillar.id === "skills")?.isUpgraded).toBe(true);
 
-  it("illuminates all agents, 4 layers, and loop beats during full-system sync", () => {
-    const synced = buildStarLabViewState({
-      starlab: PROFILE.starlab,
-      evolutionId: "shared-context-os",
-      scenarioId: "parallel-worktree-build",
-      approvedScenarioIds: new Set(),
-      fullSyncScenarioId: "parallel-worktree-build",
-    });
-
-    expect(synced.isFullSync).toBe(true);
-    expect(synced.geometryKey).toBe("full-sync");
-    expect(synced.agentEntries.every((item) => item.isLit)).toBe(true);
-    expect(synced.corePillars.every((item) => item.isLit)).toBe(true);
-    expect(synced.loopBeats.every((item) => item.isLit)).toBe(true);
-  });
-
-  it("falls back cleanly to the first scenario for unknown ids", () => {
-    const state = buildStarLabViewState({
-      starlab: PROFILE.starlab,
-      evolutionId: "shared-context-os",
-      scenarioId: "unknown-scenario",
-      approvedScenarioIds: new Set(),
-    });
-
-    expect(state.activeScenario.id).toBe(PROFILE.starlab.scenarios[0]?.id);
-  });
-});
-
-describe("reduceStarLabInteraction", () => {
-  it("initializes on closed-loop OS and the first scenario with no approvals or full sync", () => {
-    const initial = createInitialStarLabInteractionState(PROFILE.starlab);
-
-    expect(initial.evolutionId).toBe("shared-context-os");
-    expect(initial.scenarioId).toBe(PROFILE.starlab.scenarios[0]?.id);
-    expect(initial.approvedScenarioIds.size).toBe(0);
-    expect(initial.fullSyncScenarioId).toBeNull();
-  });
-
-  it("toggles full-system sync on and off for the active scenario", () => {
-    const initial = createInitialStarLabInteractionState(PROFILE.starlab);
-
-    const synced = reduceStarLabInteraction(initial, {
-      type: "toggle-full-sync",
-      scenarioId: initial.scenarioId,
-    });
-    expect(synced.fullSyncScenarioId).toBe(initial.scenarioId);
-
-    const unsynced = reduceStarLabInteraction(synced, {
-      type: "toggle-full-sync",
-      scenarioId: initial.scenarioId,
-    });
-    expect(unsynced.fullSyncScenarioId).toBeNull();
-  });
-
-  it("clears full-system sync when switching evolution stage or scenario", () => {
-    const initial = createInitialStarLabInteractionState(PROFILE.starlab);
-    const synced = reduceStarLabInteraction(initial, { type: "toggle-full-sync" });
-    expect(synced.fullSyncScenarioId).toBe(initial.scenarioId);
-
-    const switchedEvolution = reduceStarLabInteraction(synced, {
-      type: "select-evolution",
-      evolutionId: "siloed-chats",
-    });
-    expect(switchedEvolution.evolutionId).toBe("siloed-chats");
-    expect(switchedEvolution.fullSyncScenarioId).toBeNull();
-
-    const resynced = reduceStarLabInteraction(
-      reduceStarLabInteraction(switchedEvolution, {
-        type: "select-evolution",
-        evolutionId: "shared-context-os",
-      }),
-      { type: "toggle-full-sync" },
-    );
-    expect(resynced.fullSyncScenarioId).toBe(initial.scenarioId);
-
-    const switchedScenario = reduceStarLabInteraction(resynced, {
-      type: "select-scenario",
-      scenarioId: "overnight-synthesis-judge",
-    });
-    expect(switchedScenario.scenarioId).toBe("overnight-synthesis-judge");
-    expect(switchedScenario.fullSyncScenarioId).toBeNull();
-  });
-
-  it("records gate approval immutably and clears full-system sync", () => {
-    const initial = createInitialStarLabInteractionState(PROFILE.starlab);
-    const onGateScenario = reduceStarLabInteraction(initial, {
-      type: "select-scenario",
-      scenarioId: "overnight-synthesis-judge",
-    });
-    const synced = reduceStarLabInteraction(onGateScenario, {
-      type: "toggle-full-sync",
-      scenarioId: "overnight-synthesis-judge",
-    });
-
-    const approved = reduceStarLabInteraction(synced, {
-      type: "approve-gate",
-      scenarioId: "overnight-synthesis-judge",
-    });
-
-    expect(approved.approvedScenarioIds.has("overnight-synthesis-judge")).toBe(true);
-    expect(synced.approvedScenarioIds.has("overnight-synthesis-judge")).toBe(false);
-    expect(approved.fullSyncScenarioId).toBeNull();
+    const replayed = reduceStarLabInteraction(approvedAction, { type: "replay" });
+    expect(replayed.approvedScenarioIds.has("self-evolution")).toBe(false);
+    expect(replayed.replayNonce).toBeGreaterThan(approvedAction.replayNonce);
   });
 });

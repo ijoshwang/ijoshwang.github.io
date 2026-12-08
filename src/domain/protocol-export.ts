@@ -1,9 +1,13 @@
 import { partitionProjectsByTier, type Profile } from "./profile-schema";
+import { WORK_SECTION_LABEL } from "./site-config";
 
 export function formatLlmsTxt(profile: Profile): string {
-  const { identity, starlab, projects, designNotes, colophon } = profile;
+  const { identity, starlab, projects, designNotes } = profile;
 
   const { flagship: flagshipProjects, tools: toolProjects } = partitionProjectsByTier(projects);
+
+  const orchestrators = starlab.agentChips.filter((chip) => chip.roleGroup === "orchestrator");
+  const specialists = starlab.agentChips.filter((chip) => chip.roleGroup === "specialists");
 
   const lines: string[] = [
     `# ${identity.fullName} | ${identity.role}`,
@@ -18,41 +22,34 @@ export function formatLlmsTxt(profile: Profile): string {
     `- **Email:** ${identity.contact.email}`,
     `- **Updated:** ${profile.updatedAt}`,
     "",
-    `## Operating Foundation: ${starlab.name} (${starlab.period})`,
+    `## ${starlab.name}`,
     "",
     `${starlab.tagline} ${starlab.summary}`,
     "",
-    "### Agent Entries",
-    ...starlab.agentEntries.map((entry) => `- **${entry.name}**: ${entry.role}`),
+    "### External Layer: Active Agents",
+    `- **Orchestrator**: ${orchestrators.map((item) => item.name).join(", ")} (daily coordinator & mobile ops)`,
+    `- **Specialist Agents**: ${specialists.map((item) => item.name).join(", ")} (coding, research & domain execution)`,
     "",
-    "### 4-Layer Architecture",
+    `### 1. ${starlab.coreTitle} (${starlab.coreSubtitle})`,
     ...starlab.corePillars.map((pillar) => `- **${pillar.name}**: ${pillar.detail}`),
     "",
-    `### ${starlab.evolutionLoop.title}`,
-    starlab.evolutionLoop.summary,
-    ...starlab.evolutionLoop.beats.map(
-      (beat) => `- **${beat.title}** (${beat.cadence}): ${beat.detail}`,
-    ),
+    `### 2. ${starlab.loopTitle} (${starlab.loopSubtitle})`,
+    ...starlab.loopStages.map((stage) => `- **${stage.name}**: ${stage.detail}`),
     "",
-    "### Evolution",
-    ...starlab.evolution.map((step) => `- **${step.phase} ${step.title}**: ${step.detail}`),
+    "### Interactive Scenarios",
+    ...starlab.scenarios.map((scenario) => `- **${scenario.shortLabel}**: ${scenario.summary}`),
     "",
-    "### Foundational Scenarios",
-    ...starlab.scenarios.map(
-      (scenario) => `- **${scenario.indexLabel} ${scenario.shortLabel}**: ${scenario.summary}`,
-    ),
+    `## ${WORK_SECTION_LABEL}`,
     "",
-    "## Products Built on StarLab",
-    "",
-    ...flagshipProjects.map((project) => {
-      const linkSuffix =
-        project.links.length > 0
-          ? ` | ${project.links.map((l) => `[${l.label}](${l.href})`).join(", ")}`
-          : "";
-      return `- **${project.name}** (${project.metricBadge}, ${project.period}): ${project.tagline}. ${project.summary}${linkSuffix}`;
-    }),
-    "",
-    "## Craft & Tools Built on StarLab",
+    ...flagshipProjects.flatMap((project) => [
+      `### ${project.name} (${project.period})`,
+      "",
+      project.summary,
+      ...(project.highlights ?? []).map((highlight) => `- ${highlight}`),
+      ...project.links.map((link) => `- [${link.label}](${link.href})`),
+      "",
+    ]),
+    "## Other projects",
     "",
     ...toolProjects.map(
       (project) =>
@@ -62,11 +59,6 @@ export function formatLlmsTxt(profile: Profile): string {
     "## Design Notes",
     "",
     ...designNotes.map((note) => `- **${note.title}** ${note.body}`),
-    "",
-    "## Colophon & Work History",
-    "",
-    colophon.summary,
-    `${colophon.workHistoryNote} LinkedIn: ${identity.contact.linkedin} | Email: ${identity.contact.email}`,
     "",
   ];
 
