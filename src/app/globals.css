@@ -146,6 +146,27 @@ body {
   background-size: 22px 22px;
 }
 
+.magnetic-field-canvas {
+  --field-feather-x: min(12%, 96px);
+  --field-feather-y: min(13%, 72px);
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent,
+      black var(--field-feather-x),
+      black calc(100% - var(--field-feather-x)),
+      transparent
+    ),
+    linear-gradient(
+      to bottom,
+      transparent,
+      black var(--field-feather-y),
+      black calc(100% - var(--field-feather-y)),
+      transparent
+    );
+  mask-composite: intersect;
+}
+
 /* Rich full-bleed y=0 gallery top wash (Concept 2's atmospheric color brought to left-aligned layout) */
 .editorial-top-bleed {
   background:

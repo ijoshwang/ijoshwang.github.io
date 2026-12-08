@@ -13,21 +13,15 @@ import {
 } from "../studio-view-model";
 
 describe("studio single-page navigation view model", () => {
-  it("exposes four minimal top-level section anchors starting with StarLab foundation", () => {
-    expect(PRIMARY_NAV_ITEMS.map((item) => item.id)).toEqual([
-      "starlab",
-      "work",
-      "thinking",
-      "contact",
-    ]);
+  it("exposes StarLab, Work, and Contact in reading order", () => {
+    expect(PRIMARY_NAV_ITEMS.map((item) => item.label)).toEqual(["StarLab", "Work", "Contact"]);
+    expect(PRIMARY_NAV_ITEMS.map((item) => item.id)).toEqual(["starlab", "work", "contact"]);
   });
 
   it("maps scrolled sections cleanly to active nav items", () => {
     expect(resolveNavForSection("top")).toBeNull();
     expect(resolveNavForSection("starlab")).toBe("starlab");
     expect(resolveNavForSection("work")).toBe("work");
-    expect(resolveNavForSection("tools")).toBe("work");
-    expect(resolveNavForSection("thinking")).toBe("thinking");
     expect(resolveNavForSection("contact")).toBe("contact");
   });
 
@@ -35,10 +29,11 @@ describe("studio single-page navigation view model", () => {
     expect(buildSectionHashUrl("/", "top")).toBe("/");
     expect(buildSectionHashUrl("/", "starlab")).toBe("/#starlab");
     expect(buildSectionHashUrl("/", "work")).toBe("/#work");
-    expect(buildSectionHashUrl("/", "thinking", "?theme=dark")).toBe("/?theme=dark#thinking");
+    expect(buildSectionHashUrl("/", "contact", "?theme=dark")).toBe("/?theme=dark#contact");
     expect(buildSectionHashUrl("/", "top", "?theme=dark")).toBe("/?theme=dark");
     expect(parseSectionHash("#starlab")).toBe("starlab");
-    expect(parseSectionHash("#tools")).toBe("tools");
+    expect(parseSectionHash("#tools")).toBe("work");
+    expect(parseSectionHash("#thinking")).toBe("starlab");
     expect(parseSectionHash("#unknown")).toBe("top");
   });
 
@@ -46,8 +41,6 @@ describe("studio single-page navigation view model", () => {
     const positions = [
       { id: "starlab" as const, top: 560 },
       { id: "work" as const, top: 1400 },
-      { id: "tools" as const, top: 2100 },
-      { id: "thinking" as const, top: 2700 },
       { id: "contact" as const, top: 3200 },
     ];
 

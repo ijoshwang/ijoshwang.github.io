@@ -34,6 +34,7 @@ export interface Ripple {
   startTime: number;
   duration: number;
   maxRadius: number;
+  isIdle: boolean;
   accentIndex: number;
 }
 
@@ -56,6 +57,7 @@ export interface FieldSimulation {
   pins: Pin[];
   ripples: Ripple[];
   nextRippleAccentIndex: number;
+  nextIdleRippleAt: number;
   palette: FieldPalette;
   pointer: PointerState;
   lastTimestamp: number;
@@ -81,7 +83,9 @@ export const DARK_FALLBACK_PALETTE: FieldPalette = {
   os: { r: 251, g: 191, b: 36 },
 };
 
-export const MAX_CONCURRENT_RIPPLES = 8;
+const MAX_CONCURRENT_RIPPLES = 8;
+const IDLE_RIPPLE_DURATION_MS = 1950;
+export const IDLE_RIPPLE_INTERVAL_MS = 2450;
 
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -298,6 +302,35 @@ export function drawStaticReducedMotionField(
   }
 }
 
+export function addFieldRipple(
+  sim: FieldSimulation,
+  x: number,
+  y: number,
+  now: number,
+  kind: "click" | "idle" = "click",
+): void {
+  const isIdle = kind === "idle";
+  const farCorner = Math.hypot(Math.max(x, sim.width - x), Math.max(y, sim.height - y));
+  const maxRadius = isIdle
+    ? clamp(Math.min(sim.width * 0.24, sim.height * 0.34), 72, 210)
+    : farCorner + 72;
+
+  if (sim.ripples.length >= MAX_CONCURRENT_RIPPLES) {
+    sim.ripples.shift();
+  }
+  sim.ripples.push({
+    x,
+    y,
+    startTime: now,
+    duration: isIdle ? IDLE_RIPPLE_DURATION_MS : clamp(1250 + farCorner * 0.55, 1350, 2100),
+    maxRadius,
+    isIdle,
+    accentIndex: sim.nextRippleAccentIndex,
+  });
+  sim.nextRippleAccentIndex += 1;
+  sim.nextIdleRippleAt = now + IDLE_RIPPLE_INTERVAL_MS;
+}
+
 export function stepAndDrawField(
   ctx: CanvasRenderingContext2D,
   sim: FieldSimulation,
@@ -328,6 +361,14 @@ export function stepAndDrawField(
     }
   }
 
+  if (now >= sim.nextIdleRippleAt && ripples.length === 0) {
+    const insetX = Math.min(spacing, width * 0.08);
+    const insetY = Math.min(spacing, height * 0.08);
+    const x = insetX + Math.random() * (width - 2 * insetX);
+    const y = insetY + Math.random() * (height - 2 * insetY);
+    addFieldRipple(sim, x, y, now, "idle");
+  }
+
   ctx.clearRect(0, 0, width, height);
 
   if (pointer.strength > 0.015) {
@@ -353,6 +394,7 @@ export function stepAndDrawField(
     x: number;
     y: number;
     waveR: number;
+    reach: number;
     band: number;
     decay: number;
     accent: Rgb;
@@ -360,15 +402,16 @@ export function stepAndDrawField(
 
   for (const ripple of ripples) {
     const progress = clamp((now - ripple.startTime) / ripple.duration, 0, 1);
-    const eased = 1 - Math.pow(1 - progress, 2.2);
+    const eased = 1 - Math.pow(1 - progress, ripple.isIdle ? 1.35 : 2.2);
     const waveR = eased * ripple.maxRadius;
-    const band = 34 + progress * 44;
+    const reach = ripple.isIdle ? ripple.maxRadius : Infinity;
+    const band = ripple.isIdle ? ripple.maxRadius * (0.085 + progress * 0.045) : 34 + progress * 44;
     const decay = Math.pow(1 - progress, 1.3);
     const accent = getRippleAccent(palette, ripple.accentIndex);
 
-    activeRipples.push({ x: ripple.x, y: ripple.y, waveR, band, decay, accent });
+    activeRipples.push({ x: ripple.x, y: ripple.y, waveR, reach, band, decay, accent });
 
-    if (waveR > 2 && decay > 0.01) {
+    if (!ripple.isIdle && waveR > 2 && decay > 0.01) {
       ctx.beginPath();
       ctx.arc(ripple.x, ripple.y, waveR, 0, Math.PI * 2);
       ctx.strokeStyle = rgbaString(accent, (palette.isDark ? 0.28 : 0.22) * decay);
@@ -377,7 +420,6 @@ export function stepAndDrawField(
     }
   }
 
-  const timeSec = now * 0.001;
   const pointerRadius = clamp(width * 0.21, 150, 260);
   const pointerRadiusSq2 = 2 * pointerRadius * pointerRadius;
   const baseLen = spacing * 0.44;
@@ -387,8 +429,7 @@ export function stepAndDrawField(
   ctx.lineCap = "round";
 
   for (const pin of pins) {
-    const breath = Math.sin(timeSec * 0.72 + pin.nx * 3.1 - pin.ny * 1.9) * 0.085;
-    let targetAngle = pin.restAngle + breath;
+    let targetAngle = pin.restAngle;
     let pointerEnergy = 0;
 
     if (pointer.strength > 0.008) {
@@ -415,9 +456,10 @@ export function stepAndDrawField(
       const rDist = Math.hypot(rdx, rdy);
       const delta = rDist - wave.waveR;
 
-      if (Math.abs(delta) < wave.band * 2.75) {
+      if (rDist < wave.reach && Math.abs(delta) < wave.band * 2.75) {
         const crest = Math.exp(-(delta * delta) / (2 * wave.band * wave.band));
-        const waveAmp = crest * wave.decay;
+        const edgeWeight = smoothstep(0, wave.band * 2, wave.reach - rDist);
+        const waveAmp = crest * wave.decay * edgeWeight;
         if (waveAmp > 0.01) {
           const radialAngle = Math.atan2(rdy, rdx);
           const elasticTwist = Math.sin(delta * 0.075) * 0.92;
@@ -439,7 +481,7 @@ export function stepAndDrawField(
     pin.angVel += (springDiff * 60 - pin.angVel * 9.2) * dt;
     pin.angle = wrapAngle(pin.angle + pin.angVel * dt);
 
-    const targetEnergy = clamp(Math.max(pointerEnergy, rippleEnergy), 0, 1);
+    const targetEnergy = Math.max(pointerEnergy, rippleEnergy);
     const rate = targetEnergy > pin.energy ? attackRate : releaseRate;
     pin.energy += (targetEnergy - pin.energy) * rate;
 

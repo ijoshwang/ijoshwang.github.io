@@ -8,8 +8,7 @@ export default function NotFound() {
         Page not found
       </h1>
       <p className="mt-4 text-body text-[var(--ink-secondary)]">
-        The route you requested does not exist on this exhibition. Return home to explore StarLab,
-        shipped work, and design notes.
+        Return home to explore StarLab and featured work.
       </p>
       <div className="mt-7">
         <Link

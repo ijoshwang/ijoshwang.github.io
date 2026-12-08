@@ -25,32 +25,35 @@ const rawProfile: Profile = {
     eyebrow: "Operating foundation",
     name: "StarLab",
     period: "2026 to present",
-    tagline: "Lift your context out of siloed agent harnesses into one externalized brain you own.",
+    tagline: "StarLab is a personal agent OS that evolves with you.",
     summary:
-      "External agents plug in from above by functional role while StarLab OS underneath holds shared memory, reusable skills, guardrails, and a deterministic self-evolution loop gated by human sign-off.",
-    beforeTitle: "Before: deep vertical agent silos",
-    beforeSubtitle: "Every vendor harness traps its own sessions, memory, and rules.",
-    beforeHumanLabel: "Overloaded human sync",
+      "The shared memory, skills, schedules, and guardrails are yours.\nYou can work across devices and switch AI models freely.",
+    beforeTitle: "Before StarLab",
+    beforeSubtitle: "Each agent has its own sessions, memory, and roles.",
+    beforeHumanLabel: "You coordinate the agents",
+    beforeHumanSummary:
+      "You copy and paste context between tools, remember where each agent left off, and decide what each one does next.",
     beforeLoadLabel: "98% cognitive overload",
     beforeSilos: [
       {
         id: "chat-silo",
-        name: "Chat app",
-        layers: ["Model", "Closed harness", "Trapped memory"],
+        name: "Desktop app",
+        layers: ["Model", "Harness", "Separate context"],
       },
       {
         id: "ide-silo",
-        name: "Coding IDE",
-        layers: ["Model", "Closed harness", "Trapped rules"],
+        name: "CLI",
+        layers: ["Model", "Harness", "Separate context"],
       },
       {
         id: "mobile-silo",
-        name: "Mobile bot",
-        layers: ["Model", "Closed harness", "Trapped context"],
+        name: "Remote control",
+        layers: ["Model", "Harness", "Separate context"],
       },
     ],
+    bridgeRulesLabel: "Surface hidden rules from different harnesses",
     bridgeLabel: "Externalize your brain into StarLab OS",
-    externalLayerLabel: "External layer · Active agents (solo or parallel swarm)",
+    externalLayerLabel: "Active agents",
     osTitle: "StarLab OS",
     osSubtitle: "Shared OS Core + deterministic evolution loop underneath vendor harnesses.",
     agentChips: [
@@ -65,7 +68,7 @@ const rawProfile: Profile = {
         id: "grok-bot",
         name: "Grok Bot",
         roleGroup: "orchestrator",
-        short: "Mobile ops",
+        short: "Chief of staff",
         accent: "amber",
       },
       {
@@ -91,7 +94,7 @@ const rawProfile: Profile = {
       },
     ],
     coreTitle: "Shared OS Core",
-    coreSubtitle: "Externalized brain you own (static SSoT)",
+    coreSubtitle: "Externalized brain you own",
     corePillars: [
       {
         id: "memory",
@@ -119,7 +122,7 @@ const rawProfile: Profile = {
       },
     ],
     loopTitle: "Evolution Loop",
-    loopSubtitle: "Deterministic runtime (dynamic cycle)",
+    loopSubtitle: "Deterministic runtime",
     loopStages: [
       {
         id: "schedules",
@@ -239,19 +242,32 @@ const rawProfile: Profile = {
       tier: "flagship",
       name: "WebPilot",
       tagline: "0-to-1 AI search workspace and Chrome Web Store featured extension",
-      period: "2023 to 2024",
+      period: "2023–2024",
       metricBadge: "50k users · 4.6 rating · 1.9k GitHub stars",
       summary:
-        "Architected and shipped webpilot.ai from scratch in two months and its Chrome Extension in one month, pairing a Notion-style BlockNote editor with low-latency SSE streaming and Puppeteer PDF export.",
+        "WebPilot paired an AI research and writing workspace with a Chrome extension for asking questions about web pages.",
+      highlights: [
+        "AI search let you find answers on the live web and follow the links to check the sources.",
+        "The Chrome extension let you summarize a page or ask questions about it without leaving your tab.",
+        "The workspace let you edit your draft in blocks and export it as a PDF.",
+      ],
       craftNote:
         "Fast streaming typography and block-level editing kept long AI research sessions calm and readable.",
-      stack: ["Next.js", "Node.js", "TypeScript", "BlockNote", "SSE", "Puppeteer", "Docker", "GCP"],
+      stack: [
+        "Next.js",
+        "Node.js",
+        "TypeScript",
+        "Chrome Extensions",
+        "BlockNote",
+        "Server-Sent Events (SSE)",
+        "Puppeteer",
+        "Docker",
+        "Google Cloud",
+      ],
       media: {
-        kind: "placeholder",
-        alt: "WebPilot visual showcase coming soon",
-        placeholderLabel: "Visual showcase coming soon",
-        placeholderDetail: "Product walkthrough & captures in preparation",
-        motif: "workspace",
+        kind: "image",
+        src: "/work/webpilot/cover.webp",
+        alt: "WebPilot search results showing an answer about WASP-39 b and a column of source links",
       },
       links: [
         { label: "webpilot.ai", href: "https://www.webpilot.ai/" },

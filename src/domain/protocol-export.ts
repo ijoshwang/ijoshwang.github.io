@@ -1,7 +1,8 @@
 import { partitionProjectsByTier, type Profile } from "./profile-schema";
+import { WORK_SECTION_LABEL } from "./site-config";
 
 export function formatLlmsTxt(profile: Profile): string {
-  const { identity, starlab, projects, designNotes, colophon } = profile;
+  const { identity, starlab, projects, designNotes } = profile;
 
   const { flagship: flagshipProjects, tools: toolProjects } = partitionProjectsByTier(projects);
 
@@ -21,7 +22,7 @@ export function formatLlmsTxt(profile: Profile): string {
     `- **Email:** ${identity.contact.email}`,
     `- **Updated:** ${profile.updatedAt}`,
     "",
-    `## Operating Foundation: ${starlab.name} (${starlab.period})`,
+    `## ${starlab.name}`,
     "",
     `${starlab.tagline} ${starlab.summary}`,
     "",
@@ -38,17 +39,17 @@ export function formatLlmsTxt(profile: Profile): string {
     "### Interactive Scenarios",
     ...starlab.scenarios.map((scenario) => `- **${scenario.shortLabel}**: ${scenario.summary}`),
     "",
-    "## Products Built on StarLab",
+    `## ${WORK_SECTION_LABEL}`,
     "",
-    ...flagshipProjects.map((project) => {
-      const linkSuffix =
-        project.links.length > 0
-          ? ` | ${project.links.map((l) => `[${l.label}](${l.href})`).join(", ")}`
-          : "";
-      return `- **${project.name}** (${project.metricBadge}, ${project.period}): ${project.tagline}. ${project.summary}${linkSuffix}`;
-    }),
-    "",
-    "## Craft & Tools Built on StarLab",
+    ...flagshipProjects.flatMap((project) => [
+      `### ${project.name} (${project.period})`,
+      "",
+      project.summary,
+      ...(project.highlights ?? []).map((highlight) => `- ${highlight}`),
+      ...project.links.map((link) => `- [${link.label}](${link.href})`),
+      "",
+    ]),
+    "## Other projects",
     "",
     ...toolProjects.map(
       (project) =>
@@ -58,11 +59,6 @@ export function formatLlmsTxt(profile: Profile): string {
     "## Design Notes",
     "",
     ...designNotes.map((note) => `- **${note.title}** ${note.body}`),
-    "",
-    "## Colophon & Work History",
-    "",
-    colophon.summary,
-    `${colophon.workHistoryNote} LinkedIn: ${identity.contact.linkedin} | Email: ${identity.contact.email}`,
     "",
   ];
 

@@ -4,14 +4,16 @@ import { useCallback, useEffect, useRef } from "react";
 import { ArrowDown } from "lucide-react";
 import type { Profile } from "@/domain/profile-schema";
 import {
+  addFieldRipple,
   buildPinGrid,
-  clamp,
   drawStaticReducedMotionField,
-  MAX_CONCURRENT_RIPPLES,
+  IDLE_RIPPLE_INTERVAL_MS,
   readPaletteFromTheme,
   stepAndDrawField,
   type FieldSimulation,
 } from "./magnetic-field-engine";
+
+const FIRST_IDLE_RIPPLE_DELAY_MS = 900;
 
 interface MagneticHeroProps {
   identity: Profile["identity"];
@@ -48,6 +50,7 @@ export function MagneticHero({ identity, onExploreWork }: MagneticHeroProps) {
       pins: initialGrid.pins,
       ripples: [],
       nextRippleAccentIndex: 0,
+      nextIdleRippleAt: 0,
       palette: initialPalette,
       pointer: {
         active: false,
@@ -117,6 +120,7 @@ export function MagneticHero({ identity, onExploreWork }: MagneticHeroProps) {
     }
 
     let rafId = 0;
+    let stageVisible = false;
 
     const stopLoop = () => {
       if (rafId !== 0) {
@@ -135,10 +139,21 @@ export function MagneticHero({ identity, onExploreWork }: MagneticHeroProps) {
     };
 
     const startLoop = () => {
-      if (reducedMotionRef.current || document.hidden || rafId !== 0) return;
+      if (!stageVisible || reducedMotionRef.current || document.hidden || rafId !== 0) return;
       sim.lastTimestamp = 0;
+      sim.nextIdleRippleAt = performance.now() + FIRST_IDLE_RIPPLE_DELAY_MS;
       rafId = window.requestAnimationFrame(tick);
     };
+
+    const intersectionObserver = new IntersectionObserver(([entry]) => {
+      stageVisible = entry?.isIntersecting ?? false;
+      if (stageVisible) {
+        startLoop();
+      } else {
+        stopLoop();
+      }
+    });
+    intersectionObserver.observe(stage);
 
     const handleMotionPreferenceChange = (event: MediaQueryListEvent) => {
       reducedMotionRef.current = event.matches;
@@ -162,14 +177,9 @@ export function MagneticHero({ identity, onExploreWork }: MagneticHeroProps) {
     motionQuery.addEventListener("change", handleMotionPreferenceChange);
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
-    if (reducedMotionRef.current) {
-      drawStaticReducedMotionField(ctx, sim);
-    } else {
-      startLoop();
-    }
-
     return () => {
       stopLoop();
+      intersectionObserver.disconnect();
       resizeObserver.disconnect();
       themeObserver.disconnect();
       motionQuery.removeEventListener("change", handleMotionPreferenceChange);
@@ -196,6 +206,7 @@ export function MagneticHero({ identity, onExploreWork }: MagneticHeroProps) {
     sim.pointer.active = true;
     sim.pointer.rawX = x;
     sim.pointer.rawY = y;
+    sim.nextIdleRippleAt = performance.now() + IDLE_RIPPLE_INTERVAL_MS;
   }, []);
 
   const handlePointerMove = useCallback(
@@ -234,27 +245,7 @@ export function MagneticHero({ identity, onExploreWork }: MagneticHeroProps) {
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
 
-      const farCorner = Math.max(
-        Math.hypot(x, y),
-        Math.hypot(sim.width - x, y),
-        Math.hypot(x, sim.height - y),
-        Math.hypot(sim.width - x, sim.height - y),
-      );
-
-      const accentIndex = sim.nextRippleAccentIndex;
-      sim.nextRippleAccentIndex += 1;
-
-      if (sim.ripples.length >= MAX_CONCURRENT_RIPPLES) {
-        sim.ripples.shift();
-      }
-      sim.ripples.push({
-        x,
-        y,
-        startTime: performance.now(),
-        duration: clamp(1250 + farCorner * 0.55, 1350, 2100),
-        maxRadius: farCorner + 72,
-        accentIndex,
-      });
+      addFieldRipple(sim, x, y, performance.now());
     },
     [updatePointerFromEvent],
   );
@@ -273,7 +264,7 @@ export function MagneticHero({ identity, onExploreWork }: MagneticHeroProps) {
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full"
+        className="magnetic-field-canvas pointer-events-none absolute inset-0 h-full w-full"
       />
 
       {/* Soft optical clearing backdrop feather for WCAG AA contrast without a card cage */}

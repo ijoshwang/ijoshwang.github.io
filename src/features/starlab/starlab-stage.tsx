@@ -1,22 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "motion/react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "motion/react";
 import {
   ArrowLeftRight,
   BellRing,
   BookOpen,
   CalendarClock,
   Check,
+  ClipboardList,
   Database,
-  Lock,
   RefreshCw,
   RotateCcw,
   Scale,
@@ -44,6 +37,14 @@ export interface StarLabStageProps {
   onAdvanceSwapAgent: () => void;
   onApproveGate: () => void;
   onReplay: () => void;
+}
+
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeToReducedMotion(onChange: () => void) {
+  const preference = window.matchMedia(REDUCED_MOTION_QUERY);
+  preference.addEventListener("change", onChange);
+  return () => preference.removeEventListener("change", onChange);
 }
 
 const EASE_CRAFT: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -463,20 +464,23 @@ function OverloadedBrainVisual({ prefersReducedMotion }: { prefersReducedMotion:
   );
 }
 
-/**
- * Scroll-driven morph conduit connecting the chaotic red overloaded brain ("Before")
- * downward into the calm structured externalized brain ("StarLab OS").
- */
-function BrainExternalizationConduit({
-  label,
+const TRANSITION_PATHS = [
+  { color: "var(--accent-shared)", d: "M100 0 V7 C100 30 200 13 200 36" },
+  { color: "var(--accent-coding)", d: "M300 0 V7 C300 30 200 13 200 36" },
+] as const;
+
+function StarLabTransition({
+  rulesLabel,
+  brainLabel,
   prefersReducedMotion,
 }: {
-  label: string;
+  rulesLabel: string;
+  brainLabel: string;
   prefersReducedMotion: boolean;
 }) {
-  const conduitRef = useRef<HTMLDivElement | null>(null);
+  const transitionRef = useRef<HTMLDivElement | null>(null);
   const { scrollYProgress } = useScroll({
-    target: conduitRef,
+    target: transitionRef,
     offset: ["start 86%", "end 34%"],
   });
 
@@ -486,7 +490,7 @@ function BrainExternalizationConduit({
     mass: 0.45,
   });
 
-  const badgeY = useTransform(smoothProgress, [0, 1], [-18, 18]);
+  const badgeY = useTransform(smoothProgress, [0, 1], [-8, 8]);
   const dangerOpacity = useTransform(smoothProgress, [0, 0.45, 0.72], [1, 0.4, 0]);
   const dangerScale = useTransform(smoothProgress, [0, 0.65], [1, 0.72]);
   const dangerRotate = useTransform(smoothProgress, [0, 0.65], [0, -18]);
@@ -495,113 +499,139 @@ function BrainExternalizationConduit({
   const calmScale = useTransform(smoothProgress, [0.28, 1], [0.72, 1.04]);
   const calmRotate = useTransform(smoothProgress, [0.28, 1], [18, 0]);
 
-  const calmTrackScaleY = useTransform(smoothProgress, [0, 1], [0.05, 1]);
+  const railProgress = useTransform(smoothProgress, [0, 0.6], [0.05, 1]);
+  const mergeProgress = useTransform(
+    smoothProgress,
+    [0.36, 1],
+    prefersReducedMotion ? [1, 1] : [0, 1],
+  );
+  const badgeStyle = prefersReducedMotion ? undefined : { y: badgeY };
 
   return (
-    <div
-      ref={conduitRef}
-      className="relative flex flex-col items-center justify-center py-5 sm:py-7"
-    >
-      {/* Vertical conduit rail behind the morphing brain medallion */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none relative flex h-[72px] w-12 items-center justify-center sm:h-[86px]"
-      >
-        {/* Background dashed danger-to-indigo rail */}
-        <span className="absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 rounded-full bg-gradient-to-b from-[var(--accent-danger-border)] via-[var(--border-strong)] to-[var(--accent-coding-border)]" />
-
-        {/* Scroll-filled calm indigo/teal rail */}
-        <motion.span
-          className="absolute inset-y-0 left-1/2 w-[2.5px] origin-top -translate-x-1/2 rounded-full bg-gradient-to-b from-[var(--accent-coding)] to-[var(--accent-shared)]"
-          style={prefersReducedMotion ? { scaleY: 1 } : { scaleY: calmTrackScaleY }}
-        />
-
-        {/* Floating morphing brain medallion riding down the scroll progress */}
-        <motion.div
-          className="relative z-10 flex h-11 w-11 items-center justify-center rounded-full border border-[var(--accent-coding-border)] bg-[var(--surface-elevated)] shadow-[var(--shadow-mini)]"
-          style={prefersReducedMotion ? undefined : { y: badgeY }}
-        >
-          {/* Chaotic overloaded red brain (visible near top of scroll) */}
-          <motion.svg
-            viewBox="0 0 36 36"
-            className="absolute inset-0 h-full w-full p-1.5"
-            fill="none"
-            style={
-              prefersReducedMotion
-                ? { opacity: 0 }
-                : { opacity: dangerOpacity, scale: dangerScale, rotate: dangerRotate }
-            }
-          >
-            <path
-              d="M12 24 C8 24, 6.5 21, 7.8 18 C6.5 14.8, 9.2 11.2, 13.2 12 C14.8 9.6, 17.4 9.6, 18 11.6 C18.6 9.6, 21.2 9.6, 22.8 12 C26.8 11.2, 29.5 14.8, 28.2 18 C29.5 21, 28 24, 24 24 Z"
-              fill="var(--accent-danger-soft)"
-              stroke="var(--accent-danger)"
-              strokeWidth="1.7"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M18 11.5 V23.5 M12 17 L15 19 M24 17 L21 19 M18 4 V7 M8 8 L10 10 M28 8 L26 10"
-              stroke="var(--accent-danger)"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-            />
-          </motion.svg>
-
-          {/* Calm structured externalized StarLab OS brain (blooms in as you scroll down) */}
-          <motion.svg
-            viewBox="0 0 36 36"
-            className="absolute inset-0 h-full w-full p-1.5"
-            fill="none"
-            style={
-              prefersReducedMotion
-                ? { opacity: 1 }
-                : { opacity: calmOpacity, scale: calmScale, rotate: calmRotate }
-            }
-          >
-            <path
-              d="M14 25 C10.5 25, 9 22.5, 10.2 19.6 C9.2 17, 11.4 13.8, 14.5 14.3 C15.8 12.2, 18 11.8, 18 14 L18 25 Z"
-              fill="var(--accent-coding-soft)"
-              stroke="var(--accent-coding)"
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M22 25 C25.5 25, 27 22.5, 25.8 19.6 C26.8 17, 24.6 13.8, 21.5 14.3 C20.2 12.2, 18 11.8, 18 14 L18 25 Z"
-              fill="var(--accent-shared-soft)"
-              stroke="var(--accent-shared)"
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-            />
-            <circle cx="14" cy="18.5" r="1.4" fill="var(--accent-coding)" />
-            <circle cx="22" cy="18.5" r="1.4" fill="var(--accent-shared)" />
-            <path
-              d="M14 21.5 H18 M18 16.5 H22"
-              stroke="var(--ink-muted)"
-              strokeWidth="1.25"
-              strokeLinecap="round"
-            />
-          </motion.svg>
-        </motion.div>
-
-        {/* Bottom downward arrowhead */}
-        <svg
-          viewBox="0 0 16 10"
-          className="absolute -bottom-1 left-1/2 h-2.5 w-4 -translate-x-1/2"
-          fill="none"
-        >
-          <path
-            d="M3 2 L8 8 L13 2"
-            stroke="var(--accent-coding)"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+    <div ref={transitionRef} className="mx-auto w-full max-w-[48rem] pt-5 pb-4 sm:pt-6 sm:pb-5">
+      <div className="grid grid-cols-2 justify-items-center">
+        <div aria-hidden="true" className="relative grid h-[68px] w-full place-items-center">
+          <span className="absolute inset-y-0 w-0.5 rounded-full bg-[var(--border-strong)]" />
+          <motion.span
+            className="absolute inset-y-0 w-0.5 origin-top rounded-full bg-[var(--accent-shared)]"
+            style={{ scaleY: prefersReducedMotion ? 1 : railProgress }}
           />
-        </svg>
+          <motion.div
+            className="relative z-10 grid h-11 w-11 place-items-center rounded-full border border-[var(--accent-shared-border)] bg-[var(--surface-elevated)] text-[var(--accent-shared)] shadow-[var(--shadow-mini)]"
+            style={badgeStyle}
+          >
+            <ClipboardList className="h-5 w-5" strokeWidth={1.7} />
+          </motion.div>
+        </div>
+
+        <div aria-hidden="true" className="relative grid h-[68px] w-full place-items-center">
+          <span className="absolute inset-y-0 w-0.5 rounded-full bg-[var(--border-strong)]" />
+          <motion.span
+            className="absolute inset-y-0 w-0.5 origin-top rounded-full bg-gradient-to-b from-[var(--accent-coding)] to-[var(--accent-shared)]"
+            style={{ scaleY: prefersReducedMotion ? 1 : railProgress }}
+          />
+          <motion.div
+            className="relative z-10 grid h-11 w-11 place-items-center rounded-full border border-[var(--accent-coding-border)] bg-[var(--surface-elevated)] shadow-[var(--shadow-mini)]"
+            style={badgeStyle}
+          >
+            {/* Chaotic overloaded red brain (visible near top of scroll) */}
+            <motion.svg
+              viewBox="0 0 36 36"
+              className="absolute inset-0 h-full w-full p-1.5"
+              fill="none"
+              style={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: dangerOpacity, scale: dangerScale, rotate: dangerRotate }
+              }
+            >
+              <path
+                d="M12 24 C8 24, 6.5 21, 7.8 18 C6.5 14.8, 9.2 11.2, 13.2 12 C14.8 9.6, 17.4 9.6, 18 11.6 C18.6 9.6, 21.2 9.6, 22.8 12 C26.8 11.2, 29.5 14.8, 28.2 18 C29.5 21, 28 24, 24 24 Z"
+                fill="var(--accent-danger-soft)"
+                stroke="var(--accent-danger)"
+                strokeWidth="1.7"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M18 11.5 V23.5 M12 17 L15 19 M24 17 L21 19 M18 4 V7 M8 8 L10 10 M28 8 L26 10"
+                stroke="var(--accent-danger)"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+              />
+            </motion.svg>
+
+            {/* Calm structured externalized StarLab OS brain (blooms in as you scroll down) */}
+            <motion.svg
+              viewBox="0 0 36 36"
+              className="absolute inset-0 h-full w-full p-1.5"
+              fill="none"
+              style={
+                prefersReducedMotion
+                  ? { opacity: 1 }
+                  : { opacity: calmOpacity, scale: calmScale, rotate: calmRotate }
+              }
+            >
+              <path
+                d="M14 25 C10.5 25, 9 22.5, 10.2 19.6 C9.2 17, 11.4 13.8, 14.5 14.3 C15.8 12.2, 18 11.8, 18 14 L18 25 Z"
+                fill="var(--accent-coding-soft)"
+                stroke="var(--accent-coding)"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M22 25 C25.5 25, 27 22.5, 25.8 19.6 C26.8 17, 24.6 13.8, 21.5 14.3 C20.2 12.2, 18 11.8, 18 14 L18 25 Z"
+                fill="var(--accent-shared-soft)"
+                stroke="var(--accent-shared)"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+              <circle cx="14" cy="18.5" r="1.4" fill="var(--accent-coding)" />
+              <circle cx="22" cy="18.5" r="1.4" fill="var(--accent-shared)" />
+              <path
+                d="M14 21.5 H18 M18 16.5 H22"
+                stroke="var(--ink-muted)"
+                strokeWidth="1.25"
+                strokeLinecap="round"
+              />
+            </motion.svg>
+          </motion.div>
+        </div>
+
+        <p className="mx-1 content-center rounded-[12px] border border-[var(--accent-shared-border)] bg-[var(--accent-shared-soft)]/70 px-2.5 py-1.5 text-center text-xs leading-snug font-medium text-[var(--accent-shared)] sm:rounded-full sm:px-3.5 sm:text-sm">
+          {rulesLabel}
+        </p>
+        <p className="mx-1 content-center rounded-[12px] border border-[var(--accent-coding-border)] bg-[var(--accent-coding-soft)]/70 px-2.5 py-1.5 text-center text-xs leading-snug font-medium text-[var(--accent-coding)] sm:rounded-full sm:px-3.5 sm:text-sm">
+          {brainLabel}
+        </p>
       </div>
 
-      <span className="mt-1.5 inline-flex items-center gap-2 rounded-full border border-[var(--accent-coding-border)] bg-[var(--accent-coding-soft)]/70 px-3.5 py-1 text-xs font-medium text-[var(--accent-coding)] select-text sm:text-sm">
-        <span>{label}</span>
-      </span>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 400 54"
+        preserveAspectRatio="none"
+        className="pointer-events-none mx-auto block h-12 w-full overflow-visible sm:h-14"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {TRANSITION_PATHS.map(({ color, d }) => (
+          <g key={d}>
+            <path d={d} stroke="var(--border-strong)" strokeWidth="1.7" />
+            <motion.path
+              d={d}
+              stroke={color}
+              strokeWidth="1.7"
+              style={{ pathLength: mergeProgress }}
+            />
+          </g>
+        ))}
+        <path
+          d="M200 36 V50 M196 45 L200 50 L204 45"
+          stroke="var(--accent-coding)"
+          strokeWidth="2"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
     </div>
   );
 }
@@ -714,7 +744,11 @@ export function StarLabStage({
   onApproveGate,
   onReplay,
 }: StarLabStageProps) {
-  const prefersReducedMotion = useReducedMotion() ?? false;
+  const prefersReducedMotion = useSyncExternalStore(
+    subscribeToReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
+    () => false,
+  );
   const uid = useId().replace(/:/g, "");
   const scenarioTabRefs = useRef<Partial<Record<StarLabScenarioId, HTMLButtonElement | null>>>({});
 
@@ -800,27 +834,16 @@ export function StarLabStage({
 
   return (
     <div className="select-text">
-      {/* Section Header */}
       <div className="max-w-[66ch]">
-        <p className="font-mono text-xs font-medium tracking-[0.04em] text-[var(--accent-coding)] uppercase">
-          {starlab.eyebrow}
+        <h2
+          id="starlab-stage-heading"
+          className="font-display text-heading font-semibold tracking-[-0.03em] text-[var(--ink-primary)]"
+        >
+          {starlab.name}
+        </h2>
+        <p className="mt-2.5 whitespace-pre-line text-body text-[var(--ink-secondary)]">
+          {`${starlab.tagline}\n${starlab.summary}`}
         </p>
-
-        <div className="mt-2 flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
-          <h2
-            id="starlab-stage-heading"
-            className="font-display text-heading font-semibold tracking-[-0.03em] text-[var(--ink-primary)]"
-          >
-            {starlab.name}
-          </h2>
-          <span className="font-mono text-sm text-[var(--ink-muted)]">{starlab.period}</span>
-        </div>
-
-        <p className="mt-2.5 text-[1.0625rem] leading-snug font-medium tracking-[-0.015em] text-[var(--ink-primary)] sm:text-[1.125rem]">
-          {starlab.tagline}
-        </p>
-
-        <p className="mt-2 text-body text-[var(--ink-secondary)]">{starlab.summary}</p>
       </div>
 
       {/* ===================================================================
@@ -853,18 +876,17 @@ export function StarLabStage({
         </div>
 
         <div className="relative z-10 mt-4 grid grid-cols-1 items-center gap-4 lg:grid-cols-12 lg:gap-3">
-          {/* 3 Sealed Vertical Silo Wells */}
+          {/* Separate Agent Stacks */}
           <div className="grid grid-cols-3 gap-2.5 sm:gap-3 lg:col-span-6">
             {starlab.beforeSilos.map((silo) => (
               <div
                 key={silo.id}
                 className="flex flex-col overflow-hidden rounded-t-[8px] rounded-b-[14px] border-x-2 border-t border-b-[3px] border-[var(--border-strong)] bg-[var(--surface-elevated)]/95"
               >
-                <div className="flex items-center justify-between gap-1 border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2.5 py-1.5">
-                  <span className="truncate text-xs font-semibold text-[var(--ink-primary)] sm:text-sm">
+                <div className="flex min-h-11 items-center border-b border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-2 py-1.5 sm:min-h-0 sm:px-2.5">
+                  <span className="text-xs leading-tight font-semibold text-[var(--ink-primary)] sm:text-sm">
                     {silo.name}
                   </span>
-                  <Lock className="h-3 w-3 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
                 </div>
                 <div className="flex flex-1 flex-col divide-y divide-dashed divide-[var(--border-subtle)] px-2 py-1">
                   {silo.layers.map((layer, idx) => (
@@ -950,7 +972,7 @@ export function StarLabStage({
                 </span>
               </div>
               <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)] sm:text-[13px]">
-                Copy-pasting memory, taste rules, and decisions by hand across every closed harness.
+                {starlab.beforeHumanSummary}
               </p>
               <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--accent-danger-soft)]">
                 <motion.div
@@ -971,11 +993,9 @@ export function StarLabStage({
         </div>
       </div>
 
-      {/* ===================================================================
-          SCROLL-DRIVEN CONDUIT: Overloaded Brain Morphs -> Calm StarLab OS Brain
-          =================================================================== */}
-      <BrainExternalizationConduit
-        label={starlab.bridgeLabel}
+      <StarLabTransition
+        rulesLabel={starlab.bridgeRulesLabel}
+        brainLabel={starlab.bridgeLabel}
         prefersReducedMotion={prefersReducedMotion}
       />
 
@@ -983,27 +1003,17 @@ export function StarLabStage({
           EXTERNAL LAYER (ABOVE & OUTSIDE STARLAB OS): Lively Pluggable Agents
           =================================================================== */}
       <div className="relative">
-        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs font-medium tracking-[0.02em] text-[var(--ink-muted)]">
-            {starlab.externalLayerLabel}
-          </span>
-          {isSwapCase && (
-            <span className="font-mono text-xs text-[var(--accent-coding)]">
-              Click any specialist or watch hot-swap live
-            </span>
-          )}
-        </div>
+        <p className="mb-2.5 font-mono text-xs font-medium tracking-[0.02em] text-[var(--ink-muted)]">
+          {starlab.externalLayerLabel}
+        </p>
 
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
           {/* Orchestrator Group */}
           <div className="relative rounded-[16px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/90 p-3 shadow-[var(--shadow-mini)] lg:col-span-5">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <div>
-                <span className="text-xs font-semibold text-[var(--ink-primary)] sm:text-sm">
-                  Orchestrator
-                </span>
-                <span className="ml-2 text-xs text-[var(--ink-muted)]">Daily coordinator</span>
-              </div>
+              <span className="text-xs font-semibold text-[var(--ink-primary)] sm:text-sm">
+                Orchestrator
+              </span>
 
               {/* Live incoming push notification badge on Orchestrator (Cases 2 & 3) */}
               <AnimatePresence mode="wait">
@@ -1058,14 +1068,9 @@ export function StarLabStage({
           {/* Specialist Agents Group */}
           <div className="relative rounded-[16px] border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/90 p-3 shadow-[var(--shadow-mini)] lg:col-span-7">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <div>
-                <span className="text-xs font-semibold text-[var(--ink-primary)] sm:text-sm">
-                  Specialist Agents
-                </span>
-                <span className="ml-2 text-xs text-[var(--ink-muted)]">
-                  Coding, research &amp; domain execution
-                </span>
-              </div>
+              <span className="text-xs font-semibold text-[var(--ink-primary)] sm:text-sm">
+                Specialist Agents
+              </span>
               <span className="hidden rounded-full border border-dashed border-[var(--border-strong)] px-2 py-0.5 font-mono text-[10px] text-[var(--ink-muted)] sm:inline-block">
                 + Any model
               </span>
@@ -1282,33 +1287,18 @@ export function StarLabStage({
 
         {/* UPPER ARCHITECTURE CANVAS */}
         <div className="relative z-10 p-4 sm:p-6">
-          {/* OS Chassis Header */}
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="h-2 w-2 rounded-full"
-                style={{
-                  backgroundColor: view.activeTokens.color,
-                  boxShadow: `0 0 8px color-mix(in srgb, ${view.activeTokens.color} 72%, transparent)`,
-                }}
-              />
-              <h3 className="font-display text-sm font-semibold tracking-[-0.015em] text-[var(--ink-primary)] sm:text-[15px]">
-                {starlab.osTitle}
-              </h3>
-              <span className="hidden text-xs text-[var(--ink-muted)] sm:inline">
-                {starlab.osSubtitle}
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[var(--ink-muted)]">
-              <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/90 px-2.5 py-0.5">
-                Git-native SSoT
-              </span>
-              <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)]/90 px-2.5 py-0.5">
-                A0-A4 Policy
-              </span>
-            </div>
+          <div className="mb-4 flex items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 rounded-full"
+              style={{
+                backgroundColor: view.activeTokens.color,
+                boxShadow: `0 0 8px color-mix(in srgb, ${view.activeTokens.color} 72%, transparent)`,
+              }}
+            />
+            <h3 className="font-display text-sm font-semibold tracking-[-0.015em] text-[var(--ink-primary)] sm:text-[15px]">
+              {starlab.osTitle}
+            </h3>
           </div>
 
           {/* 2-Subsystem Grid: Shared OS Core (Left) <-> Clockwise Gears Bridge <-> Evolution Loop (Right) */}

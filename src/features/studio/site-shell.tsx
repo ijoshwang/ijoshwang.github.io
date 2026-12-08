@@ -81,7 +81,6 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
 
   const [themeOverride, setThemeOverride] = useState<ThemeMode | null>(null);
   const [surfaceOverride, setSurfaceOverride] = useState<SurfaceMode | null>(null);
-  const [agentFormat, setAgentFormat] = useState<"llms" | "json">("llms");
   const [activeSection, setActiveSection] = useState<SectionId>("top");
   const [pendingScrollSection, setPendingScrollSection] = useState<SectionId | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -119,14 +118,16 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
     }, 2000);
   }, []);
 
-  const copyText = useCallback(
-    (text: string, label: string) => {
-      void navigator.clipboard.writeText(text).then(() => {
-        showToast(label);
-      });
-    },
-    [showToast],
-  );
+  const email = profile.identity.contact.email;
+
+  const copyEmail = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      showToast(`Copied ${email}`);
+    } catch {
+      window.location.href = `mailto:${email}`;
+    }
+  }, [email, showToast]);
 
   const isProgrammaticScrollActive = useCallback(
     () => performance.now() < programmaticScrollUntilRef.current,
@@ -239,19 +240,22 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
                 : "border-b border-transparent bg-transparent"
             }`}
           >
-            <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8">
+            <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-1 px-3 sm:gap-4 sm:px-8">
               <Link
                 href="/"
                 onClick={handleBrandClick}
                 className="craft-color flex shrink-0 cursor-pointer items-center gap-2.5 text-left hover:opacity-80"
               >
-                <BrandMark className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
+                <BrandMark className="h-6 w-6 shrink-0 max-[365px]:hidden sm:h-7 sm:w-7" />
                 <span className="font-display text-base font-semibold tracking-[-0.025em] text-[var(--ink-primary)] sm:text-lg">
                   {profile.identity.name}
                 </span>
               </Link>
 
-              <nav aria-label="Primary" className="flex items-center gap-5 sm:gap-8">
+              <nav
+                aria-label="Primary"
+                className="flex min-w-0 items-center gap-1.5 min-[420px]:gap-3 sm:gap-8"
+              >
                 {PRIMARY_NAV_ITEMS.map((item) => {
                   const active = activeNav === item.id;
                   return (
@@ -260,7 +264,7 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
                       href={item.href}
                       onClick={(event) => handleNavClick(event, item.id)}
                       aria-current={active ? "location" : undefined}
-                      className={`craft-color relative cursor-pointer py-1 text-sm font-medium ${
+                      className={`craft-color relative cursor-pointer py-1 text-center text-[13px] leading-tight font-medium sm:text-sm ${
                         active
                           ? "text-[var(--ink-primary)]"
                           : "text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
@@ -291,96 +295,52 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
 
           {surface === "agent" ? (
             <AgentSurface
-              key={agentFormat}
               llmsTxt={llmsTxt}
               profileJson={profileJson}
-              initialFormat={agentFormat}
               onReturnToHuman={() => setSurface("human")}
             />
           ) : (
             <main className="relative z-10 mx-auto max-w-6xl px-4 pt-4 pb-20 sm:px-8 sm:pt-6">
               {children}
 
-              {/* Quiet Contact, Colophon & Footer-Anchored Agent Surface */}
               <footer
                 id="contact"
-                className="mt-24 scroll-mt-24 border-t border-[var(--border-subtle)] pt-12 sm:mt-28 sm:pt-14"
+                className="mt-24 flex scroll-mt-24 flex-col justify-between gap-5 border-t border-[var(--border-subtle)] pt-12 sm:mt-28 sm:pt-14 lg:flex-row lg:items-center"
               >
-                <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-                  <div className="max-w-[54ch] select-text">
-                    <h2 className="font-display text-heading font-semibold tracking-[-0.03em] text-[var(--ink-primary)]">
-                      Get in touch
-                    </h2>
-                    <p className="mt-2.5 text-body text-[var(--ink-secondary)]">
-                      {profile.identity.location}. {profile.identity.availability}.{" "}
-                      {profile.colophon.workHistoryNote}
-                    </p>
-                  </div>
+                <h2 className="font-display select-text text-heading font-semibold tracking-[-0.03em] text-[var(--ink-primary)]">
+                  Get in touch
+                </h2>
 
-                  <div className="flex flex-wrap items-center gap-4">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        copyText(
-                          profile.identity.contact.email,
-                          `Copied ${profile.identity.contact.email}`,
-                        )
-                      }
-                      className="craft-interactive inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--ink-primary)] px-5 py-2.5 text-sm font-medium text-[var(--bg-canvas)] hover:-translate-y-0.5 hover:opacity-90 active:translate-y-0"
-                    >
-                      <Mail className="h-4 w-4" />
-                      <span>{profile.identity.contact.email}</span>
-                      <Copy className="h-3.5 w-3.5 opacity-75" />
-                    </button>
+                <div className="flex flex-wrap items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={copyEmail}
+                    className="craft-interactive inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--ink-primary)] px-5 py-2.5 text-sm font-medium text-[var(--bg-canvas)] hover:-translate-y-0.5 hover:opacity-90 active:translate-y-0"
+                  >
+                    <Mail className="h-4 w-4" />
+                    <span>{email}</span>
+                    <Copy className="h-3.5 w-3.5 opacity-75" />
+                  </button>
 
-                    <a
-                      href={profile.identity.contact.github}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="craft-color inline-flex cursor-pointer items-center gap-1 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline hover:underline-offset-4"
-                    >
-                      <span>GitHub</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
+                  <a
+                    href={profile.identity.contact.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="craft-color inline-flex cursor-pointer items-center gap-1 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline hover:underline-offset-4"
+                  >
+                    <span>GitHub</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
 
-                    <a
-                      href={profile.identity.contact.linkedin}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="craft-color inline-flex cursor-pointer items-center gap-1 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline hover:underline-offset-4"
-                    >
-                      <span>LinkedIn</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
-                  </div>
-                </div>
-
-                {/* Colophon & Agent Surface */}
-                <div className="mt-12 flex flex-col justify-between gap-3 border-t border-[var(--border-subtle)] pt-6 text-sm text-[var(--ink-muted)] lg:flex-row lg:items-center">
-                  <p className="select-text">{profile.colophon.summary}</p>
-
-                  <div className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAgentFormat("llms");
-                        setSurface("agent");
-                      }}
-                      className="craft-color cursor-pointer font-mono text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline hover:underline-offset-4"
-                    >
-                      Agent view (/llms.txt)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAgentFormat("json");
-                        setSurface("agent");
-                      }}
-                      className="craft-color cursor-pointer font-mono text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline hover:underline-offset-4"
-                    >
-                      /profile.json
-                    </button>
-                  </div>
+                  <a
+                    href={profile.identity.contact.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="craft-color inline-flex cursor-pointer items-center gap-1 text-sm font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:underline hover:underline-offset-4"
+                  >
+                    <span>LinkedIn</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
                 </div>
               </footer>
             </main>
