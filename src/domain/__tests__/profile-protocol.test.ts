@@ -10,7 +10,6 @@ const SRC_ROOT = path.resolve(import.meta.dirname, "../..");
 const THIS_TEST_FILE = path.resolve(import.meta.filename);
 const PERSONAL_PHONE_PATTERN = /(?:\x2b852[ \t-]?)?\b\d{4}[ \t-]?\d{4}\b/;
 const BANNED_CODENAME_PATTERNS: ReadonlyArray<{ label: string; regex: RegExp }> = [
-  { label: "internal codename speedforce", regex: /\bspeedforce\b/i },
   { label: "internal codename flashpoint", regex: /\bflashpoint\b/i },
   { label: "retired codename cortex", regex: /\bcortex\b/i },
   { label: "retired codename openclaw", regex: /\bopenclaw\b/i },
@@ -78,7 +77,6 @@ describe("profile protocol and privacy boundaries", () => {
 
   it("detects internal or retired codename violations while allowing public product names", () => {
     const syntheticLeaks = [
-      "Powered by Speedforce Home Repo",
       "Migrated from flashpoint governance",
       "Read-only Cortex dashboard",
       "Replaced OpenClaw adapter",
@@ -94,6 +92,7 @@ describe("profile protocol and privacy boundaries", () => {
     const allowedSamples = [
       "Track one task across Grok Bot and Codex",
       "Avoid flash of unstyled content on theme switch",
+      "Built on public SpeedForce (ijoshwang/speedforce) upstream workflows",
     ];
     for (const sample of allowedSamples) {
       const matched = BANNED_CODENAME_PATTERNS.some(({ regex }) => regex.test(sample));
