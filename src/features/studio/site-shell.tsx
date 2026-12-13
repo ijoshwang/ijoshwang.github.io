@@ -8,7 +8,12 @@ import { AgentSurface } from "./agent-surface";
 import { SiteHeader } from "./site-header";
 import { SiteFooter } from "./site-footer";
 import { SectionLink, SectionNavigation, useSectionNavigation } from "./section-navigation";
-import { isChristmasVisit, parseInitialSurface } from "./studio-view-model";
+import {
+  hasNotesIndex,
+  isChristmasVisit,
+  parseInitialSurface,
+  primaryNavItems,
+} from "./studio-view-model";
 import { Viewpoint, ViewpointSwitch, useViewpoint } from "./viewpoint";
 import styles from "./site-shell.module.css";
 
@@ -31,7 +36,8 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
   const params = new URLSearchParams(urlSearch);
   const agent = parseInitialSurface(params.get("surface")) === "agent";
   const home = !agent && (pathname === "/" || pathname === "");
-  const { activeNav, scrolled, navigateToSection } = useSectionNavigation(home);
+  const items = primaryNavItems(profile.notes.length);
+  const { activeNav, scrolled, navigateToSection } = useSectionNavigation(home, items);
   const view = useViewpoint();
   const seasonal = useSyncExternalStore(
     subscribeNoop,
@@ -50,7 +56,8 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
           )}
           <SiteHeader
             identity={profile.identity}
-            activeNav={activeNav}
+            items={items}
+            activeNav={!agent && pathname.startsWith("/notes/") ? "notes" : activeNav}
             christmas={home && seasonal}
             scrolled={!home || scrolled}
           >
@@ -71,7 +78,12 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
               children
             )}
           </main>
-          {home && <SiteFooter identity={profile.identity} />}
+          {home && (
+            <SiteFooter
+              identity={profile.identity}
+              withNotes={hasNotesIndex(profile.notes.length)}
+            />
+          )}
         </div>
       </Viewpoint.Provider>
     </SectionNavigation.Provider>

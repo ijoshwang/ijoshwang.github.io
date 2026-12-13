@@ -125,6 +125,17 @@ export const DesignNoteSchema = z.object({
 });
 export type DesignNote = z.infer<typeof DesignNoteSchema>;
 
+const NoteSchema = z.strictObject({
+  status: z.literal("published"),
+  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  publishedOn: z.iso.date(),
+  title: z.string().trim().min(1),
+  paragraphs: z.array(z.string().trim().min(1)).min(1),
+  exhibit: z.string().min(1).optional(),
+  followUpTo: z.string().min(1).optional(),
+});
+export type Note = z.infer<typeof NoteSchema>;
+
 const ProfileFields = z.object({
   version: z.string().min(1),
   updatedAt: z.string().min(1),
@@ -210,6 +221,7 @@ const ProfileFields = z.object({
   }),
   projects: z.array(ProjectItemSchema).min(1),
   gallery: z.array(z.string().min(1)).min(1),
+  notes: z.array(NoteSchema),
   designNotes: z.array(DesignNoteSchema).min(3),
   colophon: z.object({
     summary: z.string().min(1),
@@ -227,6 +239,23 @@ export const ProfileSchema = ProfileFields.refine(
     );
   },
   { path: ["gallery"], message: "Each exhibit needs a unique project slug and a role." },
+).refine(
+  ({ notes, gallery }) => {
+    const bySlug = new Map(notes.map((note) => [note.slug, note]));
+    return (
+      bySlug.size === notes.length &&
+      notes.every(({ exhibit, followUpTo, publishedOn }) => {
+        if (exhibit && !gallery.includes(exhibit)) return false;
+        if (!followUpTo) return true;
+        const original = bySlug.get(followUpTo);
+        return original && original.publishedOn < publishedOn;
+      })
+    );
+  },
+  {
+    path: ["notes"],
+    message: "Notes require unique paths, selected exhibits and earlier originals.",
+  },
 );
 
 export type Profile = z.infer<typeof ProfileSchema>;

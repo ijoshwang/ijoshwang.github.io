@@ -427,6 +427,7 @@ const rawProfile: Profile = {
       links: [],
     },
   ],
+  notes: [],
   designNotes: [
     {
       id: "context-outlives-models",

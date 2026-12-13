@@ -35,6 +35,10 @@ A detail view owns its fragment and one return point. Section tracking leaves it
 
 Use the validated public profile for the human view, `?surface=agent`, `/llms.txt` and `/profile.json`. Keep narrative text selectable. A project’s story, biography and contact details must stand on their own if media fails. Keep employment history and personal records off the public site.
 
-Design principles in the profile do not count as published Notes. Link the first two Notes from related work or About. With three published Notes, include an index and place Notes between Work and About.
+Only approved writing belongs in `profile.notes`. Keep drafts outside the public repository. Design principles stay in `designNotes`. Product documentation, routine release notes and support stay on the product site.
+
+Each Note has a permanent `/notes/<slug>/` address. An optional `exhibit` slug connects the piece directly to a gallery interaction in both directions. Other pieces appear in About. From the third publication onward, add the `#notes` index and its menu link between Work and About. When a view changes, keep the original intact and set `followUpTo` on the new piece to link both ways.
+
+Home and individual Notes share a static route so the export always has a valid path, even with no writing. In that case, no Notes pages, index or menu link are generated.
 
 This single-page design keeps the reading order and project links stable on static hosting. It avoids separate project routes and a required tour. New media follows the [media workflow](../media-workflow.md).

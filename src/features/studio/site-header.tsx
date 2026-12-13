@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import type { Profile } from "@/domain/profile-schema";
 import { SectionLink } from "./section-navigation";
-import { PRIMARY_NAV_ITEMS, type NavSectionId } from "./studio-view-model";
+import type { NavItem, NavSectionId } from "./studio-view-model";
 import styles from "./site-shell.module.css";
 
 const ChristmasCorner = dynamic(() => import("./christmas/corner"), { ssr: false });
@@ -11,6 +11,7 @@ const ChristmasCorner = dynamic(() => import("./christmas/corner"), { ssr: false
 interface SiteHeaderProps {
   christmas: boolean;
   identity: Profile["identity"];
+  items: readonly NavItem[];
   activeNav: NavSectionId | null;
   scrolled: boolean;
   children: ReactNode;
@@ -18,6 +19,7 @@ interface SiteHeaderProps {
 
 export function SiteHeader({
   identity,
+  items,
   activeNav,
   scrolled,
   children,
@@ -85,7 +87,7 @@ export function SiteHeader({
           {children}
         </div>
         <nav ref={nav} id="site-nav" aria-label="Primary" className={styles.navigation}>
-          {PRIMARY_NAV_ITEMS.map((item) => (
+          {items.map((item) => (
             <SectionLink
               key={item.id}
               section={item.id}

@@ -1,6 +1,7 @@
 import { ArrowUpRight, Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import type { ProjectItem } from "@/domain/profile-schema";
+import { RelatedNotes } from "./notes";
 
 import "./showcase-frame.css";
 
@@ -33,6 +34,7 @@ export function ShowcaseFrame({
         <p className="exhibit-guide" aria-live="polite">
           {project.summary}
         </p>
+        <RelatedNotes exhibit={project.slug} />
         {choices}
       </div>
       <div className="exhibit-stage">

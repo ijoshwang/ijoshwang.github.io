@@ -7,15 +7,22 @@ import {
   findPortrait,
   parseInitialSurface,
   parseSectionHash,
-  PRIMARY_NAV_ITEMS,
+  primaryNavItems,
   resolveNavForSection,
   resolveScrolledSection,
 } from "../studio-view-model";
 
 describe("studio single-page navigation view model", () => {
-  it("exposes StarLab, Work, and About in reading order", () => {
-    expect(PRIMARY_NAV_ITEMS.map((item) => item.label)).toEqual(["StarLab", "Work", "About"]);
-    expect(PRIMARY_NAV_ITEMS.map((item) => item.id)).toEqual(["starlab", "work", "about"]);
+  it("adds the Notes index between Work and About with the third publication", () => {
+    for (const count of [0, 1, 2]) {
+      const items = primaryNavItems(count);
+      expect(items.map((item) => item.label)).toEqual(["StarLab", "Work", "About"]);
+      expect(parseSectionHash("#notes", items)).toBeNull();
+    }
+    const items = primaryNavItems(3);
+    expect(items.map((item) => item.label)).toEqual(["StarLab", "Work", "Notes", "About"]);
+    expect(parseSectionHash("#notes", items)).toBe("notes");
+    expect(resolveNavForSection("notes")).toBe("notes");
   });
 
   it("maps scrolled sections cleanly to active nav items", () => {

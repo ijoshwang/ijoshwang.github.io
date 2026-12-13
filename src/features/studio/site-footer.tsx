@@ -6,7 +6,13 @@ import { useCopyText } from "./use-copy-text";
 import chapter from "./chapter.module.css";
 import styles from "./site-footer.module.css";
 
-export function SiteFooter({ identity }: { identity: Profile["identity"] }) {
+export function SiteFooter({
+  identity,
+  withNotes,
+}: {
+  identity: Profile["identity"];
+  withNotes: boolean;
+}) {
   const { email, github, linkedin } = identity.contact;
   const address = useRef<HTMLAnchorElement>(null);
   const { copy, status } = useCopyText();
@@ -17,7 +23,9 @@ export function SiteFooter({ identity }: { identity: Profile["identity"] }) {
       <div className={styles.wrap}>
         <div className={styles.end}>
           <div className={styles.contact}>
-            <h2 className={chapter.chapter}>04 &nbsp; / &nbsp; Get in touch</h2>
+            <h2 className={chapter.chapter}>
+              {withNotes ? "05" : "04"} &nbsp; / &nbsp; Get in touch
+            </h2>
             <div className={styles.email}>
               <a ref={address} href={mailto}>
                 {email}

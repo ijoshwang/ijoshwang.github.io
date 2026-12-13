@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { PROFILE } from "../profile-data";
+import { ProfileSchema } from "../profile-schema";
+import { formatLlmsTxt, formatProfileJson } from "../protocol-export";
+
+const first = {
+  status: "published",
+  slug: "sample-original",
+  publishedOn: "2026-01-02",
+  title: "Sample original",
+  paragraphs: ["Example first paragraph."],
+  exhibit: "webpilot",
+};
+
+describe("published writing", () => {
+  it("keeps principles independent and rejects drafts or unapproved pieces at the public boundary", () => {
+    const profile = ProfileSchema.parse({ ...PROFILE, notes: [] });
+    expect(profile.designNotes.length).toBeGreaterThanOrEqual(3);
+    expect(JSON.parse(formatProfileJson(profile)).notes).toEqual([]);
+    expect(formatLlmsTxt(profile)).not.toMatch(/^## Notes$/m);
+    for (const status of ["draft", undefined]) {
+      expect(ProfileSchema.safeParse({ ...profile, notes: [{ ...first, status }] }).success).toBe(
+        false,
+      );
+    }
+  });
+  it("gives each published piece a stable path and keeps the original in both protocols", () => {
+    const next = {
+      ...first,
+      slug: "sample-update",
+      title: "Sample update",
+      followUpTo: first.slug,
+      publishedOn: "2026-01-04",
+    };
+    const profile = ProfileSchema.parse({ ...PROFILE, notes: [first, next] });
+    expect(JSON.parse(formatProfileJson(profile)).notes).toEqual([first, next]);
+    const text = formatLlmsTxt(profile);
+    expect(text).toContain("[Sample original](https://ijoshwang.github.io/notes/sample-original/)");
+    expect(text).toContain("[Sample update](https://ijoshwang.github.io/notes/sample-update/)");
+  });
+  it("rejects ambiguous paths and links to absent exhibits or originals", () => {
+    for (const notes of [
+      [first, first],
+      [{ ...first, slug: "../" }],
+      [{ ...first, exhibit: "snap" }],
+      [{ ...first, followUpTo: "missing" }],
+      [{ ...first, followUpTo: first.slug }],
+    ]) {
+      expect(ProfileSchema.safeParse({ ...PROFILE, notes }).success).toBe(false);
+    }
+  });
+});

@@ -6,6 +6,7 @@ import { StarLabStage } from "@/features/starlab/starlab-stage";
 import { StudioScene } from "./studio-scene";
 import { WorkGallery } from "./work-gallery";
 import { SectionLink } from "./section-navigation";
+import { NotesIndex, PublishedNotes } from "./notes";
 import { About } from "./about";
 import styles from "./starlab-intro.module.css";
 import chapter from "./chapter.module.css";
@@ -17,6 +18,10 @@ interface OverviewViewProps {
 export function OverviewView({ profile }: OverviewViewProps) {
   const { selected } = useMemo(() => galleryProjects(profile), [profile]);
 
+  const notes = useMemo(
+    () => profile.notes.toSorted((a, b) => b.publishedOn.localeCompare(a.publishedOn)),
+    [profile.notes],
+  );
   return (
     <>
       <StudioScene identity={profile.identity} agents={profile.starlab.agentChips} />
@@ -53,8 +58,11 @@ export function OverviewView({ profile }: OverviewViewProps) {
         <StarLabStage starlab={profile.starlab} />
       </section>
 
-      <WorkGallery projects={selected} />
-      <About identity={profile.identity} />
+      <PublishedNotes.Provider value={notes}>
+        <WorkGallery projects={selected} />
+        <NotesIndex />
+        <About identity={profile.identity} />
+      </PublishedNotes.Provider>
     </>
   );
 }

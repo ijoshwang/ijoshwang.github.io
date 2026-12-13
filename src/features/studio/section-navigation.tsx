@@ -12,7 +12,7 @@ import {
 import {
   buildSectionHashUrl,
   parseSectionHash,
-  PRIMARY_NAV_ITEMS,
+  type NavItem,
   resolveNavForSection,
   resolveScrolledSection,
   type SectionId,
@@ -25,7 +25,7 @@ function replaceSection(section: SectionId) {
   }
 }
 
-export function useSectionNavigation(enabled: boolean) {
+export function useSectionNavigation(enabled: boolean, items: readonly NavItem[]) {
   const [active, setActive] = useState<SectionId>("top");
   const [scrolled, setScrolled] = useState(false);
   const landing = useRef<number | null>(null);
@@ -46,10 +46,10 @@ export function useSectionNavigation(enabled: boolean) {
     if (!enabled) return undefined;
 
     function followHash(event?: HashChangeEvent) {
-      const section = parseSectionHash(location.hash);
+      const section = parseSectionHash(location.hash, items);
       if (!section || document.querySelector("dialog[open]")) return;
       // A detail view owns Back, including restoring the exact opener and offset.
-      if (event && !parseSectionHash(new URL(event.oldURL).hash)) {
+      if (event && !parseSectionHash(new URL(event.oldURL).hash, items)) {
         setActive(section);
       } else if (event || location.hash) {
         navigateToSection(section);
@@ -63,13 +63,13 @@ export function useSectionNavigation(enabled: boolean) {
       setScrolled(scrollTop > 18);
       if (
         landing.current === scrollTop ||
-        !parseSectionHash(location.hash) ||
+        !parseSectionHash(location.hash, items) ||
         document.querySelector("dialog[open]")
       )
         return;
       landing.current = null;
 
-      const sectionPositions = PRIMARY_NAV_ITEMS.flatMap(({ id }) => {
+      const sectionPositions = items.flatMap(({ id }) => {
         const node = document.getElementById(id);
         return node ? [{ id, top: node.getBoundingClientRect().top + scrollTop }] : [];
       });
@@ -99,7 +99,7 @@ export function useSectionNavigation(enabled: boolean) {
       cancelAnimationFrame(initialFrame);
       cancelAnimationFrame(frame);
     };
-  }, [enabled, navigateToSection]);
+  }, [enabled, items, navigateToSection]);
 
   return { activeNav: enabled ? resolveNavForSection(active) : null, scrolled, navigateToSection };
 }

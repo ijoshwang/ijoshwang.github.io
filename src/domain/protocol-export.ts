@@ -1,5 +1,5 @@
 import { galleryProjects, type Profile } from "./profile-schema";
-import { WORK_SECTION_LABEL } from "./site-config";
+import { notePath, WORK_SECTION_LABEL } from "./site-config";
 
 export function formatLlmsTxt(profile: Profile): string {
   const { identity, starlab, designNotes } = profile;
@@ -87,6 +87,17 @@ export function formatLlmsTxt(profile: Profile): string {
         `- **${project.name}** (${project.metricBadge}, ${project.period}): ${project.tagline}. ${project.summary}`,
     ),
     "",
+    ...(profile.notes.length
+      ? [
+          "## Notes",
+          "",
+          ...profile.notes.map(
+            ({ slug, title, publishedOn }) =>
+              `- [${title}](${identity.contact.website}${notePath(slug)}) · ${publishedOn}`,
+          ),
+          "",
+        ]
+      : []),
     "## About",
     "",
     ...identity.bio.flatMap((paragraph) => [paragraph, ""]),
