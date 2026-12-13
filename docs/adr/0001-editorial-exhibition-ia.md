@@ -10,6 +10,14 @@ Keep the English portfolio on one statically exported page. A reader can go stra
 
 The visit opens with Josh, his role, location and current experiment. Inside and Outside are two views of the same studio. The viewpoint control sits beside Josh’s name and preserves the reader’s position. It replaces the earlier magnetic field and theme switch.
 
+## Inside and Outside
+
+Inside opens in a warm clay studio with rounded Fraunces lettering. From the agents’ perspective, Josh helps build their shared workspace. Outside uses a painted landscape, blue tones and Outfit. From Josh’s perspective, the same agents help him search, remember and spot ideas. The Work grid stays in the studio style.
+
+Visitors can use the header, window or outdoor star to change views in place. Keep the text selectable above the artwork and allow a natural scroll to StarLab. Each character opens a comparison of both portraits. The green sphere builds steps and looks for clues, the purple cube sorts files and carries notes, and the orange triangle connects the sun and the star. These roles are illustrative.
+
+Use responsive stills independently of video. Keep the working image if the other fails. If both fail, show the introduction on its own. Omit controls that depend on a missing image.
+
 ## Navigation
 
 Josh Wang links home. The primary links are StarLab, Work and About. GitHub stays on the right. On phones the left menu button reveals the same links in the same order. Escape closes the menu and restores focus to the button. Selecting a section moves focus to the destination.

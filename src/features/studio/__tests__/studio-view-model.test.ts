@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { PROFILE } from "@/domain/profile-data";
 import { galleryProjects } from "@/domain/profile-schema";
-import { buildPinGrid, parseCssColor, wrapAngle } from "../magnetic-field-engine";
 import {
   buildSectionHashUrl,
   findExhibit,
+  findPortrait,
   parseInitialSurface,
-  parseInitialTheme,
   parseSectionHash,
   PRIMARY_NAV_ITEMS,
   resolveNavForSection,
@@ -31,8 +30,8 @@ describe("studio single-page navigation view model", () => {
     expect(buildSectionHashUrl("/", "top")).toBe("/");
     expect(buildSectionHashUrl("/", "starlab")).toBe("/#starlab");
     expect(buildSectionHashUrl("/", "work")).toBe("/#work");
-    expect(buildSectionHashUrl("/", "contact", "?theme=dark")).toBe("/?theme=dark#contact");
-    expect(buildSectionHashUrl("/", "top", "?theme=dark")).toBe("/?theme=dark");
+    expect(buildSectionHashUrl("/", "contact", "?ref=home")).toBe("/?ref=home#contact");
+    expect(buildSectionHashUrl("/", "top", "?ref=home")).toBe("/?ref=home");
     expect(parseSectionHash("#starlab")).toBe("starlab");
     expect(parseSectionHash("#tools")).toBe("work");
     expect(parseSectionHash("#thinking")).toBe("starlab");
@@ -101,27 +100,28 @@ describe("studio single-page navigation view model", () => {
     }
   });
 
-  it("parses theme and surface query parameters safely", () => {
-    expect(parseInitialTheme("dark")).toBe("dark");
-    expect(parseInitialTheme(null)).toBe("light");
+  it("recognizes each portrait pair and leaves other destinations alone", () => {
+    expect(findPortrait("#green-sphere")).toMatchObject({
+      agent: "codex",
+      inside: "Builds steps",
+      outside: "Looks for clues",
+    });
+    expect(findPortrait("#purple-cube")).toMatchObject({
+      agent: "gemini",
+      inside: "Sorts files",
+      outside: "Carries notes",
+    });
+    expect(findPortrait("#orange-triangle")).toMatchObject({
+      agent: "shopping-agent",
+      inside: "Adds sunlight",
+      outside: "Spots ideas",
+    });
+    expect(findPortrait("#work")).toBeUndefined();
+    expect(findPortrait("#webpilot")).toBeUndefined();
+  });
+
+  it("parses the surface query parameter safely", () => {
     expect(parseInitialSurface("agent")).toBe("agent");
     expect(parseInitialSurface("other")).toBe("human");
-  });
-});
-
-describe("magnetic light field engine", () => {
-  it("builds a bounded symmetric pin lattice and parses CSS colors safely", () => {
-    const { pins, spacing } = buildPinGrid(1200, 540);
-    expect(spacing).toBe(32);
-    expect(pins.length).toBeGreaterThan(200);
-    expect(pins.every((pin) => pin.x >= 0 && pin.x <= 1200 && pin.y >= 0 && pin.y <= 540)).toBe(
-      true,
-    );
-
-    const fallback = { r: 0, g: 0, b: 0 };
-    expect(parseCssColor("#4f46e5", fallback)).toEqual({ r: 79, g: 70, b: 229 });
-    expect(parseCssColor("rgb(13, 148, 136)", fallback)).toEqual({ r: 13, g: 148, b: 136 });
-    expect(parseCssColor("invalid", fallback)).toEqual(fallback);
-    expect(wrapAngle(Math.PI * 3)).toBeCloseTo(Math.PI, 5);
   });
 });

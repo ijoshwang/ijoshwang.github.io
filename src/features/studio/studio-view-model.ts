@@ -1,6 +1,5 @@
 import type { ProjectItem } from "@/domain/profile-schema";
 
-export type ThemeMode = "light" | "dark";
 export type SurfaceMode = "human" | "agent";
 export type NavSectionId = "starlab" | "work" | "about";
 export type SectionId = "top" | "contact" | NavSectionId;
@@ -69,14 +68,37 @@ export function resolveScrolledSection({
   return current;
 }
 
-export function parseInitialTheme(raw: string | null): ThemeMode {
-  return raw === "dark" ? "dark" : "light";
-}
-
 export function parseInitialSurface(raw: string | null): SurfaceMode {
   return raw === "agent" ? "agent" : "human";
 }
 
 export function findExhibit(projects: readonly ProjectItem[], hash: string) {
   return projects.find((project) => hash === `#${project.slug}`);
+}
+
+export const PORTRAITS = [
+  {
+    slug: "green-sphere",
+    agent: "codex",
+    inside: "Builds steps",
+    outside: "Looks for clues",
+  },
+  {
+    slug: "purple-cube",
+    agent: "gemini",
+    inside: "Sorts files",
+    outside: "Carries notes",
+  },
+  {
+    slug: "orange-triangle",
+    agent: "shopping-agent",
+    inside: "Adds sunlight",
+    outside: "Spots ideas",
+  },
+] as const;
+
+export type Portrait = (typeof PORTRAITS)[number];
+
+export function findPortrait(hash: string) {
+  return PORTRAITS.find(({ slug }) => hash === `#${slug}`);
 }

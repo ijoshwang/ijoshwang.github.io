@@ -146,6 +146,18 @@ describe("profile protocol and privacy boundaries", () => {
     }
   });
 
+  it("keeps the opening identity and experiment consistent in both formats", () => {
+    const { identity } = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
+    expect(identity.name).toBe("Josh Wang");
+    expect(identity.role).toBe("AI Builder");
+    expect(identity.location).toContain("Hong Kong");
+    expect(identity.heroHeadlineLines.join(" ")).toBe("Building my Personal Agent OS.");
+    expect(identity.heroSubheadline).toBe("Evolving together with agents in the Agentic Era.");
+    const text = formatLlmsTxt(PROFILE);
+    expect(text).toContain(identity.heroHeadlineLines.join(" ") + " " + identity.heroSubheadline);
+    expect(identity).not.toHaveProperty("heroCtaLabel");
+  });
+
   it("shares the short public bio and contact with readers of both formats", () => {
     const { identity } = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
     expect(identity.bio).toHaveLength(2);
