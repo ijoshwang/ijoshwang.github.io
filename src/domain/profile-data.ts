@@ -1,3 +1,4 @@
+import { annotationExercise, annotationLead, annotationPhotos } from "./annotation";
 import { ProfileSchema, type Profile } from "./profile-schema";
 import { launchNotes } from "./smartisan";
 import { SITE_URL } from "./site-config";
@@ -329,7 +330,7 @@ const rawProfile: Profile = {
       },
     ],
   },
-  gallery: ["webpilot", "phone-launch"],
+  gallery: ["webpilot", "survey-editor", "phone-launch", "ai-annotation"],
   projects: [
     {
       id: "webpilot",
@@ -375,6 +376,27 @@ const rawProfile: Profile = {
       ],
     },
     {
+      id: "survey-editor",
+      slug: "survey-editor",
+      tier: "flagship",
+      name: "Block-based survey editor",
+      role: "I designed the editor and led the team that built it.",
+      tagline: "Edit questions directly on the survey",
+      period: "2020–2023",
+      metricBadge: "3 min → 30 sec",
+      metricCaption: "Time to create a survey at Kuaishou",
+      summary:
+        "I made the survey itself the editor. Each question is a block you can edit, answer and move in place.",
+      craftNote:
+        "Adding a question meant finding a hidden menu, filling out a form and confirming it. We took a cue from Notion. You could type, press Enter for the next option and change a whole block without starting over.",
+      highlights: [
+        "Only this demo lets you answer while you edit. The original editor had a separate preview.",
+        "I’ve illustrated the purchased form from memory.",
+      ],
+      stack: ["TypeScript", "React"],
+      links: [],
+    },
+    {
       id: "phone-launch",
       slug: "phone-launch",
       tier: "flagship",
@@ -393,6 +415,31 @@ const rawProfile: Profile = {
         kind: "image",
         src: "/work/phone-launch/jianguo-motion.webp",
         alt: "Seven colourful phones on the Jianguo overview page",
+      },
+      links: [],
+    },
+    {
+      id: "ai-annotation",
+      slug: "ai-annotation",
+      tier: "flagship",
+      name: "AI annotation tool",
+      role: "I brought separate labeling tools together in one workspace.",
+      tagline: "Vehicle boxes and wheel points on one canvas",
+      period: "2018–2020",
+      summary: `${annotationLead} Box a car, then mark its wheels.`,
+      craftNote:
+        "Each task used to have its own panel of tools. I designed the APIs and helped unify the data model. A vehicle could own both a box and a set of wheel points. We kept those links intact when people changed the box.",
+      metricBadge: "Over 30%",
+      metricCaption: "Reported productivity gain across the broader redesign",
+      highlights: [
+        annotationExercise,
+        ...annotationPhotos.map(({ name, credit, license }) => `${name} · ${credit} (${license})`),
+      ],
+      stack: ["TypeScript"],
+      media: {
+        kind: "image",
+        src: "/work/ai-annotation/coast.webp",
+        alt: "Blue sports car parked beside the road",
       },
       links: [],
     },
