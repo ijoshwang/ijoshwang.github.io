@@ -1,10 +1,25 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
+import { crossWindow, prepareCrossing, motionQuery } from "./scene-crossing";
 import styles from "./viewpoint.module.css";
 
 export type Side = "inside" | "outside";
 
+function watchMotion(change: () => void) {
+  const preference = matchMedia(motionQuery);
+  preference.addEventListener("change", change);
+  return () => preference.removeEventListener("change", change);
+}
+
 export function useViewpoint() {
+  const reduced = useSyncExternalStore(
+    watchMotion,
+    () => matchMedia(motionQuery).matches,
+    () => true,
+  );
+  const crossingClip = useRef<HTMLVideoElement>(null);
+  const [crossing, setCrossing] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [selected, setSide] = useState<Side>("inside");
   const [failed, setFailed] = useState({ inside: false, outside: false });
   const side = failed[selected] ? (selected === "inside" ? "outside" : "inside") : selected;
@@ -14,17 +29,58 @@ export function useViewpoint() {
     setFailed((previous) => (previous[view] ? previous : { ...previous, [view]: true }));
   }
   const label = side === "inside" ? "Step outside" : "Back inside";
+  function prepare() {
+    const clip = crossingClip.current;
+    if (!clip || unavailable || paused || reduced || crossing) return null;
+    const { connection } = navigator as Navigator & { connection?: { saveData: boolean } };
+    return !connection?.saveData && prepareCrossing(clip, side) ? clip : null;
+  }
   function change() {
+    if (crossing || unavailable || document.querySelector("dialog[open]")) return;
+    const next = side === "inside" ? "outside" : "inside";
+    const clip = prepare();
+    if (!clip) return arrive(next);
+    flushSync(() => setCrossing(true));
+    crossWindow(
+      clip,
+      side,
+      () => flushSync(() => setSide(next)),
+      (clear) => arrive(next, clear),
+    );
+  }
+  function arrive(next: Side, clear?: () => void) {
     // The two crops have different heights. Keep the same line of the next
     // chapter in view, even in browsers without automatic scroll anchoring.
     const chapter = document.getElementById("starlab");
     const before = chapter?.getBoundingClientRect().top;
-    flushSync(() => setSide(side === "inside" ? "outside" : "inside"));
+    clear?.();
+    flushSync(() => {
+      setSide(next);
+      setCrossing(false);
+    });
     if (chapter && before !== undefined && before < innerHeight * 0.34) {
       window.scrollBy({ top: chapter.getBoundingClientRect().top - before, behavior: "instant" });
     }
   }
-  return { side, change, label, unavailable, failed, fail };
+  const controls = {
+    onFocus: prepare,
+    onPointerEnter: prepare,
+    onClick: change,
+    "aria-disabled": crossing,
+  };
+  return {
+    side,
+    controls,
+    label,
+    unavailable,
+    failed,
+    fail,
+    paused,
+    setPaused,
+    reduced,
+    crossing,
+    crossingClip,
+  };
 }
 
 export const Viewpoint = createContext<ReturnType<typeof useViewpoint> | null>(null);
@@ -36,7 +92,7 @@ export function useStudioView() {
 }
 
 export function ViewpointSwitch() {
-  const { side, label, change, unavailable } = useStudioView();
+  const { side, label, controls, unavailable } = useStudioView();
   if (unavailable) return null;
   return (
     <button
@@ -44,7 +100,7 @@ export function ViewpointSwitch() {
       className={styles.switcher}
       aria-label={label}
       title={label}
-      onClick={change}
+      {...controls}
     >
       <svg viewBox="0 0 54 34" width="54" height="34" aria-hidden="true">
         {side === "inside" ? (
