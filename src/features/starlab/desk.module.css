@@ -262,3 +262,26 @@
     display: none;
   }
 }
+
+@container (width < 18rem) {
+  .table {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .workspace {
+    gap: 10px;
+  }
+  .tray::after {
+    inset-block-start: 35%;
+  }
+  .label,
+  .file {
+    flex-direction: row;
+    gap: 10px;
+    text-align: left;
+  }
+  .file {
+    justify-content: flex-start;
+    padding: 8px;
+  }
+}

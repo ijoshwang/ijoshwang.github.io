@@ -20,7 +20,7 @@
 .switcher:is(:hover, :focus-visible) svg {
   transform: translateY(-2px) rotate(-5deg);
 }
-@media (max-width: 47.5em) {
+@container (width <= max(760px, 40rem)) {
   .switcher {
     gap: 5px;
     font-size: 0.8125rem;
@@ -29,7 +29,7 @@
     width: 44px;
   }
 }
-@media (max-width: 465px) {
+@container (width <= 29.0625rem) {
   .switcher span {
     display: none;
   }

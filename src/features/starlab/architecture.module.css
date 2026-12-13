@@ -1,4 +1,5 @@
 .story {
+  container-type: inline-size;
   --case: #ffca58;
   --shade: #d38726;
   --light: #ffe595;
@@ -100,6 +101,7 @@
 }
 
 .assembly {
+  container-type: inline-size;
   width: min(100%, max(970px, 142svh));
   margin: auto;
   min-width: 0;
@@ -290,7 +292,7 @@
 }
 .bays {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 12% minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) max(12%, 4.5em) minmax(0, 1fr);
   position: relative;
 }
 .plate {
@@ -472,7 +474,7 @@
     padding-block: 6px;
   }
 }
-@media (max-width: 870px) {
+@container (width < 50rem) {
   .agent {
     flex-direction: column;
     text-align: center;
@@ -1017,5 +1019,52 @@
       opacity: 0;
       transform: translateX(var(--direction, 76px));
     }
+  }
+}
+
+/* Group the keys by role once five columns would split their names. */
+@container (width < 18rem) {
+  .questions {
+    flex-direction: column;
+    text-align: center;
+  }
+  .rack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: 14px;
+  }
+  .rack > div:nth-of-type(2) {
+    grid-area: 3 / 1 / 4 / -1;
+  }
+  .agent:last-child {
+    grid-column: span 2;
+    min-height: 44px;
+    flex-direction: row;
+    justify-content: center;
+  }
+  .cables {
+    display: none;
+  }
+  .footer,
+  .rim {
+    flex-wrap: wrap;
+  }
+  .running {
+    position: static;
+  }
+  .bays {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bridge {
+    flex-direction: row;
+    gap: 4px;
+    padding: 10px 0;
+  }
+  .gears {
+    width: 15%;
+  }
+  .bridge svg {
+    width: 42px;
+    transform: rotate(90deg);
+    margin-block: 22px;
   }
 }

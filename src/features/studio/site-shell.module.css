@@ -26,6 +26,7 @@
 }
 
 .header {
+  container-type: inline-size;
   position: fixed;
   inset: 0 0 auto;
   height: var(--head);
@@ -109,7 +110,7 @@
   display: none;
 }
 
-@media (max-width: 47.5em) {
+@container (width <= max(760px, 40rem)) {
   .row {
     gap: 8px;
     font-size: min(0.9375rem, 4.8vw);
@@ -183,7 +184,7 @@
   padding-right: max(0px, calc(var(--corner) + 4px - max(5vw, (100vw - 1320px) / 2)));
 }
 
-@media (min-width: 47.5625em) and (max-width: 64em) {
+@container (width > max(760px, 40rem)) and (width <= 64rem) {
   .header[data-christmas="true"] .row {
     gap: 2.5vw;
   }
@@ -191,7 +192,7 @@
     margin-left: -5px;
   }
 }
-@media (max-width: 47.5em) {
+@container (width <= max(760px, 40rem)) {
   .header[data-christmas="true"] .row {
     gap: 4px;
   }
@@ -199,12 +200,12 @@
     font-size: min(1.5625rem, 6.1vw);
   }
 }
-@media (max-width: 32em) {
+@container (width <= 32rem) {
   .header[data-christmas="true"] .switcher span {
     display: none;
   }
 }
-@media (max-width: 23.5em) {
+@container (width <= 23.5rem) {
   .header[data-christmas="true"] .row {
     width: 94%;
     padding-right: calc(var(--corner) + 4px - 3vw);

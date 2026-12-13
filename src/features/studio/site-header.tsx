@@ -32,7 +32,6 @@ export function SiteHeader({
 
   useEffect(() => {
     if (!open) return undefined;
-    const desktop = matchMedia("(min-width: 47.5625em)");
     const close = () => setOpen(false);
     function dismissOutside(event: Event) {
       if (event.target instanceof Node && !header.current?.contains(event.target)) close();
@@ -46,12 +45,16 @@ export function SiteHeader({
     document.addEventListener("keydown", escape);
     document.addEventListener("pointerdown", dismissOutside);
     document.addEventListener("focusin", dismissOutside);
-    desktop.addEventListener("change", close);
+    // The menu can disappear on a text size change without a window resize.
+    const observer = new ResizeObserver(([button]) => {
+      if (!button?.contentRect.width) close();
+    });
+    if (toggle.current) observer.observe(toggle.current);
     return () => {
       document.removeEventListener("keydown", escape);
       document.removeEventListener("pointerdown", dismissOutside);
       document.removeEventListener("focusin", dismissOutside);
-      desktop.removeEventListener("change", close);
+      observer.disconnect();
     };
   }, [open]);
 

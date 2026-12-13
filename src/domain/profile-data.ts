@@ -4,8 +4,8 @@ import { launchNotes } from "./smartisan";
 import { SITE_URL } from "./site-config";
 
 const rawProfile: Profile = {
-  version: "3.2.0-starlab",
-  updatedAt: "2026-12-08",
+  version: "4.0.0",
+  updatedAt: "2026-12-14",
   identity: {
     name: "Josh Wang",
     fullName: "Huijun (Josh) Wang",

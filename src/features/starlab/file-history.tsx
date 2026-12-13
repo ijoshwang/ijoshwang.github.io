@@ -103,8 +103,8 @@ export function FileHistory({ starlab }: { starlab: StarLab }) {
       <dialog
         ref={dialog}
         className={styles.history}
-        aria-labelledby="history-title"
-        aria-describedby="history-label"
+        aria-labelledby={file && "history-title"}
+        aria-describedby={file && "history-label"}
         onKeyDown={(event) => {
           // Some browsers hand Tab to their toolbar at either end of a modal.
           if (event.key !== "Tab") return;

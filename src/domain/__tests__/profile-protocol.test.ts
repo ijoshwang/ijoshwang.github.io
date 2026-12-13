@@ -38,6 +38,8 @@ describe("profile protocol and privacy boundaries", () => {
     expect(serialized).not.toMatch(/\+\d{2,3}[\s-]?\d{4}/);
     expect(serialized).not.toMatch(PERSONAL_PHONE_PATTERN);
     expect(serialized).not.toContain("—");
+    expect(parsed.version).toMatch(/^4\.\d+\.\d+$/);
+    expect(formatLlmsTxt(parsed)).toContain(parsed.updatedAt);
     expect(parsed.identity.contact.website).toBe(SITE_URL);
     expect("career" in parsed).toBe(false);
     expect("education" in parsed).toBe(false);
@@ -251,14 +253,7 @@ describe("profile protocol and privacy boundaries", () => {
 
   it("credits the Smartisan launch team and distinguishes the new piano from the launch", () => {
     const profile = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
-    const index = profile.gallery.indexOf("phone-launch");
-    expect(index).toBeGreaterThan(profile.gallery.indexOf("webpilot"));
-    if (profile.gallery.includes("survey-editor")) {
-      expect(index).toBeGreaterThan(profile.gallery.indexOf("survey-editor"));
-    }
-    if (profile.gallery.includes("ai-annotation")) {
-      expect(index).toBeLessThan(profile.gallery.indexOf("ai-annotation"));
-    }
+    expect(profile.gallery[2]).toBe("phone-launch");
     const launch = profile.projects.find(({ slug }) => slug === "phone-launch");
     expect(launch).toMatchObject({
       name: "Smartisan launch sites",
@@ -294,7 +289,12 @@ describe("profile protocol and privacy boundaries", () => {
     const profile = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
     expect(profile.gallery).toEqual(["webpilot", "survey-editor", "phone-launch", "ai-annotation"]);
     const project = profile.projects.find(({ slug }) => slug === "ai-annotation");
-    expect(project).toMatchObject({ name: "AI annotation tool", period: "2018–2020", links: [] });
+    expect(project).toMatchObject({
+      name: "AI annotation tool",
+      period: "2018–2020",
+      role: "I brought separate labeling tools together in one workspace.",
+      links: [],
+    });
     const text = formatLlmsTxt(PROFILE);
     expect(text).toContain(`[AI annotation tool](${SITE_URL}/#ai-annotation) (2018–2020)`);
     for (const output of [text, JSON.stringify(project)]) {

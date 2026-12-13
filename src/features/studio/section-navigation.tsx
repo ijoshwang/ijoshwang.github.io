@@ -43,11 +43,50 @@ export function useSectionNavigation(enabled: boolean, items: readonly NavItem[]
   }, []);
 
   useEffect(() => {
+    // Dialogs already restore the opener on Back. Until load, Chrome can repeat
+    // that scroll after the visitor has continued to another section.
+    if (!enabled || document.readyState === "complete" || history.scrollRestoration !== "auto")
+      return undefined;
+    history.scrollRestoration = "manual";
+    // Restoration is per history entry. Load can finish with a dialog open,
+    // leaving the return entry in manual mode until the next traversal.
+    function resume() {
+      if (document.readyState === "complete") history.scrollRestoration = "auto";
+    }
+    window.addEventListener("load", resume, { once: true });
+    window.addEventListener("popstate", resume);
+    return () => {
+      window.removeEventListener("load", resume);
+      window.removeEventListener("popstate", resume);
+      history.scrollRestoration = "auto";
+    };
+  }, [enabled]);
+
+  useEffect(() => {
     if (!enabled) return undefined;
 
     function followHash(event?: HashChangeEvent) {
+      if (document.querySelector("dialog[open]")) return;
+      // The diagram anchor moves during layout. Land on its final position and
+      // keep the specific link until the reader scrolls on.
+      if (location.hash === "#day" || location.hash === "#architecture") {
+        setActive("starlab");
+        if (!event) {
+          document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+          landing.current = window.scrollY;
+        }
+        return;
+      }
       const section = parseSectionHash(location.hash, items);
-      if (!section || document.querySelector("dialog[open]")) return;
+      if (!section) {
+        // A broken fragment can leave the viewport unchanged and fire no scroll.
+        // Give a detail dialog the frame to open before updating the location.
+        if (event) {
+          landing.current = null;
+          onScroll();
+        }
+        return;
+      }
       // A detail view owns Back, including restoring the exact opener and offset.
       if (event && !parseSectionHash(new URL(event.oldURL).hash, items)) {
         setActive(section);
@@ -61,12 +100,8 @@ export function useSectionNavigation(enabled: boolean, items: readonly NavItem[]
       frame = 0;
       const scrollTop = window.scrollY;
       setScrolled(scrollTop > 18);
-      if (
-        landing.current === scrollTop ||
-        !parseSectionHash(location.hash, items) ||
-        document.querySelector("dialog[open]")
-      )
-        return;
+      // Only a live detail owns the viewport. A stale link must not disable tracking.
+      if (landing.current === scrollTop || document.querySelector("dialog[open]")) return;
       landing.current = null;
 
       const sectionPositions = items.flatMap(({ id }) => {
