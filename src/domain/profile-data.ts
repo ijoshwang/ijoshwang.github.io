@@ -250,15 +250,17 @@ const rawProfile: Profile = {
       },
     ],
   },
+  gallery: ["webpilot"],
   projects: [
     {
       id: "webpilot",
       slug: "webpilot",
       tier: "flagship",
       name: "WebPilot",
-      tagline: "0-to-1 AI search workspace and Chrome Web Store featured extension",
+      role: "I built the AI research workspace and its Chrome extension.",
+      tagline: "AI research workspace and Chrome extension",
       period: "2023–2024",
-      metricBadge: "50k users · 4.6 rating · 1.9k GitHub stars",
+      metricBadge: "The Chrome Web Store featured the extension, which reached 50,000 users.",
       summary:
         "WebPilot paired an AI research and writing workspace with a Chrome extension for asking questions about web pages.",
       highlights: [
@@ -267,7 +269,7 @@ const rawProfile: Profile = {
         "The workspace let you edit your draft in blocks and export it as a PDF.",
       ],
       craftNote:
-        "Fast streaming typography and block-level editing kept long AI research sessions calm and readable.",
+        "Readers could check the sources beside an answer. In Chrome, they could ask questions without leaving the page they were reading.",
       stack: [
         "Next.js",
         "Node.js",
@@ -306,13 +308,6 @@ const rawProfile: Profile = {
       craftNote:
         "Built with coding agents as a personal daily utility with deterministic routing rules and regression checks.",
       stack: ["TypeScript", "Chrome Extension", "macOS", "Context Routing"],
-      media: {
-        kind: "placeholder",
-        alt: "COMET product preview coming soon",
-        placeholderLabel: "Showcase in progress",
-        placeholderDetail: "Clean-desk demo capture coming soon",
-        motif: "lens",
-      },
       links: [],
     },
     {
@@ -328,13 +323,6 @@ const rawProfile: Profile = {
       craftNote:
         "Compiled straight with swiftc and make, keeping memory footprint tiny and capture latency instant.",
       stack: ["Swift", "AppKit", "ScreenCaptureKit", "Vision OCR", "SSH"],
-      media: {
-        kind: "placeholder",
-        alt: "Snap workflow preview coming soon",
-        placeholderLabel: "Showcase in progress",
-        placeholderDetail: "Capture & SSH clip coming soon",
-        motif: "capture",
-      },
       links: [],
     },
   ],

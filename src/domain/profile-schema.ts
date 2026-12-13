@@ -81,28 +81,11 @@ const StarLabMomentSchema = z.object({
 });
 export type StarLabMoment = z.infer<typeof StarLabMomentSchema>;
 
-export const PlaceholderMotifSchema = z.enum(["workspace", "lens", "capture"]);
-export type PlaceholderMotif = z.infer<typeof PlaceholderMotifSchema>;
-
-export const ProjectMediaSchema = z.discriminatedUnion("kind", [
-  z.object({
-    kind: z.literal("image"),
-    src: z.string().min(1),
-    alt: z.string().min(1),
-  }),
-  z.object({
-    kind: z.literal("video"),
-    src: z.string().min(1),
-    alt: z.string().min(1),
-  }),
-  z.object({
-    kind: z.literal("placeholder"),
-    alt: z.string().min(1),
-    placeholderLabel: z.string().min(1),
-    placeholderDetail: z.string().min(1),
-    motif: PlaceholderMotifSchema,
-  }),
-]);
+export const ProjectMediaSchema = z.object({
+  kind: z.enum(["image", "video"]),
+  src: z.string().min(1),
+  alt: z.string().min(1),
+});
 export type ProjectMedia = z.infer<typeof ProjectMediaSchema>;
 
 export const ProjectItemSchema = z.object({
@@ -111,13 +94,14 @@ export const ProjectItemSchema = z.object({
   tier: z.enum(["flagship", "tool"]),
   name: z.string().min(1),
   tagline: z.string().min(1),
+  role: z.string().min(1).optional(),
   period: z.string().min(1),
   metricBadge: z.string().min(1),
   summary: z.string().min(1),
   highlights: z.array(z.string().min(1)).optional(),
   craftNote: z.string().min(1),
   stack: z.array(z.string().min(1)).min(1),
-  media: ProjectMediaSchema,
+  media: ProjectMediaSchema.optional(),
   links: z.array(
     z.object({
       label: z.string().min(1),
@@ -134,7 +118,7 @@ export const DesignNoteSchema = z.object({
 });
 export type DesignNote = z.infer<typeof DesignNoteSchema>;
 
-export const ProfileSchema = z.object({
+const ProfileFields = z.object({
   version: z.string().min(1),
   updatedAt: z.string().min(1),
   identity: z.object({
@@ -202,6 +186,7 @@ export const ProfileSchema = z.object({
       ),
   }),
   projects: z.array(ProjectItemSchema).min(1),
+  gallery: z.array(z.string().min(1)).min(1),
   designNotes: z.array(DesignNoteSchema).min(3),
   colophon: z.object({
     summary: z.string().min(1),
@@ -209,20 +194,26 @@ export const ProfileSchema = z.object({
   }),
 });
 
+export const ProfileSchema = ProfileFields.refine(
+  ({ projects, gallery }) => {
+    const bySlug = new Map(projects.map((project) => [project.slug, project]));
+    return (
+      bySlug.size === projects.length &&
+      new Set(gallery).size === gallery.length &&
+      gallery.every((slug) => bySlug.get(slug)?.role)
+    );
+  },
+  { path: ["gallery"], message: "Each exhibit needs a unique project slug and a role." },
+);
+
 export type Profile = z.infer<typeof ProfileSchema>;
 
-export function partitionProjectsByTier(projects: readonly ProjectItem[]): {
-  flagship: ProjectItem[];
-  tools: ProjectItem[];
-} {
-  const flagship: ProjectItem[] = [];
-  const tools: ProjectItem[] = [];
-  for (const project of projects) {
-    if (project.tier === "flagship") {
-      flagship.push(project);
-    } else {
-      tools.push(project);
-    }
-  }
-  return { flagship, tools };
+export function galleryProjects({ projects, gallery }: Pick<Profile, "projects" | "gallery">) {
+  const selected = gallery.map((slug) => {
+    const exhibit = projects.find((project) => project.slug === slug);
+    if (!exhibit?.role) throw new Error(`Missing exhibit or role for ${slug}.`);
+    return { ...exhibit, role: exhibit.role };
+  });
+  const other = projects.filter((project) => !gallery.includes(project.slug));
+  return { selected, other };
 }

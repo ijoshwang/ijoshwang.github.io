@@ -1,58 +1,57 @@
-import type { ProjectMedia } from "@/domain/profile-schema";
-import { WorkPlaceholder } from "./work-placeholder";
+import { ArrowUpRight, Plus } from "lucide-react";
+import type { ReactNode } from "react";
+import type { ProjectItem } from "@/domain/profile-schema";
 
-interface ShowcaseFrameProps {
-  media: ProjectMedia;
-  aspectClassName?: string;
+import "./showcase-frame.css";
+
+interface FrameProps {
+  project: ProjectItem;
+  origin: string;
+  unavailable?: boolean;
+  children: ReactNode;
 }
 
-/**
- * Unified Gallery Frame Wrapper (see docs/media-workflow.md).
- * Renders framed screenshots, silent looping video clips, or an honest architectural
- * coming-soon plate with consistent borders and automatic light/dark harmony.
- */
-export function ShowcaseFrame({ media, aspectClassName = "aspect-[16/10]" }: ShowcaseFrameProps) {
-  const isImage = media.kind === "image";
-
+export function ShowcaseFrame({ project, origin, unavailable, children }: FrameProps) {
   return (
-    <div
-      className={`desk-dot-surface relative overflow-hidden rounded-[20px] border border-[var(--border-subtle)] ${isImage ? "bg-[var(--surface-subtle)] p-3.5 sm:p-5" : `bg-[var(--surface-elevated)] ${aspectClassName}`}`}
-      style={{ boxShadow: "var(--shadow-card)" }}
-    >
-      <div
-        aria-hidden="true"
-        className="stage-aura-wash pointer-events-none absolute inset-x-0 top-0 h-32 opacity-70"
-      />
-
-      <div
-        className={`relative z-10 w-full ${isImage ? `${aspectClassName} overflow-hidden rounded-[12px] border border-[var(--border-strong)] bg-[var(--surface-elevated)] shadow-[var(--shadow-dock)]` : "h-full"}`}
-      >
-        {media.kind === "image" ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={media.src}
-            alt={media.alt}
-            loading="lazy"
-            className="h-full w-full object-contain"
-          />
-        ) : media.kind === "video" ? (
-          <video
-            src={media.src}
-            aria-label={media.alt}
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="h-full w-full object-cover"
-          />
+    <article className="exhibit">
+      <div className="exhibit-heading">
+        <p className="exhibit-origin">
+          {origin} · {project.period}
+        </p>
+        <h2 id={`exhibit-${project.slug}`} aria-live="polite">
+          {project.name}
+        </h2>
+        <p className="exhibit-guide">{project.summary}</p>
+      </div>
+      <div className="exhibit-stage">
+        {unavailable ? (
+          <p className="work-unavailable" role="status">
+            Preview unavailable
+          </p>
         ) : (
-          <WorkPlaceholder
-            label={media.placeholderLabel}
-            detail={media.placeholderDetail}
-            motif={media.motif}
-          />
+          children
         )}
       </div>
-    </div>
+      <details
+        open={unavailable || undefined}
+        className="exhibit-details"
+        onToggle={(event) => {
+          if (!unavailable && event.currentTarget.open)
+            event.currentTarget.scrollIntoView({ block: "nearest", behavior: "instant" });
+        }}
+      >
+        <summary>
+          My role and the design choice <Plus size={19} aria-hidden />
+        </summary>
+        <p>{project.role}</p>
+        <p>{project.craftNote}</p>
+        <p>{project.metricBadge}</p>
+        {project.links.map(({ label, href }) => (
+          <a key={href} href={href} target="_blank" rel="noreferrer">
+            {label} <ArrowUpRight size={15} aria-hidden />
+          </a>
+        ))}
+      </details>
+    </article>
   );
 }

@@ -1,15 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo } from "react";
-import { ArrowUpRight } from "lucide-react";
-import { partitionProjectsByTier, type Profile, type ProjectItem } from "@/domain/profile-schema";
-import { WORK_SECTION_LABEL } from "@/domain/site-config";
+import { galleryProjects, type Profile } from "@/domain/profile-schema";
 import { StarLabStage } from "@/features/starlab/starlab-stage";
 import { MagneticHero } from "./magnetic-hero";
-import { ShowcaseFrame } from "./showcase-frame";
+import { WorkGallery } from "./work-gallery";
 import { useSiteActions } from "./site-shell";
 import {
   parseSectionHash,
+  findExhibit,
   PRIMARY_NAV_ITEMS,
   resolveScrolledSection,
   type SectionPosition,
@@ -22,10 +21,7 @@ interface OverviewViewProps {
 export function OverviewView({ profile }: OverviewViewProps) {
   const { syncScrolledSection, navigateToSection, isProgrammaticScrollActive } = useSiteActions();
 
-  const { flagship: featuredProjects } = useMemo(
-    () => partitionProjectsByTier(profile.projects),
-    [profile.projects],
-  );
+  const { selected } = useMemo(() => galleryProjects(profile), [profile]);
 
   const handleExploreStarLab = useCallback(() => {
     navigateToSection("starlab");
@@ -33,7 +29,8 @@ export function OverviewView({ profile }: OverviewViewProps) {
 
   // Sync URL #hash with scroll position via history.replaceState (never mutating Back history)
   useEffect(() => {
-    const navigateFromHash = () => {
+    const navigateFromHash = (event?: HashChangeEvent) => {
+      if (event && findExhibit(selected, new URL(event.oldURL).hash)) return;
       const section = parseSectionHash(window.location.hash);
       if (section !== "top") {
         navigateToSection(section);
@@ -44,7 +41,7 @@ export function OverviewView({ profile }: OverviewViewProps) {
     window.addEventListener("hashchange", navigateFromHash);
 
     const syncFromScroll = () => {
-      if (isProgrammaticScrollActive()) return;
+      if (isProgrammaticScrollActive() || findExhibit(selected, window.location.hash)) return;
 
       const scrollTop = window.scrollY;
       const sectionPositions: SectionPosition[] = [];
@@ -83,7 +80,7 @@ export function OverviewView({ profile }: OverviewViewProps) {
         window.cancelAnimationFrame(rafId);
       }
     };
-  }, [isProgrammaticScrollActive, navigateToSection, syncScrolledSection]);
+  }, [isProgrammaticScrollActive, navigateToSection, syncScrolledSection, selected]);
 
   return (
     <>
@@ -102,73 +99,7 @@ export function OverviewView({ profile }: OverviewViewProps) {
         <StarLabStage starlab={profile.starlab} />
       </section>
 
-      <section
-        id="work"
-        aria-labelledby="work-heading"
-        className="mt-20 scroll-mt-24 border-t border-[var(--border-subtle)] pt-14 sm:mt-24 sm:pt-16"
-      >
-        <h2
-          id="work-heading"
-          className="font-display select-text text-heading font-semibold tracking-[-0.03em] text-[var(--ink-primary)]"
-        >
-          {WORK_SECTION_LABEL}
-        </h2>
-
-        {featuredProjects.map((project) => (
-          <ProjectExhibit key={project.id} project={project} />
-        ))}
-      </section>
+      <WorkGallery projects={selected} />
     </>
-  );
-}
-
-function ProjectExhibit({ project }: { project: ProjectItem }) {
-  const hasMedia = project.media.kind !== "placeholder";
-
-  return (
-    <article
-      id={project.slug}
-      className={`mt-8 scroll-mt-24 ${hasMedia ? "grid items-center gap-8 lg:grid-cols-2 lg:gap-12" : ""}`}
-    >
-      <div className="max-w-[64ch] select-text">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-[var(--ink-primary)]">
-            {project.name}
-          </h3>
-          <span className="text-sm text-[var(--ink-muted)]">{project.period}</span>
-        </div>
-
-        <p className="mt-2.5 text-body text-[var(--ink-secondary)]">{project.summary}</p>
-
-        {project.highlights && project.highlights.length > 0 && (
-          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-body text-[var(--ink-secondary)]">
-            {project.highlights.map((highlight) => (
-              <li key={highlight}>{highlight}</li>
-            ))}
-          </ul>
-        )}
-
-        <p className="mt-4 text-sm text-[var(--ink-muted)]">{project.stack.join(" · ")}</p>
-
-        {project.links.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
-            {project.links.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                target="_blank"
-                rel="noreferrer"
-                className="craft-color inline-flex cursor-pointer items-center gap-1 text-sm font-medium text-[var(--accent-coding)] hover:underline hover:underline-offset-4 hover:opacity-85"
-              >
-                <span>{link.label}</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {hasMedia && <ShowcaseFrame media={project.media} />}
-    </article>
   );
 }

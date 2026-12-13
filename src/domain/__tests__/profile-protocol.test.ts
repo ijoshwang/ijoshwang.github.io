@@ -146,6 +146,36 @@ describe("profile protocol and privacy boundaries", () => {
     }
   });
 
+  it("exports a curated gallery separately from profile-only tools", () => {
+    const profile = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
+    expect(profile.gallery[0]).toBe("webpilot");
+    for (const slug of ["snap", "comet"]) {
+      expect(profile.gallery).not.toContain(slug);
+      expect(profile.projects.find((project) => project.slug === slug)?.links).toEqual([]);
+    }
+    for (const gallery of [["missing"], ["webpilot", "webpilot"], ["snap"]]) {
+      expect(ProfileSchema.safeParse({ ...profile, gallery }).success).toBe(false);
+    }
+  });
+
+  it("credits WebPilot and distinguishes its historical milestone from current counters", () => {
+    const llms = formatLlmsTxt(PROFILE);
+    for (const output of [llms, formatProfileJson(PROFILE)]) {
+      expect(output).toContain("I built the AI research workspace and its Chrome extension.");
+      expect(output).toContain("The Chrome Web Store featured the extension");
+      expect(output).toContain("reached 50,000 users");
+      expect(output).not.toMatch(/4\.6 rating|1\.9k GitHub stars|50k users/);
+      expect(output).toContain("2023–2024");
+      expect(output).toContain("https://www.webpilot.ai/");
+      expect(output).toContain("https://github.com/webpilot-ai/Webpilot");
+      expect(output).toContain(
+        "https://chromewebstore.google.com/detail/webpilot-copilot-for-all/biaggnjibplcfekllonekbonhfgchopo",
+      );
+    }
+    expect(llms).toContain(`[WebPilot](${SITE_URL}/#webpilot)`);
+    expect(llms).not.toMatch(/#(?:comet|snap)\b/);
+  });
+
   it("detects a synthetic phone number with or without formatting", () => {
     const groups = ["9999", "9999"];
     expect(groups.join("")).toMatch(PERSONAL_PHONE_PATTERN);
