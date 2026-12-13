@@ -67,7 +67,9 @@ export function formatLlmsTxt(profile: Profile): string {
       project.summary,
       project.role,
       project.craftNote,
-      project.metricBadge,
+      project.metricCaption
+        ? `${project.metricCaption} · ${project.metricBadge}`
+        : project.metricBadge,
       ...(project.highlights ?? []).map((highlight) => `- ${highlight}`),
       ...project.links.map((link) => `- [${link.label}](${link.href})`),
       "",

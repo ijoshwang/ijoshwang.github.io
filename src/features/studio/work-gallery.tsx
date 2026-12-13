@@ -7,6 +7,8 @@ import { WORK_SECTION_LABEL } from "@/domain/site-config";
 import { useExhibitNavigation } from "./use-exhibit-navigation";
 import { ShowcaseFrame } from "./showcase-frame";
 import { Smartisan } from "./smartisan/smartisan";
+import { Survey } from "./survey/survey";
+import { SurveyPreview } from "./survey/preview";
 import "./work-gallery.css";
 
 // Native dialogs make the page inert but some browsers still tab into the
@@ -32,6 +34,7 @@ function keepFocus(event: KeyboardEvent<HTMLDialogElement>) {
 function ProjectPreview({ project }: { project: ProjectItem }) {
   const [failed, setFailed] = useState(false);
   const { media } = project;
+  if (project.slug === "survey-editor") return <SurveyPreview />;
   if (failed || !media) return <div className="work-art work-unavailable">Preview unavailable</div>;
   return (
     <div className={`work-art ${project.slug}`}>
@@ -170,7 +173,9 @@ export function WorkGallery({ projects }: { projects: readonly ProjectItem[] }) 
           {/* Load each exhibit on first open. Hide it between visits to preserve edits and pause effects. */}
           {visited.map((project) => (
             <Activity key={project.slug} mode={project === current ? "visible" : "hidden"}>
-              {project.slug === "phone-launch" ? (
+              {project.slug === "survey-editor" ? (
+                <Survey project={project} />
+              ) : project.slug === "phone-launch" ? (
                 <Smartisan project={project} />
               ) : (
                 <WebPilot project={project} />

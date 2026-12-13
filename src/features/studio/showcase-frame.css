@@ -45,6 +45,19 @@
   letter-spacing: -0.03em;
   text-wrap: pretty;
 }
+.exhibit-result {
+  margin-top: 24px;
+  display: grid;
+  gap: 5px;
+}
+.exhibit-result strong {
+  font: 680 clamp(1.875rem, 2.9vw, 2.875rem)/1 var(--display);
+  letter-spacing: -0.045em;
+}
+.exhibit-result span {
+  font: 570 0.9375rem/1.35 var(--sans);
+  color: var(--dim);
+}
 .exhibit-stage {
   grid-area: 1/2/-1;
   border-radius: 22px;
@@ -144,6 +157,21 @@
   }
 }
 @media (max-width: 880px) {
+  .exhibit-result {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .exhibit-result strong {
+    font-size: clamp(1.4375rem, 5.4vw, 1.875rem);
+  }
+  .exhibit-result span {
+    flex: 1 1 7rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
   .exhibit {
     display: block;
     padding-block: 20px 6px;

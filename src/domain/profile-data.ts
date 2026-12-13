@@ -254,7 +254,7 @@ const rawProfile: Profile = {
       },
     ],
   },
-  gallery: ["webpilot", "phone-launch"],
+  gallery: ["webpilot", "survey-editor", "phone-launch"],
   projects: [
     {
       id: "webpilot",
@@ -298,6 +298,27 @@ const rawProfile: Profile = {
           href: "https://chromewebstore.google.com/detail/webpilot-copilot-for-all/biaggnjibplcfekllonekbonhfgchopo",
         },
       ],
+    },
+    {
+      id: "survey-editor",
+      slug: "survey-editor",
+      tier: "flagship",
+      name: "Block-based survey editor",
+      role: "I designed the editor and led the team that built it.",
+      tagline: "Edit questions directly on the survey",
+      period: "2020–2023",
+      metricBadge: "3 min → 30 sec",
+      metricCaption: "Time to create a survey at Kuaishou",
+      summary:
+        "I made the survey itself the editor. Each question is a block you can edit, answer and move in place.",
+      craftNote:
+        "Adding a question meant finding a hidden menu, filling out a form and confirming it. We took a cue from Notion. You could type, press Enter for the next option and change a whole block without starting over.",
+      highlights: [
+        "Only this demo lets you answer while you edit. The original editor had a separate preview.",
+        "I’ve illustrated the purchased form from memory.",
+      ],
+      stack: ["TypeScript", "React"],
+      links: [],
     },
     {
       id: "phone-launch",

@@ -97,6 +97,7 @@ export const ProjectItemSchema = z.object({
   role: z.string().min(1).optional(),
   period: z.string().min(1),
   metricBadge: z.string().min(1),
+  metricCaption: z.string().min(1).optional(),
   summary: z.string().min(1),
   highlights: z.array(z.string().min(1)).optional(),
   craftNote: z.string().min(1),

@@ -10,6 +10,7 @@ interface FrameProps {
   unavailable?: boolean;
   credits?: ReactNode;
   choices?: ReactNode;
+  storyTitle?: string;
   children: ReactNode;
 }
 
@@ -19,6 +20,7 @@ export function ShowcaseFrame({
   unavailable,
   credits,
   choices,
+  storyTitle = "My role and the design choice",
   children,
 }: FrameProps) {
   return (
@@ -33,6 +35,12 @@ export function ShowcaseFrame({
         <p className="exhibit-guide" aria-live="polite">
           {project.summary}
         </p>
+        {project.metricCaption && (
+          <p className="exhibit-result">
+            <strong>{project.metricBadge}</strong>
+            <span>{project.metricCaption}</span>
+          </p>
+        )}
         {choices}
       </div>
       <div className="exhibit-stage">
@@ -53,11 +61,11 @@ export function ShowcaseFrame({
         }}
       >
         <summary>
-          My role and the design choice <Plus size={19} aria-hidden />
+          {storyTitle} <Plus size={19} aria-hidden />
         </summary>
         <p>{project.role}</p>
         <p>{project.craftNote}</p>
-        <p>{project.metricBadge}</p>
+        {!project.metricCaption && <p>{project.metricBadge}</p>}
         {credits}
         {project.links.map(({ label, href }) => (
           <a key={href} href={href} target="_blank" rel="noreferrer">

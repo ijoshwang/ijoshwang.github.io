@@ -197,6 +197,29 @@ describe("profile protocol and privacy boundaries", () => {
     expect(llms).not.toMatch(/#(?:comet|snap)\b/);
   });
 
+  it("credits the survey editor team and attributes the result to the original workflow", () => {
+    const profile = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
+    expect(profile.gallery[1]).toBe("survey-editor");
+    const survey = profile.projects.find(({ slug }) => slug === "survey-editor");
+    expect(survey).toMatchObject({
+      name: "Block-based survey editor",
+      period: "2020–2023",
+      role: "I designed the editor and led the team that built it.",
+      metricBadge: "3 min → 30 sec",
+      metricCaption: "Time to create a survey at Kuaishou",
+      links: [],
+    });
+    const llms = formatLlmsTxt(PROFILE);
+    expect(llms).toContain(`[Block-based survey editor](${SITE_URL}/#survey-editor) (2020–2023)`);
+    for (const output of [llms, JSON.stringify(survey)]) {
+      expect(output).toContain("I designed the editor and led the team that built it.");
+      expect(output).toContain("3 min → 30 sec");
+      expect(output).toContain("Time to create a survey at Kuaishou");
+      expect(output).toContain("from memory");
+      expect(output).toContain("answer while you edit");
+    }
+  });
+
   it("credits the Smartisan launch team and distinguishes the new piano from the launch", () => {
     const profile = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
     const index = profile.gallery.indexOf("phone-launch");
