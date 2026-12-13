@@ -1,3 +1,9 @@
+import {
+  annotationExercise,
+  annotationLead,
+  annotationPhotos,
+  annotationResult,
+} from "./annotation";
 import { ProfileSchema, type Profile } from "./profile-schema";
 import { launchNotes } from "./smartisan";
 import { SITE_URL } from "./site-config";
@@ -254,7 +260,7 @@ const rawProfile: Profile = {
       },
     ],
   },
-  gallery: ["webpilot", "phone-launch"],
+  gallery: ["webpilot", "phone-launch", "ai-annotation"],
   projects: [
     {
       id: "webpilot",
@@ -318,6 +324,30 @@ const rawProfile: Profile = {
         kind: "image",
         src: "/work/phone-launch/jianguo-motion.webp",
         alt: "Seven colourful phones on the Jianguo overview page",
+      },
+      links: [],
+    },
+    {
+      id: "ai-annotation",
+      slug: "ai-annotation",
+      tier: "flagship",
+      name: "AI annotation tool",
+      role: "I brought separate labeling tools together in one workspace.",
+      tagline: "Vehicle boxes and wheel points on one canvas",
+      period: "2018–2020",
+      summary: `${annotationLead} Box a car, then mark its wheels.`,
+      craftNote:
+        "Each task used to have its own panel of tools. I designed the APIs and helped unify the data model. A vehicle could own both a box and a set of wheel points. We kept those links intact when people changed the box.",
+      metricBadge: `${annotationResult.amount} · ${annotationResult.scope}`,
+      highlights: [
+        annotationExercise,
+        ...annotationPhotos.map(({ name, credit, license }) => `${name} · ${credit} (${license})`),
+      ],
+      stack: ["TypeScript"],
+      media: {
+        kind: "image",
+        src: "/work/ai-annotation/coast.webp",
+        alt: "Blue sports car parked beside the road",
       },
       links: [],
     },

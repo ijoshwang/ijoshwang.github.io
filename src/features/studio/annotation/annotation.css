@@ -1,0 +1,320 @@
+.exhibit:has(#exhibit-ai-annotation) {
+  --spot: #83be81;
+}
+@media (min-width: 881px) {
+  .exhibit:has(#exhibit-ai-annotation) {
+    padding-block: 18px;
+  }
+  .exhibit:has(#exhibit-ai-annotation) .exhibit-stage {
+    width: min(100%, clamp(430px, 150svh - 516px, 654px));
+    justify-self: center;
+  }
+  #exhibit-ai-annotation {
+    font-size: clamp(2.25rem, 3vw, 2.875rem);
+    letter-spacing: -0.05em;
+  }
+}
+
+.draw-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 2.3fr) minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(3px, 0.38vw, 6px);
+  background: #182132;
+}
+.draw-cover > div {
+  display: flex;
+  justify-content: end;
+  overflow: hidden;
+}
+.draw-cover > div:first-child {
+  grid-row: 1/-1;
+}
+.draw-cover > div:nth-child(2) {
+  justify-content: start;
+}
+.draw-sheet {
+  position: relative;
+  aspect-ratio: 1600/1066;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.draw-cover .draw-sheet {
+  height: 100%;
+  flex: none;
+}
+.draw-sheet img,
+.draw-sheet svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.draw-sheet img {
+  object-fit: cover;
+  pointer-events: none;
+}
+.draw-sheet.hong-kong img {
+  object-position: left;
+}
+.draw-sheet.yellow img {
+  object-position: bottom;
+}
+.draw-cover .draw-knob {
+  stroke: #132a3f;
+  fill: #fff;
+  stroke-width: 4;
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .work-card:is(:hover, :focus-visible) .draw-cover :is(.draw-box > rect, .draw-knob, .draw-round) {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: draw-mark 0.16s 0.46s ease-out both;
+  }
+  .work-card:is(:hover, :focus-visible) .draw-cover .draw-box > rect {
+    transform-origin: left top;
+    animation: draw-mark 0.55s cubic-bezier(0.24, 0.74, 0.36, 1) both;
+  }
+  .work-card:is(:hover, :focus-visible) .draw-cover .draw-round {
+    animation-delay: 0.5s;
+  }
+  .work-card:is(:hover, :focus-visible) .draw-cover .draw-round:last-child {
+    animation-delay: 0.77s;
+  }
+}
+@keyframes draw-mark {
+  from {
+    transform: scale(0.02);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* One surface for vehicle boxes and their wheel centres. */
+.draw-demo {
+  background: #182132;
+  font: 550 15px/1.35 var(--sans);
+  color: #f3f7ff;
+  container-type: inline-size;
+}
+.draw-bar,
+.draw-foot,
+.draw-demo button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.draw-bar {
+  padding: 9px 14px;
+}
+.draw-demo button {
+  justify-content: center;
+  min-width: 42px;
+  min-height: 42px;
+  padding-inline: 10px;
+  border-radius: 9px;
+  font-weight: 650;
+}
+.draw-demo button:disabled {
+  opacity: 0.44;
+  cursor: default;
+}
+.draw-demo button:hover:enabled {
+  background: #344058;
+}
+.draw-demo button[data-tool="box"] {
+  --tool: #6eefe7;
+}
+.draw-demo button[data-tool="wheel"] {
+  --tool: #ffcd52;
+}
+.draw-demo button[data-tool][aria-pressed="true"] {
+  color: #172030;
+  background: var(--tool);
+}
+.draw-demo button[data-tool][aria-pressed="false"] svg {
+  color: var(--tool);
+}
+.draw-demo button:focus-visible,
+.draw-photo:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -3px;
+}
+.draw-demo kbd {
+  display: inline-grid;
+  width: 21px;
+  height: 22px;
+  place-items: center;
+  border-radius: 5px;
+  border: 1px solid;
+  opacity: 0.75;
+  font: 600 13px var(--sans);
+  margin-left: 6px;
+}
+.draw-demo [data-undo] {
+  margin-left: auto;
+}
+.draw-photo {
+  display: block;
+  background: transparent;
+  width: 100%;
+  aspect-ratio: 1600/1066;
+  cursor: crosshair;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.draw-marks {
+  stroke: currentColor;
+  stroke-width: 7;
+  fill: none;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px #0f1b22ad);
+}
+.draw-box {
+  color: #6eefe7;
+}
+.draw-box text {
+  font: 700 48px var(--sans);
+}
+.draw-round {
+  color: #ffcd52;
+  stroke-width: 8;
+}
+.draw-foot {
+  font-size: 14px;
+  padding: 8px clamp(12px, 3cqi, 19px) 13px;
+  color: #c4cfe1;
+}
+@container (max-width:460px) {
+  .draw-demo button {
+    min-width: 37px;
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+  .draw-bar {
+    gap: 2px;
+    padding: 6px 8px;
+  }
+  .draw-demo kbd {
+    display: none;
+  }
+  .draw-foot {
+    font-size: 13px;
+  }
+  .draw-demo .draw-box,
+  .draw-demo .draw-round {
+    stroke-width: 10;
+  }
+}
+@container (max-width:305px) {
+  .draw-demo button {
+    min-width: 32px;
+    padding-inline: 6px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .draw-bar {
+    padding-inline: 6px;
+  }
+  .draw-foot {
+    font-size: 12px;
+  }
+}
+
+/* Short batch with separate edits and undo history for each frame. */
+.draw-film,
+.draw-switch {
+  display: flex;
+  align-items: center;
+  gap: clamp(5px, 1.6cqi, 10px);
+}
+.draw-film {
+  justify-content: space-between;
+  padding: clamp(9px, 2cqi, 14px) clamp(8px, 2.6cqi, 16px) 0;
+}
+.draw-switch button {
+  box-sizing: border-box;
+  width: clamp(40px, 15.2cqi, 86px);
+  height: clamp(40px, 11cqi, 54px);
+  min-width: 0;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+}
+.draw-switch button[aria-pressed="true"] {
+  border-color: #6eefe7;
+}
+.draw-switch img {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: 4px;
+  object-fit: cover;
+  object-position: center 60%;
+}
+.draw-switch :nth-child(3) img {
+  object-position: center bottom;
+}
+.draw-film [data-replay] {
+  padding-inline: 3px;
+  gap: 5px;
+  font-size: 14px;
+}
+.draw-film [data-replay] svg {
+  width: 16px;
+}
+.draw-knob {
+  filter: drop-shadow(0 1px 3px rgb(6 16 33 / 33%));
+}
+.draw-handle:hover .draw-knob,
+.draw-handle:focus-visible .draw-knob {
+  fill: #6eefe7;
+  stroke: #101c29;
+}
+.draw-handle:focus-visible {
+  outline: none;
+}
+.draw-handle:focus-visible .draw-knob {
+  stroke-width: 3;
+}
+@container (max-width:380px) {
+  .draw-film [data-replay] {
+    font-size: 13px;
+  }
+  .draw-foot {
+    min-height: 46px;
+  }
+}
+@container (max-width:310px) {
+  .draw-film [data-replay] svg {
+    display: none;
+  }
+}
+.draw-replay-box .draw-box > rect,
+.draw-replay-wheel .draw-round {
+  transform-box: fill-box;
+  transform-origin: left top;
+  animation: draw-mark 0.95s 0.28s cubic-bezier(0.3, 0, 0.7, 1) both;
+}
+.draw-replay-wheel .draw-round {
+  transform-origin: center;
+  animation-duration: 0.24s;
+  animation-delay: 0.57s;
+}
+.draw-replay-wheel .draw-round:last-child {
+  animation-delay: 1.47s;
+}
+.exhibit-details .draw-credits a {
+  display: inline;
+  margin: 0;
+  font-size: inherit;
+}
+.draw-credits span:not(:last-child)::after {
+  content: ", ";
+}
+.draw-credits span:last-child::after {
+  content: ".";
+}

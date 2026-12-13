@@ -238,6 +238,22 @@ describe("profile protocol and privacy boundaries", () => {
     }
   });
 
+  it("credits the broader annotation redesign separately from the exercise", () => {
+    const profile = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
+    expect(profile.gallery.at(-1)).toBe("ai-annotation");
+    const project = profile.projects.find(({ slug }) => slug === "ai-annotation");
+    expect(project).toMatchObject({ name: "AI annotation tool", period: "2018–2020", links: [] });
+    const text = formatLlmsTxt(PROFILE);
+    expect(text).toContain(`[AI annotation tool](${SITE_URL}/#ai-annotation) (2018–2020)`);
+    for (const output of [text, JSON.stringify(project)]) {
+      expect(output).toContain("I led the redesign");
+      expect(output).toContain("I designed the APIs");
+      expect(output).toMatch(/Over 30% · Reported productivity gain across the broader redesign/i);
+      expect(output).toMatch(/sample photos/i);
+      expect(output).toMatch(/replay and adjustable rings are new/i);
+    }
+  });
+
   it("detects a synthetic phone number with or without formatting", () => {
     const groups = ["9999", "9999"];
     expect(groups.join("")).toMatch(PERSONAL_PHONE_PATTERN);
