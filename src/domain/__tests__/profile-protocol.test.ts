@@ -122,6 +122,35 @@ describe("profile protocol and privacy boundaries", () => {
     expect(text).not.toMatch(/Interactive Scenarios|Order confirmed|PR merged/);
   });
 
+  it("publishes labelled example revisions without real repository references", () => {
+    const { starlab } = JSON.parse(formatProfileJson(PROFILE));
+    expect(starlab.exampleLabel).toMatch(/example.+history/i);
+    const llms = formatLlmsTxt(PROFILE);
+    expect(llms).toContain(starlab.exampleLabel);
+    const files = PROFILE.starlab.workspaces.flatMap(({ examples }) => examples);
+    expect(new Set(files.map((file) => file.path)).size).toBe(9);
+    expect(files[0]).toMatchObject({
+      project: "COMET",
+      path: "comet/context.md",
+      earlier: "Translate a selection from the current page.",
+      current: expect.stringContaining("local model"),
+    });
+    for (const file of files) {
+      expect(file.path).toMatch(/^[a-z-]+\/[a-z-]+\.md$/);
+      expect(llms).toContain(file.current);
+      expect(llms).toContain(file.earlier);
+    }
+  });
+
+  it("assigns every active agent its own illustrated exchange", () => {
+    const missing = structuredClone(PROFILE);
+    missing.starlab.moments[4]!.agentId = "codex";
+    expect(ProfileSchema.safeParse(missing).success).toBe(false);
+    const swapped = structuredClone(PROFILE);
+    swapped.starlab.moments[4]!.chats[0]!.agentId = "codex";
+    expect(ProfileSchema.safeParse(swapped).success).toBe(false);
+  });
+
   it("rejects a day where an agent reads a note that does not exist yet", () => {
     const invalid = structuredClone(PROFILE);
     invalid.starlab.moments[2]!.reads.push("journal");
@@ -197,6 +226,29 @@ describe("profile protocol and privacy boundaries", () => {
     expect(llms).not.toMatch(/#(?:comet|snap)\b/);
   });
 
+  it("credits the survey editor team and attributes the result to the original workflow", () => {
+    const profile = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
+    expect(profile.gallery[1]).toBe("survey-editor");
+    const survey = profile.projects.find(({ slug }) => slug === "survey-editor");
+    expect(survey).toMatchObject({
+      name: "Block-based survey editor",
+      period: "2020–2023",
+      role: "I designed the editor and led the team that built it.",
+      metricBadge: "3 min → 30 sec",
+      metricCaption: "Time to create a survey at Kuaishou",
+      links: [],
+    });
+    const llms = formatLlmsTxt(PROFILE);
+    expect(llms).toContain(`[Block-based survey editor](${SITE_URL}/#survey-editor) (2020–2023)`);
+    for (const output of [llms, JSON.stringify(survey)]) {
+      expect(output).toContain("I designed the editor and led the team that built it.");
+      expect(output).toContain("3 min → 30 sec");
+      expect(output).toContain("Time to create a survey at Kuaishou");
+      expect(output).toContain("from memory");
+      expect(output).toContain("answer while you edit");
+    }
+  });
+
   it("credits the Smartisan launch team and distinguishes the new piano from the launch", () => {
     const profile = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
     const index = profile.gallery.indexOf("phone-launch");
@@ -240,7 +292,7 @@ describe("profile protocol and privacy boundaries", () => {
 
   it("credits the broader annotation redesign separately from the exercise", () => {
     const profile = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
-    expect(profile.gallery.at(-1)).toBe("ai-annotation");
+    expect(profile.gallery).toEqual(["webpilot", "survey-editor", "phone-launch", "ai-annotation"]);
     const project = profile.projects.find(({ slug }) => slug === "ai-annotation");
     expect(project).toMatchObject({ name: "AI annotation tool", period: "2018–2020", links: [] });
     const text = formatLlmsTxt(PROFILE);
@@ -248,7 +300,8 @@ describe("profile protocol and privacy boundaries", () => {
     for (const output of [text, JSON.stringify(project)]) {
       expect(output).toContain("I led the redesign");
       expect(output).toContain("I designed the APIs");
-      expect(output).toMatch(/Over 30% · Reported productivity gain across the broader redesign/i);
+      expect(output).toContain("Over 30%");
+      expect(output).toMatch(/Reported productivity gain across the broader redesign/i);
       expect(output).toMatch(/sample photos/i);
       expect(output).toMatch(/replay and adjustable rings are new/i);
     }

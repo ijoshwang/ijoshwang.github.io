@@ -57,6 +57,12 @@ function animateExchange(
   );
   const chats = node.querySelectorAll<HTMLOListElement>(`.${styles.note}`);
   const parallel = chats.length === 2;
+  // Both chats can read one note. Measure all endpoints before appending
+  // copies or starting motion, otherwise each read can force another layout.
+  const bounds = new Map<Element, DOMRect>();
+  for (const endpoint of node.querySelectorAll(`[data-note], .${styles.bubble}`)) {
+    bounds.set(endpoint, endpoint.getBoundingClientRect());
+  }
 
   function send(
     card: HTMLElement,
@@ -70,7 +76,7 @@ function animateExchange(
     token.className = styles.flyingNote!;
     token.dataset.direction = direction;
     token.textContent = project ? `${project} ready` : card.querySelector("strong")!.textContent;
-    const path = notePath(box, card.getBoundingClientRect(), bubble.getBoundingClientRect(), read);
+    const path = notePath(box, bounds.get(card)!, bounds.get(bubble)!, read);
     deck.append(token);
     const duration = read ? 710 : 790;
     const flight = token.animate(path, { delay, duration, fill: "both", easing: "ease-in-out" });

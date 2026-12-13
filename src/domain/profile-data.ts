@@ -1,9 +1,4 @@
-import {
-  annotationExercise,
-  annotationLead,
-  annotationPhotos,
-  annotationResult,
-} from "./annotation";
+import { annotationExercise, annotationLead, annotationPhotos } from "./annotation";
 import { ProfileSchema, type Profile } from "./profile-schema";
 import { launchNotes } from "./smartisan";
 import { SITE_URL } from "./site-config";
@@ -42,21 +37,96 @@ const rawProfile: Profile = {
     beforeHumanLabel: "I had to keep three agents in sync.",
     beforeHumanSummary: "Which project do I open for this session?",
     beforeLoadLabel: "Did I sync the latest changes everywhere?",
-    beforeSilos: [
+    exampleLabel: "Example projects and Git history. These revisions are illustrative.",
+    workspaces: [
       {
-        id: "chat-silo",
-        name: "Desktop app",
-        layers: ["Model", "Harness", "Separate context"],
+        agentId: "codex",
+        examples: [
+          {
+            project: "COMET",
+            topic: "Local translation",
+            path: "comet/context.md",
+            earlier: "Translate a selection from the current page.",
+            current: "Use the local model to translate selected text without leaving the page.",
+            kind: "Context",
+          },
+          {
+            project: "Survey editor",
+            topic: "Question blocks",
+            path: "survey/memory.md",
+            earlier: "Use a fixed sequence of questions.",
+            current: "Let authors reorder question blocks without losing their branching rules.",
+            kind: "Memory",
+          },
+          {
+            project: "Snap",
+            topic: "Screenshot text",
+            path: "snap/check.md",
+            earlier: "Find the text in a selected area.",
+            current: "Let me correct the captured text before sending it to COMET.",
+            kind: "Skills",
+          },
+        ],
       },
       {
-        id: "ide-silo",
-        name: "CLI",
-        layers: ["Model", "Harness", "Separate context"],
+        agentId: "gemini",
+        examples: [
+          {
+            project: "Portfolio site",
+            topic: "Mobile navigation",
+            path: "site/context.md",
+            earlier: "Keep the phone menu compact.",
+            current: "Put the menu on the left and keep GitHub visible.",
+            kind: "Context",
+          },
+          {
+            project: "AI annotator",
+            topic: "Label shortcuts",
+            path: "labels/memory.md",
+            earlier: "Switch between labeling tools with the toolbar.",
+            current: "Keep the current selection when I switch from a box to a mask.",
+            kind: "Memory",
+          },
+          {
+            project: "Launch site",
+            topic: "Motion tests",
+            path: "launch/check.md",
+            earlier: "Check the phone animation on a desktop.",
+            current:
+              "Check the scroll sequence on small screens and offer a still version for reduced motion.",
+            kind: "Skills",
+          },
+        ],
       },
       {
-        id: "mobile-silo",
-        name: "Remote control",
-        layers: ["Model", "Harness", "Separate context"],
+        agentId: "shopping-agent",
+        examples: [
+          {
+            project: "News reader",
+            topic: "Delivery checks",
+            path: "reader/check.md",
+            earlier: "Check if the reading app is online.",
+            current: "Check when the last edition arrived, even if the app is online.",
+            kind: "Skills",
+          },
+          {
+            project: "Inbox agent",
+            topic: "Meeting conflicts",
+            path: "inbox/context.md",
+            earlier: "Draft a reply to invitations.",
+            current:
+              "Check my calendar before suggesting a time. Leave replies in drafts for approval.",
+            kind: "Context",
+          },
+          {
+            project: "Cart monitor",
+            topic: "Price limits",
+            path: "cart/memory.md",
+            earlier: "Ask for approval before payment.",
+            current: "Ask me again if the final price changes after approval.",
+            kind: "Memory",
+          },
+        ],
       },
     ],
     bridgeRulesLabel:
@@ -260,7 +330,7 @@ const rawProfile: Profile = {
       },
     ],
   },
-  gallery: ["webpilot", "phone-launch", "ai-annotation"],
+  gallery: ["webpilot", "survey-editor", "phone-launch", "ai-annotation"],
   projects: [
     {
       id: "webpilot",
@@ -306,6 +376,27 @@ const rawProfile: Profile = {
       ],
     },
     {
+      id: "survey-editor",
+      slug: "survey-editor",
+      tier: "flagship",
+      name: "Block-based survey editor",
+      role: "I designed the editor and led the team that built it.",
+      tagline: "Edit questions directly on the survey",
+      period: "2020–2023",
+      metricBadge: "3 min → 30 sec",
+      metricCaption: "Time to create a survey at Kuaishou",
+      summary:
+        "I made the survey itself the editor. Each question is a block you can edit, answer and move in place.",
+      craftNote:
+        "Adding a question meant finding a hidden menu, filling out a form and confirming it. We took a cue from Notion. You could type, press Enter for the next option and change a whole block without starting over.",
+      highlights: [
+        "Only this demo lets you answer while you edit. The original editor had a separate preview.",
+        "I’ve illustrated the purchased form from memory.",
+      ],
+      stack: ["TypeScript", "React"],
+      links: [],
+    },
+    {
       id: "phone-launch",
       slug: "phone-launch",
       tier: "flagship",
@@ -338,7 +429,8 @@ const rawProfile: Profile = {
       summary: `${annotationLead} Box a car, then mark its wheels.`,
       craftNote:
         "Each task used to have its own panel of tools. I designed the APIs and helped unify the data model. A vehicle could own both a box and a set of wheel points. We kept those links intact when people changed the box.",
-      metricBadge: `${annotationResult.amount} · ${annotationResult.scope}`,
+      metricBadge: "Over 30%",
+      metricCaption: "Reported productivity gain across the broader redesign",
       highlights: [
         annotationExercise,
         ...annotationPhotos.map(({ name, credit, license }) => `${name} · ${credit} (${license})`),

@@ -78,6 +78,7 @@ export function Annotation({ project }: { project: ProjectItem }) {
     <ShowcaseFrame
       project={unavailable ? { ...project, summary: annotationLead } : project}
       origin="Interactive recreation"
+      storyTitle="How we unified the tools"
       credits={<Credits available={!unavailable} />}
       unavailable={unavailable}
     >

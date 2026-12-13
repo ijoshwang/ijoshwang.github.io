@@ -15,4 +15,6 @@ Use a real capture for a shipped interface. When a design decision is easier to 
 
 The scene and About share the studio artwork at `public/scene/inside.webp`. About reserves a responsive 16∶9 figure with a placeholder caption. Keep the figure static and the bio and contact path independent of any future film.
 
+Keep the silent scene clips in `public/scene/`. The Inside and Outside loops share the dimensions of their stills. Prepare one crossing on hover, focus or activation. Each direction uses a three-second, 60 fps clip with 180 frames. The desktop frame is 1860 × 900. The phone frame is encoded at 1008 × 1152 from a 1260 × 1440 canvas. Keep the crop and endpoint positions in `scene-crossing.ts` aligned with the stills when replacing these clips.
+
 DM Sans, Fraunces and Outfit are local variable fonts bundled with the site. Their SIL Open Font License notices ship in `public/fonts/`. Preserve the corresponding notices whenever changing font assets.

@@ -8,13 +8,15 @@ import { AgentSurface } from "./agent-surface";
 import { SiteHeader } from "./site-header";
 import { SiteFooter } from "./site-footer";
 import { SectionLink, SectionNavigation, useSectionNavigation } from "./section-navigation";
-import { parseInitialSurface } from "./studio-view-model";
+import { isChristmasVisit, parseInitialSurface } from "./studio-view-model";
 import { Viewpoint, ViewpointSwitch, useViewpoint } from "./viewpoint";
 import styles from "./site-shell.module.css";
 
 const subscribeNoop = () => () => {};
 const getClientSearch = () => window.location.search;
 const getServerSearch = () => "";
+// A static page may be served long after export. Take one reading per document.
+const christmas = typeof window !== "undefined" && isChristmasVisit(new Date());
 
 interface SiteShellProps {
   profile: Profile;
@@ -31,6 +33,11 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
   const home = !agent && (pathname === "/" || pathname === "");
   const { activeNav, scrolled, navigateToSection } = useSectionNavigation(home);
   const view = useViewpoint();
+  const seasonal = useSyncExternalStore(
+    subscribeNoop,
+    () => christmas,
+    () => false,
+  );
 
   return (
     <SectionNavigation.Provider value={home ? navigateToSection : null}>
@@ -44,6 +51,7 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
           <SiteHeader
             identity={profile.identity}
             activeNav={activeNav}
+            christmas={home && seasonal}
             scrolled={!home || scrolled}
           >
             {home && <ViewpointSwitch />}

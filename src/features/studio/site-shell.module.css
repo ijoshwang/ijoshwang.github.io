@@ -174,3 +174,43 @@
     outline-offset: -3px;
   }
 }
+
+/* Reserve the space beyond GitHub for the whole tree, even while folded. */
+.header[data-christmas="true"] {
+  --corner: clamp(72px, 19vw, calc(var(--head) * 1.24));
+}
+.header[data-christmas="true"] .row {
+  padding-right: max(0px, calc(var(--corner) + 4px - max(5vw, (100vw - 1320px) / 2)));
+}
+
+@media (min-width: 47.5625em) and (max-width: 64em) {
+  .header[data-christmas="true"] .row {
+    gap: 2.5vw;
+  }
+  .header[data-christmas="true"] .switcher {
+    margin-left: -5px;
+  }
+}
+@media (max-width: 47.5em) {
+  .header[data-christmas="true"] .row {
+    gap: 4px;
+  }
+  .header[data-christmas="true"] .brand {
+    font-size: min(1.5625rem, 6.1vw);
+  }
+}
+@media (max-width: 32em) {
+  .header[data-christmas="true"] .switcher span {
+    display: none;
+  }
+}
+@media (max-width: 23.5em) {
+  .header[data-christmas="true"] .row {
+    width: 94%;
+    padding-right: calc(var(--corner) + 4px - 3vw);
+    font-size: min(0.875rem, 4.3vw);
+  }
+  .header[data-christmas="true"] .github svg {
+    display: none;
+  }
+}

@@ -1,10 +1,5 @@
 export const annotationLead = "I led the redesign so people could switch tasks on one canvas.";
 
-export const annotationResult = {
-  amount: "Over 30%",
-  scope: "Reported productivity gain across the broader redesign",
-};
-
 export const annotationExercise =
   "This exercise uses sample photos. Arrow-key placement, replay and adjustable rings are new.";
 
