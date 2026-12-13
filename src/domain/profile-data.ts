@@ -1,4 +1,5 @@
 import { ProfileSchema, type Profile } from "./profile-schema";
+import { launchNotes } from "./smartisan";
 import { SITE_URL } from "./site-config";
 
 const rawProfile: Profile = {
@@ -381,6 +382,7 @@ const rawProfile: Profile = {
       role: "I led the frontend team that made these launches interactive.",
       tagline: "Interactive phone launches",
       period: "2013–2018",
+      highlights: Object.values(launchNotes),
       summary: "Tap a phone to turn on the piano. Then sweep across all seven colours.",
       craftNote:
         "On the Jianguo launch page, every phone followed the same wave. We wanted the colours to play like piano keys. The music never shipped. Here’s how it could have sounded.",
