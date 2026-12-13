@@ -21,12 +21,19 @@ export type StarLabCorePillarId = z.infer<typeof StarLabCorePillarIdSchema>;
 export const StarLabLoopStageIdSchema = z.enum(["schedules", "evals", "validation"]);
 export type StarLabLoopStageId = z.infer<typeof StarLabLoopStageIdSchema>;
 
-export const StarLabBeforeSiloSchema = z.object({
-  id: z.string().min(1),
-  name: z.string().min(1),
-  layers: z.tuple([z.string().min(1), z.string().min(1), z.string().min(1)]),
+const ExampleFileSchema = z.object({
+  project: z.string().min(1),
+  topic: z.string().min(1),
+  kind: z.enum(["Memory", "Skills", "Context"]),
+  path: z.string().regex(/^[a-z-]+\/[a-z-]+\.md$/),
+  earlier: z.string().min(1),
+  current: z.string().min(1),
 });
-export type StarLabBeforeSilo = z.infer<typeof StarLabBeforeSiloSchema>;
+
+const WorkspaceSchema = z.object({
+  agentId: z.enum(["codex", "gemini", "shopping-agent"]),
+  examples: z.array(ExampleFileSchema).length(3),
+});
 
 export const StarLabAgentChipSchema = z.object({
   id: StarLabAgentIdSchema,
@@ -149,7 +156,17 @@ const ProfileFields = z.object({
     beforeHumanLabel: z.string().min(1),
     beforeHumanSummary: z.string().min(1),
     beforeLoadLabel: z.string().min(1),
-    beforeSilos: z.array(StarLabBeforeSiloSchema).length(3),
+    exampleLabel: z.string().min(1),
+    workspaces: z
+      .array(WorkspaceSchema)
+      .length(3)
+      .refine(
+        (workspaces) =>
+          new Set(workspaces.map(({ agentId }) => agentId)).size === workspaces.length &&
+          new Set(workspaces.flatMap(({ examples }) => examples.map(({ path }) => path))).size ===
+            9,
+        "Each workspace needs its own agent and distinct example files.",
+      ),
     bridgeRulesLabel: z.string().min(1),
     bridgeLabel: z.string().min(1),
     externalLayerLabel: z.string().min(1),
@@ -176,6 +193,12 @@ const ProfileFields = z.object({
       .refine(
         (moments) => new Set(moments.map(({ id }) => id)).size === moments.length,
         "Each moment needs a distinct ID.",
+      )
+      .refine(
+        (moments) =>
+          new Set(moments.map(({ agentId }) => agentId)).size === moments.length &&
+          moments.every(({ agentId, chats }) => chats.some((chat) => chat.agentId === agentId)),
+        "Each agent needs a distinct moment with its own chat.",
       )
       .refine(
         (moments) =>

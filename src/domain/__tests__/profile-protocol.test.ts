@@ -122,6 +122,35 @@ describe("profile protocol and privacy boundaries", () => {
     expect(text).not.toMatch(/Interactive Scenarios|Order confirmed|PR merged/);
   });
 
+  it("publishes labelled example revisions without real repository references", () => {
+    const { starlab } = JSON.parse(formatProfileJson(PROFILE));
+    expect(starlab.exampleLabel).toMatch(/example.+history/i);
+    const llms = formatLlmsTxt(PROFILE);
+    expect(llms).toContain(starlab.exampleLabel);
+    const files = PROFILE.starlab.workspaces.flatMap(({ examples }) => examples);
+    expect(new Set(files.map((file) => file.path)).size).toBe(9);
+    expect(files[0]).toMatchObject({
+      project: "COMET",
+      path: "comet/context.md",
+      earlier: "Translate a selection from the current page.",
+      current: expect.stringContaining("local model"),
+    });
+    for (const file of files) {
+      expect(file.path).toMatch(/^[a-z-]+\/[a-z-]+\.md$/);
+      expect(llms).toContain(file.current);
+      expect(llms).toContain(file.earlier);
+    }
+  });
+
+  it("assigns every active agent its own illustrated exchange", () => {
+    const missing = structuredClone(PROFILE);
+    missing.starlab.moments[4]!.agentId = "codex";
+    expect(ProfileSchema.safeParse(missing).success).toBe(false);
+    const swapped = structuredClone(PROFILE);
+    swapped.starlab.moments[4]!.chats[0]!.agentId = "codex";
+    expect(ProfileSchema.safeParse(swapped).success).toBe(false);
+  });
+
   it("rejects a day where an agent reads a note that does not exist yet", () => {
     const invalid = structuredClone(PROFILE);
     invalid.starlab.moments[2]!.reads.push("journal");
