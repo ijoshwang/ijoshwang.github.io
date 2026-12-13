@@ -6,6 +6,7 @@ import type { ProjectItem } from "@/domain/profile-schema";
 import { WORK_SECTION_LABEL } from "@/domain/site-config";
 import { useExhibitNavigation } from "./use-exhibit-navigation";
 import { ShowcaseFrame } from "./showcase-frame";
+import { Smartisan } from "./smartisan/smartisan";
 import "./work-gallery.css";
 
 // Native dialogs make the page inert but some browsers still tab into the
@@ -169,7 +170,11 @@ export function WorkGallery({ projects }: { projects: readonly ProjectItem[] }) 
           {/* Load each exhibit on first open. Hide it between visits to preserve edits and pause effects. */}
           {visited.map((project) => (
             <Activity key={project.slug} mode={project === current ? "visible" : "hidden"}>
-              <WebPilot project={project} />
+              {project.slug === "phone-launch" ? (
+                <Smartisan project={project} />
+              ) : (
+                <WebPilot project={project} />
+              )}
             </Activity>
           ))}
         </div>

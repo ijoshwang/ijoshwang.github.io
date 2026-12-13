@@ -8,10 +8,11 @@ interface FrameProps {
   project: ProjectItem;
   origin: string;
   unavailable?: boolean;
+  credits?: ReactNode;
   children: ReactNode;
 }
 
-export function ShowcaseFrame({ project, origin, unavailable, children }: FrameProps) {
+export function ShowcaseFrame({ project, origin, unavailable, credits, children }: FrameProps) {
   return (
     <article className="exhibit">
       <div className="exhibit-heading">
@@ -46,6 +47,7 @@ export function ShowcaseFrame({ project, origin, unavailable, children }: FrameP
         <p>{project.role}</p>
         <p>{project.craftNote}</p>
         <p>{project.metricBadge}</p>
+        {credits}
         {project.links.map(({ label, href }) => (
           <a key={href} href={href} target="_blank" rel="noreferrer">
             {label} <ArrowUpRight size={15} aria-hidden />
