@@ -39,6 +39,14 @@ export function formatLlmsTxt(profile: Profile): string {
     `### 2. ${starlab.loopTitle} (${starlab.loopSubtitle})`,
     ...starlab.loopStages.map((stage) => `- **${stage.name}**: ${stage.detail}`),
     "",
+    `### ${starlab.exampleLabel}`,
+    ...starlab.workspaces.flatMap(({ agentId, examples }) =>
+      examples.map(
+        ({ project, topic, kind, path, earlier, current }) =>
+          `- **${project} · ${topic}** (${agents.get(agentId)}, ${kind}, ${path}). Earlier version: ${earlier} Current version: ${current}`,
+      ),
+    ),
+    "",
     `### ${starlab.dayTitle}`,
     "",
     starlab.dayDescription,

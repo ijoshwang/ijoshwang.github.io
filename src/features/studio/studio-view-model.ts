@@ -102,3 +102,14 @@ export type Portrait = (typeof PORTRAITS)[number];
 export function findPortrait(hash: string) {
   return PORTRAITS.find(({ slug }) => hash === `#${slug}`);
 }
+
+export function isChristmasVisit(arrival: Date): boolean {
+  const calendar = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Hong_Kong",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(arrival);
+  const month = Number(calendar.find((part) => part.type === "month")?.value);
+  const day = Number(calendar.find((part) => part.type === "day")?.value);
+  return month === 12 && day >= 18 && day <= 26;
+}

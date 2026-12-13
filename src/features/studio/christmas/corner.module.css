@@ -1,0 +1,108 @@
+.trigger {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.trigger:focus-visible {
+  outline-offset: -3px;
+}
+
+.corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--corner);
+  height: var(--head);
+  pointer-events: none;
+}
+/* Keep hover through the gap between the fold and mute control. */
+.corner:has(.mute) {
+  pointer-events: auto;
+}
+.art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--corner);
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+}
+.trigger[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--corner);
+  height: var(--head);
+}
+.star {
+  transform: translate(135px, 20px) rotate(8deg) scale(0.52);
+}
+.trigger[aria-pressed="true"] .star {
+  transform: translate(73px, 16px) scale(0.57);
+}
+.trigger[aria-pressed="true"] [data-part="badge"] {
+  opacity: 0;
+}
+.trigger[aria-pressed="false"] .decorations {
+  display: none;
+}
+.crease {
+  fill: #edba60;
+}
+.paper {
+  fill: #fff3cf;
+}
+.trigger:focus-visible .paper {
+  fill: white;
+}
+@media (hover: hover) {
+  .trigger:hover .paper {
+    fill: white;
+  }
+}
+.die,
+.body {
+  stroke: #6c361e;
+  stroke-width: 0.65;
+  stroke-opacity: 0.2;
+}
+.shade,
+.body {
+  filter: drop-shadow(1px 2px 1.5px rgb(121 57 18 / 28%));
+}
+.edge {
+  fill: none;
+  stroke: #fff3ad;
+  stroke-width: 1.7;
+  opacity: 0.6;
+}
+.trigger[data-flat="true"] .art {
+  visibility: hidden;
+}
+.art [data-part="badge"] {
+  transform-origin: 156px 0;
+}
+.art [data-part="tree"] {
+  transform-origin: 73px 110px;
+}
+.mute {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(32px, calc(var(--corner) - 44px));
+  height: 32px;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  border-radius: 50%;
+  outline-offset: -2px;
+}
+.mute:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--nav) 92%, transparent);
+}
