@@ -1,0 +1,100 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import type { Profile } from "@/domain/profile-schema";
+import { SectionLink } from "./section-navigation";
+import { PRIMARY_NAV_ITEMS, type NavSectionId } from "./studio-view-model";
+import styles from "./site-shell.module.css";
+
+interface SiteHeaderProps {
+  identity: Profile["identity"];
+  activeNav: NavSectionId | null;
+  scrolled: boolean;
+  children: ReactNode;
+}
+
+export function SiteHeader({ identity, activeNav, scrolled, children }: SiteHeaderProps) {
+  const [open, setOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const nav = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const desktop = matchMedia("(min-width: 47.5625em)");
+    const close = () => setOpen(false);
+    function dismissOutside(event: Event) {
+      if (event.target instanceof Node && !header.current?.contains(event.target)) close();
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      close();
+      toggle.current?.focus();
+    }
+
+    document.addEventListener("keydown", escape);
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("focusin", dismissOutside);
+    desktop.addEventListener("change", close);
+    return () => {
+      document.removeEventListener("keydown", escape);
+      document.removeEventListener("pointerdown", dismissOutside);
+      document.removeEventListener("focusin", dismissOutside);
+      desktop.removeEventListener("change", close);
+    };
+  }, [open]);
+
+  return (
+    <header
+      ref={header}
+      className={styles.header}
+      data-solid={open || scrolled}
+      data-menu-open={open}
+    >
+      <div className={styles.row}>
+        <button
+          ref={toggle}
+          type="button"
+          aria-controls="site-nav"
+          aria-expanded={open}
+          aria-label={open ? "Close menu" : "Open menu"}
+          className={styles.menu}
+          onClick={(event) => {
+            setOpen(!open);
+            if (!open && event.detail === 0) {
+              requestAnimationFrame(() => nav.current?.querySelector("a")?.focus());
+            }
+          }}
+        >
+          {open ? <X aria-hidden /> : <Menu aria-hidden />}
+        </button>
+        <SectionLink section="top" className={styles.brand} onSelect={() => setOpen(false)}>
+          {identity.name}
+        </SectionLink>
+        <div className={styles.switcher} onClickCapture={() => setOpen(false)}>
+          {children}
+        </div>
+        <nav ref={nav} id="site-nav" aria-label="Primary" className={styles.navigation}>
+          {PRIMARY_NAV_ITEMS.map((item) => (
+            <SectionLink
+              key={item.id}
+              section={item.id}
+              active={item.id === activeNav}
+              onSelect={() => setOpen(false)}
+            >
+              {item.label}
+            </SectionLink>
+          ))}
+        </nav>
+        <a
+          className={styles.github}
+          href={identity.contact.github}
+          target="_blank"
+          rel="noreferrer"
+          onClick={() => setOpen(false)}
+        >
+          GitHub <ArrowUpRight size="1em" aria-hidden />
+        </a>
+      </div>
+    </header>
+  );
+}

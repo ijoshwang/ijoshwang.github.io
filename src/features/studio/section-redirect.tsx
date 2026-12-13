@@ -10,7 +10,9 @@ interface SectionRedirectProps {
 
 export function SectionRedirect({ targetHash, label }: SectionRedirectProps) {
   useEffect(() => {
-    window.location.replace(targetHash);
+    const destination = new URL(targetHash, window.location.origin);
+    destination.search = window.location.search;
+    window.location.replace(destination);
   }, [targetHash]);
 
   return (

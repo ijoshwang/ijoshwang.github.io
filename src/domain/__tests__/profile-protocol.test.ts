@@ -146,6 +146,15 @@ describe("profile protocol and privacy boundaries", () => {
     }
   });
 
+  it("shares the short public bio and contact with readers of both formats", () => {
+    const { identity } = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
+    expect(identity.bio).toHaveLength(2);
+    const llms = formatLlmsTxt(PROFILE);
+    for (const paragraph of identity.bio) expect(llms).toContain(paragraph);
+    expect(identity.contact.email).toBe("ijoshwang@gmail.com");
+    expect(llms).toContain(identity.contact.email);
+  });
+
   it("exports a curated gallery separately from profile-only tools", () => {
     const profile = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
     expect(profile.gallery[0]).toBe("webpilot");

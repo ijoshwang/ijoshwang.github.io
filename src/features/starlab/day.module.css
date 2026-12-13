@@ -6,22 +6,22 @@
   --press: #c9ab88;
   --key: #fffdf6;
   width: min(90%, 1190px);
-  font: clamp(1rem, 1.3vw, 1.1875rem)/1.38 var(--sans, Arial, sans-serif);
+  font: clamp(1rem, 1.3vw, 1.1875rem)/1.38 var(--sans);
   letter-spacing: -0.018em;
-  color: var(--ink, #431927);
+  color: var(--ink);
   user-select: text;
   overflow-anchor: none;
   overflow-wrap: anywhere;
   margin: clamp(44px, 5vw, 80px) auto 0;
-  scroll-margin-top: calc(16px + max(0px, 62px - var(--head, 0px)));
+  scroll-margin-top: 16px;
 }
 .day h3,
 .day h4 {
-  font: 700 clamp(1.5rem, 2.45vw, 2.25rem)/1.1 var(--display, Georgia, serif);
+  font: 700 clamp(1.5rem, 2.45vw, 2.25rem)/1.1 var(--display);
   letter-spacing: -0.048em;
 }
 .description {
-  color: var(--dim, #77544c);
+  color: var(--dim);
   font-size: 0.875rem;
   margin-top: 0.7rem;
   text-align: center;
@@ -35,7 +35,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .day button:focus-visible {
-  outline: 3px solid var(--accent, #ac441e);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 .storyHead {
@@ -74,20 +74,20 @@
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  color: var(--dim, #77544c);
+  color: var(--dim);
   text-align: right;
 }
 .rail i {
   width: 16px;
   height: 16px;
-  background: var(--bg, #fff8eb);
+  background: var(--bg);
   border: 2px solid var(--press);
   border-radius: 50%;
 }
 .rail button:not(:last-child) i:after {
   content: "";
   position: absolute;
-  border-left: 2px solid var(--line, #dcceb8);
+  border-left: 2px solid var(--line);
   margin-left: 5px;
   top: 50%;
   height: 100%;
@@ -95,12 +95,12 @@
 }
 .rail .reading b {
   display: block;
-  font: 650 clamp(1.375rem, 1.86vw, 1.8125rem)/1.1 var(--display, Georgia, serif);
+  font: 650 clamp(1.375rem, 1.86vw, 1.8125rem)/1.1 var(--display);
   letter-spacing: -0.042em;
 }
 .rail .reading small {
   display: block;
-  color: var(--dim, #77544c);
+  color: var(--dim);
   margin-top: 6px;
   font-size: clamp(0.9375rem, 1.16vw, 1.125rem);
   font-weight: 540;
@@ -109,12 +109,12 @@
   display: none;
 }
 .rail button:is([aria-pressed="true"], :hover) :is(time, b, .shortTitle) {
-  color: var(--accent, #ac441e);
+  color: var(--accent);
 }
 .rail button[aria-pressed="true"] i {
-  border-color: var(--bg, #fff8eb);
-  background: var(--hot, #ea6016);
-  box-shadow: 0 0 0 2px var(--hot, #ea6016);
+  border-color: var(--bg);
+  background: var(--hot);
+  box-shadow: 0 0 0 2px var(--hot);
 }
 .day .panel {
   display: grid;
@@ -164,7 +164,7 @@
   display: grid;
   grid-template-columns: 1fr auto;
   align-content: center;
-  color: var(--ink, #431927);
+  color: var(--ink);
   gap: 2px 4px;
   padding: 7px 13px;
   border-radius: 14px;
@@ -179,7 +179,7 @@
 .memoTag {
   font-size: clamp(0.875rem, 1.08vw, 1rem);
   font-weight: 640;
-  color: var(--dim, #77544c);
+  color: var(--dim);
 }
 .memo strong {
   grid-area: 2/1/3/-1;
@@ -187,7 +187,7 @@
 }
 .memoTag {
   grid-area: 1/2;
-  color: var(--accent, #ac441e);
+  color: var(--accent);
 }
 .memo[data-status^="Used"] {
   background: #e3f8ee;
@@ -577,11 +577,11 @@
   gap: 6px;
   align-items: center;
   justify-content: center;
-  color: var(--accent, #ac441e);
+  color: var(--accent);
   font-weight: 720;
   background: var(--key);
   box-shadow: 0 3px var(--press);
-  border: 1px solid var(--line, #dcceb8);
+  border: 1px solid var(--line);
   border-radius: 24px;
   min-width: 105px;
   padding-inline: 0.5rem;
@@ -591,18 +591,18 @@
 }
 .day .playDay[aria-pressed="true"] {
   color: var(--key);
-  background: var(--ink, #431927);
-  border-color: var(--ink, #431927);
+  background: var(--ink);
+  border-color: var(--ink);
 }
 .dayProgress {
   margin: 21px 0 8px;
-  background: var(--line, #dcceb8);
+  background: var(--line);
   height: 4px;
   border-radius: 10px;
 }
 .dayProgress span {
   display: block;
-  background: var(--hot, #ea6016);
+  background: var(--hot);
   border-radius: inherit;
   transform-origin: left;
   height: 100%;
@@ -659,11 +659,11 @@
     flex-direction: column;
     text-align: center;
     gap: 1px;
-    border-bottom: 3px solid var(--line, #dcceb8);
+    border-bottom: 3px solid var(--line);
     padding: 3px 0 8px;
   }
   .rail button[aria-pressed="true"] {
-    border-color: var(--hot, #ea6016);
+    border-color: var(--hot);
   }
   .rail i,
   .rail .reading {

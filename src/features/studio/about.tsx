@@ -1,0 +1,40 @@
+import type { Profile } from "@/domain/profile-schema";
+import { SectionLink } from "./section-navigation";
+import chapter from "./chapter.module.css";
+import styles from "./about.module.css";
+
+export function About({ identity }: { identity: Profile["identity"] }) {
+  return (
+    <section id="about" aria-labelledby="about-heading" tabIndex={-1} className={styles.about}>
+      <div className={styles.bio}>
+        <div>
+          <p className={chapter.chapter}>03 &nbsp; / &nbsp; About</p>
+          <h2 id="about-heading" className={chapter.heading}>
+            {identity.name}
+          </h2>
+          <p className={styles.lead}>{identity.bio[0]}</p>
+          <p className={styles.detail}>{identity.bio[1]}</p>
+          <SectionLink section="contact" className={styles.contact}>
+            Get in touch <span aria-hidden="true">↓</span>
+          </SectionLink>
+        </div>
+        <figure className={styles.poster}>
+          <img
+            src="/scene/inside.webp"
+            alt=""
+            loading="lazy"
+            width="1536"
+            height="1024"
+            onError={(event) => {
+              event.currentTarget.hidden = true;
+            }}
+          />
+          <figcaption>
+            <span>Video résumé</span>
+            <small>Placeholder · 45–60 sec</small>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+  );
+}
