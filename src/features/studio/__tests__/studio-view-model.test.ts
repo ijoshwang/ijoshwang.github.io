@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { PROFILE } from "@/domain/profile-data";
-import { partitionProjectsByTier } from "@/domain/profile-schema";
+import { galleryProjects } from "@/domain/profile-schema";
 import { buildPinGrid, parseCssColor, wrapAngle } from "../magnetic-field-engine";
 import {
   buildSectionHashUrl,
+  findExhibit,
   parseInitialSurface,
   parseInitialTheme,
   parseSectionHash,
@@ -90,10 +91,14 @@ describe("studio single-page navigation view model", () => {
     ).toBe("contact");
   });
 
-  it("partitions projects cleanly by flagship and tool tiers", () => {
-    const { flagship, tools } = partitionProjectsByTier(PROFILE.projects);
-    expect(flagship.map((project) => project.id)).toEqual(["webpilot"]);
-    expect(tools.map((project) => project.id)).toEqual(["comet", "snap"]);
+  it("resolves only selected project links in gallery order", () => {
+    const { selected, other } = galleryProjects(PROFILE);
+    expect(selected[0]?.slug).toBe("webpilot");
+    expect(other.map((project) => project.slug)).toEqual(["comet", "snap"]);
+    expect(findExhibit(selected, "#webpilot")?.name).toBe("WebPilot");
+    for (const hash of ["#snap", "#comet", "#work", "#unknown"]) {
+      expect(findExhibit(selected, hash)).toBeUndefined();
+    }
   });
 
   it("parses theme and surface query parameters safely", () => {

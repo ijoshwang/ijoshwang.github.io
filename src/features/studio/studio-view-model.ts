@@ -1,3 +1,5 @@
+import type { ProjectItem } from "@/domain/profile-schema";
+
 export type ThemeMode = "light" | "dark";
 export type SurfaceMode = "human" | "agent";
 export type NavSectionId = "starlab" | "work" | "about";
@@ -73,4 +75,8 @@ export function parseInitialTheme(raw: string | null): ThemeMode {
 
 export function parseInitialSurface(raw: string | null): SurfaceMode {
   return raw === "agent" ? "agent" : "human";
+}
+
+export function findExhibit(projects: readonly ProjectItem[], hash: string) {
+  return projects.find((project) => hash === `#${project.slug}`);
 }

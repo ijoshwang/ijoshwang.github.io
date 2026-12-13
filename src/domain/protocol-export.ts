@@ -1,10 +1,10 @@
-import { partitionProjectsByTier, type Profile } from "./profile-schema";
+import { galleryProjects, type Profile } from "./profile-schema";
 import { WORK_SECTION_LABEL } from "./site-config";
 
 export function formatLlmsTxt(profile: Profile): string {
-  const { identity, starlab, projects, designNotes } = profile;
+  const { identity, starlab, designNotes } = profile;
 
-  const { flagship: flagshipProjects, tools: toolProjects } = partitionProjectsByTier(projects);
+  const { selected, other } = galleryProjects(profile);
 
   const orchestrators = starlab.agentChips.filter((chip) => chip.roleGroup === "orchestrator");
   const specialists = starlab.agentChips.filter((chip) => chip.roleGroup === "specialists");
@@ -41,17 +41,20 @@ export function formatLlmsTxt(profile: Profile): string {
     "",
     `## ${WORK_SECTION_LABEL}`,
     "",
-    ...flagshipProjects.flatMap((project) => [
-      `### ${project.name} (${project.period})`,
+    ...selected.flatMap((project) => [
+      `### [${project.name}](${identity.contact.website}/#${project.slug}) (${project.period})`,
       "",
       project.summary,
+      project.role,
+      project.craftNote,
+      project.metricBadge,
       ...(project.highlights ?? []).map((highlight) => `- ${highlight}`),
       ...project.links.map((link) => `- [${link.label}](${link.href})`),
       "",
     ]),
     "## Other projects",
     "",
-    ...toolProjects.map(
+    ...other.map(
       (project) =>
         `- **${project.name}** (${project.metricBadge}, ${project.period}): ${project.tagline}. ${project.summary}`,
     ),
