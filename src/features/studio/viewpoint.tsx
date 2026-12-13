@@ -48,19 +48,21 @@ export function useViewpoint(onPositionRestored: () => void) {
       (clear) => arrive(next, clear),
     );
   }
-  function arrive(next: Side, clear?: () => void) {
+  function arrive(next: Side, clearClip?: () => void) {
     // The two crops have different heights. Keep the same line of the next
     // chapter in view, even in browsers without automatic scroll anchoring.
     const chapter = document.getElementById("starlab");
     const before = chapter?.getBoundingClientRect().top;
-    clear?.();
+    clearClip?.();
     flushSync(() => {
       setSide(next);
       setCrossing(false);
     });
     if (chapter && before !== undefined && before < innerHeight * 0.34) {
       window.scrollBy({ top: chapter.getBoundingClientRect().top - before, behavior: "instant" });
-      onPositionRestored();
+      // Only an in-place switch preserves the current anchor. A clip starts
+      // at the opening, so reaching a chapter during playback is navigation.
+      if (!clearClip) onPositionRestored();
     }
   }
   const controls = {

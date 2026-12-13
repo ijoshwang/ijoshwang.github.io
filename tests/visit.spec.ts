@@ -395,3 +395,19 @@ test.describe("Jianguo touch controls", () => {
     await expect(page.getByRole("button", { name: "Stop melody" })).toBeVisible();
   });
 });
+
+test("scrolling to Work interrupts a crossing and updates the shareable link", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/?ref=motion");
+  const toggle = page.getByRole("button", { name: "Step outside", exact: true });
+  await toggle.press("Enter");
+  await expect(toggle).toBeDisabled();
+  const work = page.locator("#work");
+  await work.evaluate((section) => section.scrollIntoView({ behavior: "instant" }));
+  await expect(page.getByRole("button", { name: "Back inside", exact: true })).toBeEnabled();
+  await expect(work).toBeInViewport();
+  await expect(page).toHaveURL("/?ref=motion#work");
+  await expect(
+    page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Work" }),
+  ).toHaveAttribute("aria-current", "location");
+});
