@@ -36,21 +36,96 @@ const rawProfile: Profile = {
     beforeHumanLabel: "I had to keep three agents in sync.",
     beforeHumanSummary: "Which project do I open for this session?",
     beforeLoadLabel: "Did I sync the latest changes everywhere?",
-    beforeSilos: [
+    exampleLabel: "Example projects and Git history. These revisions are illustrative.",
+    workspaces: [
       {
-        id: "chat-silo",
-        name: "Desktop app",
-        layers: ["Model", "Harness", "Separate context"],
+        agentId: "codex",
+        examples: [
+          {
+            project: "COMET",
+            topic: "Local translation",
+            path: "comet/context.md",
+            earlier: "Translate a selection from the current page.",
+            current: "Use the local model to translate selected text without leaving the page.",
+            kind: "Context",
+          },
+          {
+            project: "Survey editor",
+            topic: "Question blocks",
+            path: "survey/memory.md",
+            earlier: "Use a fixed sequence of questions.",
+            current: "Let authors reorder question blocks without losing their branching rules.",
+            kind: "Memory",
+          },
+          {
+            project: "Snap",
+            topic: "Screenshot text",
+            path: "snap/check.md",
+            earlier: "Find the text in a selected area.",
+            current: "Let me correct the captured text before sending it to COMET.",
+            kind: "Skills",
+          },
+        ],
       },
       {
-        id: "ide-silo",
-        name: "CLI",
-        layers: ["Model", "Harness", "Separate context"],
+        agentId: "gemini",
+        examples: [
+          {
+            project: "Portfolio site",
+            topic: "Mobile navigation",
+            path: "site/context.md",
+            earlier: "Keep the phone menu compact.",
+            current: "Put the menu on the left and keep GitHub visible.",
+            kind: "Context",
+          },
+          {
+            project: "AI annotator",
+            topic: "Label shortcuts",
+            path: "labels/memory.md",
+            earlier: "Switch between labeling tools with the toolbar.",
+            current: "Keep the current selection when I switch from a box to a mask.",
+            kind: "Memory",
+          },
+          {
+            project: "Launch site",
+            topic: "Motion tests",
+            path: "launch/check.md",
+            earlier: "Check the phone animation on a desktop.",
+            current:
+              "Check the scroll sequence on small screens and offer a still version for reduced motion.",
+            kind: "Skills",
+          },
+        ],
       },
       {
-        id: "mobile-silo",
-        name: "Remote control",
-        layers: ["Model", "Harness", "Separate context"],
+        agentId: "shopping-agent",
+        examples: [
+          {
+            project: "News reader",
+            topic: "Delivery checks",
+            path: "reader/check.md",
+            earlier: "Check if the reading app is online.",
+            current: "Check when the last edition arrived, even if the app is online.",
+            kind: "Skills",
+          },
+          {
+            project: "Inbox agent",
+            topic: "Meeting conflicts",
+            path: "inbox/context.md",
+            earlier: "Draft a reply to invitations.",
+            current:
+              "Check my calendar before suggesting a time. Leave replies in drafts for approval.",
+            kind: "Context",
+          },
+          {
+            project: "Cart monitor",
+            topic: "Price limits",
+            path: "cart/memory.md",
+            earlier: "Ask for approval before payment.",
+            current: "Ask me again if the final price changes after approval.",
+            kind: "Memory",
+          },
+        ],
       },
     ],
     bridgeRulesLabel:
