@@ -137,7 +137,6 @@ const ProfileFields = z.object({
     bio: z.tuple([z.string().min(1), z.string().min(1)]),
     heroHeadlineLines: z.tuple([z.string().min(1), z.string().min(1)]),
     heroSubheadline: z.string().min(1),
-    heroCtaLabel: z.string().min(1),
     contact: z.object({
       email: z.string().email(),
       github: z.string().url(),

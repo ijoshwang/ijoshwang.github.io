@@ -175,6 +175,18 @@ describe("profile protocol and privacy boundaries", () => {
     }
   });
 
+  it("keeps the opening identity and experiment consistent in both formats", () => {
+    const { identity } = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
+    expect(identity.name).toBe("Josh Wang");
+    expect(identity.role).toBe("AI Builder");
+    expect(identity.location).toContain("Hong Kong");
+    expect(identity.heroHeadlineLines.join(" ")).toBe("Building my Personal Agent OS.");
+    expect(identity.heroSubheadline).toBe("Evolving together with agents in the Agentic Era.");
+    const text = formatLlmsTxt(PROFILE);
+    expect(text).toContain(identity.heroHeadlineLines.join(" ") + " " + identity.heroSubheadline);
+    expect(identity).not.toHaveProperty("heroCtaLabel");
+  });
+
   it("shares the short public bio and contact with readers of both formats", () => {
     const { identity } = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
     expect(identity.bio).toHaveLength(2);
@@ -212,6 +224,32 @@ describe("profile protocol and privacy boundaries", () => {
     }
     expect(llms).toContain(`[WebPilot](${SITE_URL}/#webpilot)`);
     expect(llms).not.toMatch(/#(?:comet|snap)\b/);
+  });
+
+  it("credits the Smartisan launch team and distinguishes the new piano from the launch", () => {
+    const profile = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
+    const index = profile.gallery.indexOf("phone-launch");
+    expect(index).toBeGreaterThan(profile.gallery.indexOf("webpilot"));
+    if (profile.gallery.includes("survey-editor")) {
+      expect(index).toBeGreaterThan(profile.gallery.indexOf("survey-editor"));
+    }
+    if (profile.gallery.includes("ai-annotation")) {
+      expect(index).toBeLessThan(profile.gallery.indexOf("ai-annotation"));
+    }
+    const launch = profile.projects.find(({ slug }) => slug === "phone-launch");
+    expect(launch).toMatchObject({
+      name: "Smartisan launch sites",
+      period: "2013–2018",
+      role: "I led the frontend team that made these launches interactive.",
+      links: [],
+    });
+    const llms = formatLlmsTxt(PROFILE);
+    expect(llms).toContain(`[Smartisan launch sites](${SITE_URL}/#phone-launch) (2013–2018)`);
+    for (const output of [llms, JSON.stringify(launch)]) {
+      expect(output).toContain("I led the frontend team that made these launches interactive.");
+      expect(output).toContain("The music never shipped.");
+      expect(output).not.toMatch(/https?:\/\/[^/]*smartisan\./i);
+    }
   });
 
   it("detects a synthetic phone number with or without formatting", () => {

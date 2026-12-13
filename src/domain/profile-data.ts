@@ -16,7 +16,6 @@ const rawProfile: Profile = {
     ],
     heroHeadlineLines: ["Building my", "Personal Agent OS."],
     heroSubheadline: "Evolving together with agents in the Agentic Era.",
-    heroCtaLabel: "Explore StarLab",
     contact: {
       email: "ijoshwang@gmail.com",
       github: "https://github.com/ijoshwang",
@@ -329,7 +328,7 @@ const rawProfile: Profile = {
       },
     ],
   },
-  gallery: ["webpilot"],
+  gallery: ["webpilot", "phone-launch"],
   projects: [
     {
       id: "webpilot",
@@ -373,6 +372,27 @@ const rawProfile: Profile = {
           href: "https://chromewebstore.google.com/detail/webpilot-copilot-for-all/biaggnjibplcfekllonekbonhfgchopo",
         },
       ],
+    },
+    {
+      id: "phone-launch",
+      slug: "phone-launch",
+      tier: "flagship",
+      name: "Smartisan launch sites",
+      role: "I led the frontend team that made these launches interactive.",
+      tagline: "Interactive phone launches",
+      period: "2013–2018",
+      summary: "Tap a phone to turn on the piano. Then sweep across all seven colours.",
+      craftNote:
+        "On the Jianguo launch page, every phone followed the same wave. We wanted the colours to play like piano keys. The music never shipped. Here’s how it could have sounded.",
+      metricBadge:
+        "The seven backs come from the original desktop page. The motion is recreated. The piano, melody and touch controls are new.",
+      stack: ["JavaScript", "CSS"],
+      media: {
+        kind: "image",
+        src: "/work/phone-launch/jianguo-motion.webp",
+        alt: "Seven colourful phones on the Jianguo overview page",
+      },
+      links: [],
     },
     {
       id: "comet",
