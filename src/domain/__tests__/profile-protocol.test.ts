@@ -68,6 +68,84 @@ describe("profile protocol and privacy boundaries", () => {
     expect(llms).not.toMatch(/\bSpec #\d+\b/i);
   });
 
+  it("exports five scripted moments including independent builds sharing the morning preference", () => {
+    const publicDay = JSON.parse(formatProfileJson(PROFILE)).starlab;
+    expect(publicDay.dayDescription).toMatch(/scripted/i);
+    expect(publicDay.moments).toMatchObject([
+      { time: "07:30", agentId: "chatgpt-dot", note: "Keep translations offline" },
+      { time: "08:15", agentId: "grok-bot", note: "Ask before paying" },
+      {
+        time: "10:00",
+        reads: ["brief"],
+        chats: [
+          {
+            agentId: "codex",
+            project: "Snap",
+            prompt: "Add text capture to Snap.",
+            reply: expect.stringContaining("on your Mac"),
+          },
+          {
+            agentId: "gemini",
+            project: "COMET",
+            prompt: "Add phrase translation.",
+            reply: expect.stringContaining("offline"),
+          },
+        ],
+      },
+      {
+        time: "17:30",
+        agentId: "shopping-agent",
+        reads: ["console"],
+        note: "Cart awaiting approval",
+      },
+      { time: "22:00", agentId: "gemini", note: "Journal drafted" },
+    ]);
+    expect(publicDay).not.toHaveProperty("scenarios");
+  });
+
+  it("publishes the same illustrated exchanges and reused notes in the text protocol", () => {
+    const text = formatLlmsTxt(PROFILE);
+    expect(text).toContain("A day with StarLab");
+    expect(text).toContain("Scripted chats and sample notes. No live actions.");
+    for (const { time, title, note, chats } of PROFILE.starlab.moments) {
+      expect(text).toContain(time + " · " + title);
+      expect(text).toContain(note);
+      for (const chat of chats) {
+        expect(text).toContain(chat.prompt);
+        expect(text).toContain(chat.reply);
+      }
+    }
+    const builds = text.split("10:00 · Parallel builds")[1]?.split("17:30 · Weekly shop")[0];
+    expect(builds).toContain("Keep translations offline");
+    expect(builds).toContain("Codex (Snap)");
+    expect(builds).toContain("Gemini (COMET)");
+    expect(text).not.toMatch(/Interactive Scenarios|Order confirmed|PR merged/);
+  });
+
+  it("rejects a day where an agent reads a note that does not exist yet", () => {
+    const invalid = structuredClone(PROFILE);
+    invalid.starlab.moments[2]!.reads.push("journal");
+    expect(ProfileSchema.safeParse(invalid).success).toBe(false);
+  });
+
+  it("rejects missing agents and empty or duplicate moments", () => {
+    const broken = structuredClone(PROFILE);
+    broken.starlab.agentChips[0] = broken.starlab.agentChips[1]!;
+    expect(ProfileSchema.safeParse(broken).success).toBe(false);
+    const repeated = structuredClone(PROFILE);
+    repeated.starlab.moments[4] = repeated.starlab.moments[0]!;
+    expect(ProfileSchema.safeParse(repeated).success).toBe(false);
+    const missing = structuredClone(PROFILE);
+    missing.starlab.moments[2]!.chats = [];
+    expect(ProfileSchema.safeParse(missing).success).toBe(false);
+  });
+
+  it("keeps simulated status claims and internal authority levels out of the public profile", () => {
+    for (const payload of [formatProfileJson(PROFILE), formatLlmsTxt(PROFILE)]) {
+      expect(payload).not.toMatch(/98% cognitive|A0-A4|Order confirmed|PR merged/);
+    }
+  });
+
   it("detects a synthetic phone number with or without formatting", () => {
     const groups = ["9999", "9999"];
     expect(groups.join("")).toMatch(PERSONAL_PHONE_PATTERN);

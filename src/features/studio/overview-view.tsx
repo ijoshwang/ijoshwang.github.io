@@ -1,20 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useReducer } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { ArrowUpRight } from "lucide-react";
-import {
-  partitionProjectsByTier,
-  type Profile,
-  type ProjectItem,
-  type StarLabScenarioId,
-} from "@/domain/profile-schema";
+import { partitionProjectsByTier, type Profile, type ProjectItem } from "@/domain/profile-schema";
 import { WORK_SECTION_LABEL } from "@/domain/site-config";
 import { StarLabStage } from "@/features/starlab/starlab-stage";
-import {
-  buildStarLabViewState,
-  createInitialStarLabInteractionState,
-  reduceStarLabInteraction,
-} from "@/features/starlab/starlab-view-model";
 import { MagneticHero } from "./magnetic-hero";
 import { ShowcaseFrame } from "./showcase-frame";
 import { useSiteActions } from "./site-shell";
@@ -30,45 +20,12 @@ interface OverviewViewProps {
 }
 
 export function OverviewView({ profile }: OverviewViewProps) {
-  const { showToast, syncScrolledSection, navigateToSection, isProgrammaticScrollActive } =
-    useSiteActions();
-
-  const [starlabInteraction, dispatchStarLab] = useReducer(
-    reduceStarLabInteraction,
-    profile.starlab,
-    createInitialStarLabInteractionState,
-  );
-
-  const starlabView = useMemo(
-    () =>
-      buildStarLabViewState({
-        starlab: profile.starlab,
-        ...starlabInteraction,
-      }),
-    [profile.starlab, starlabInteraction],
-  );
+  const { syncScrolledSection, navigateToSection, isProgrammaticScrollActive } = useSiteActions();
 
   const { flagship: featuredProjects } = useMemo(
     () => partitionProjectsByTier(profile.projects),
     [profile.projects],
   );
-
-  const handleSelectScenario = useCallback((scenarioId: StarLabScenarioId) => {
-    dispatchStarLab({ type: "select-scenario", scenarioId });
-  }, []);
-
-  const handleAdvanceSwapAgent = useCallback(() => {
-    dispatchStarLab({ type: "advance-swap-agent" });
-  }, []);
-
-  const handleReplay = useCallback(() => {
-    dispatchStarLab({ type: "replay" });
-  }, []);
-
-  const handleApproveGate = useCallback(() => {
-    dispatchStarLab({ type: "approve-gate", scenarioId: starlabView.activeScenario.id });
-    showToast(starlabView.activeScenario.approvedNote ?? "Human sign-off confirmed.");
-  }, [showToast, starlabView.activeScenario.approvedNote, starlabView.activeScenario.id]);
 
   const handleExploreStarLab = useCallback(() => {
     navigateToSection("starlab");
@@ -134,17 +91,15 @@ export function OverviewView({ profile }: OverviewViewProps) {
 
       <section
         id="starlab"
+        tabIndex={-1}
         aria-labelledby="starlab-stage-heading"
         className="mt-14 scroll-mt-24 border-t border-[var(--border-subtle)] pt-14 sm:mt-20 sm:pt-16"
       >
-        <StarLabStage
-          starlab={profile.starlab}
-          view={starlabView}
-          onSelectScenario={handleSelectScenario}
-          onAdvanceSwapAgent={handleAdvanceSwapAgent}
-          onApproveGate={handleApproveGate}
-          onReplay={handleReplay}
-        />
+        <h2 id="starlab-stage-heading">{profile.starlab.name}</h2>
+        <p>
+          {profile.starlab.tagline} {profile.starlab.summary}
+        </p>
+        <StarLabStage starlab={profile.starlab} />
       </section>
 
       <section
