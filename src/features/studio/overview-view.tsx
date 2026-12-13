@@ -1,11 +1,10 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 import { galleryProjects, type Profile } from "@/domain/profile-schema";
 import { StarLabStage } from "@/features/starlab/starlab-stage";
-import { MagneticHero } from "./magnetic-hero";
+import { StudioScene } from "./studio-scene";
 import { WorkGallery } from "./work-gallery";
-import { useSiteActions } from "./site-shell";
 import { SectionLink } from "./section-navigation";
 import { About } from "./about";
 import styles from "./starlab-intro.module.css";
@@ -16,17 +15,11 @@ interface OverviewViewProps {
 }
 
 export function OverviewView({ profile }: OverviewViewProps) {
-  const { navigateToSection } = useSiteActions();
-
   const { selected } = useMemo(() => galleryProjects(profile), [profile]);
-
-  const handleExploreStarLab = useCallback(() => {
-    navigateToSection("starlab");
-  }, [navigateToSection]);
 
   return (
     <>
-      <MagneticHero identity={profile.identity} onExploreWork={handleExploreStarLab} />
+      <StudioScene identity={profile.identity} agents={profile.starlab.agentChips} />
 
       <section
         id="starlab"

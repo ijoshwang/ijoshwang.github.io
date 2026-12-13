@@ -73,11 +73,16 @@
   margin-left: calc(22px - clamp(26px, 4.1vw, 65px));
 }
 
-.theme {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
+.site[data-viewpoint="outside"] .header {
+  --nav: #effafa;
+  --line: #bccec9;
+  --accent: #046c69;
+  color: #122d46;
+}
+.site[data-viewpoint="outside"] .brand {
+  font-family: var(--sky);
+  font-weight: 730;
+  letter-spacing: -0.056em;
 }
 
 .navigation {
@@ -102,17 +107,6 @@
 
 .menu {
   display: none;
-}
-
-.toast {
-  position: fixed;
-  top: calc(var(--head) + 10px);
-  right: 5%;
-  padding: 8px 16px;
-  border-radius: 30px;
-  background: var(--ink);
-  color: var(--bg);
-  z-index: 40;
 }
 
 @media (max-width: 47.5em) {

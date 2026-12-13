@@ -16,7 +16,6 @@ const rawProfile: Profile = {
     ],
     heroHeadlineLines: ["Building my", "Personal Agent OS."],
     heroSubheadline: "Evolving together with agents in the Agentic Era.",
-    heroCtaLabel: "Explore StarLab",
     contact: {
       email: "ijoshwang@gmail.com",
       github: "https://github.com/ijoshwang",
