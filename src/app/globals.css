@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--display);
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
 
   /* Clean 3-size body scale below hero (Tailwind v4 font-size utilities) */
   --text-heading: 1.75rem;
@@ -15,6 +15,21 @@
 }
 
 :root {
+  --head: clamp(68px, 5.8vw, 86px);
+  --sans: var(--dm-sans), "Helvetica Neue", Arial, sans-serif;
+  --mono: "SFMono-Regular", Consolas, monospace;
+  --display: var(--fraunces), Georgia, serif;
+  --sky: var(--outfit), var(--sans);
+  --ink: #431927;
+  --bg: #fff8eb;
+  --dim: #77544c;
+  --accent: #ac441e;
+  --line: #dcceb8;
+  --hot: #ea6016;
+  --cover: #ffdf83;
+  --nav: #fff3d6;
+  --panel: #ffe8a7;
+  scroll-padding-top: var(--head);
   --ease-craft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -115,12 +130,33 @@
   --silo-surface: #141219;
 }
 
+@media (max-width: 47.5em) {
+  :root {
+    --head: 62px;
+  }
+}
+
 body {
   margin: 0;
-  font-family: var(--font-sans);
+  font: 1.0625rem/1.5 var(--sans);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+button:enabled {
+  cursor: pointer;
+}
+a,
+button {
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+:is(main, section, footer)[tabindex="-1"]:focus {
+  outline: none;
 }
 
 .craft-color {

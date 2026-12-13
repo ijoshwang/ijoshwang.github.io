@@ -13,16 +13,17 @@ import {
 } from "../studio-view-model";
 
 describe("studio single-page navigation view model", () => {
-  it("exposes StarLab, Work, and Contact in reading order", () => {
-    expect(PRIMARY_NAV_ITEMS.map((item) => item.label)).toEqual(["StarLab", "Work", "Contact"]);
-    expect(PRIMARY_NAV_ITEMS.map((item) => item.id)).toEqual(["starlab", "work", "contact"]);
+  it("exposes StarLab, Work, and About in reading order", () => {
+    expect(PRIMARY_NAV_ITEMS.map((item) => item.label)).toEqual(["StarLab", "Work", "About"]);
+    expect(PRIMARY_NAV_ITEMS.map((item) => item.id)).toEqual(["starlab", "work", "about"]);
   });
 
   it("maps scrolled sections cleanly to active nav items", () => {
     expect(resolveNavForSection("top")).toBeNull();
     expect(resolveNavForSection("starlab")).toBe("starlab");
     expect(resolveNavForSection("work")).toBe("work");
-    expect(resolveNavForSection("contact")).toBe("contact");
+    expect(resolveNavForSection("about")).toBe("about");
+    expect(resolveNavForSection("contact")).toBe("about");
   });
 
   it("builds and parses section hash URLs while preserving query parameters", () => {
@@ -34,7 +35,15 @@ describe("studio single-page navigation view model", () => {
     expect(parseSectionHash("#starlab")).toBe("starlab");
     expect(parseSectionHash("#tools")).toBe("work");
     expect(parseSectionHash("#thinking")).toBe("starlab");
-    expect(parseSectionHash("#unknown")).toBe("top");
+    expect(parseSectionHash("#about")).toBe("about");
+    expect(parseSectionHash("#contact")).toBe("contact");
+    expect(parseSectionHash("#home")).toBe("top");
+    expect(parseSectionHash("")).toBe("top");
+  });
+
+  it("leaves detail links and unfamiliar hashes to their own destinations", () => {
+    expect(parseSectionHash("#webpilot")).toBeNull();
+    expect(parseSectionHash("#unknown")).toBeNull();
   });
 
   it("resolves active section from scroll coordinates and bottom boundary", () => {

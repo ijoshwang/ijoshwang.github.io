@@ -151,6 +151,7 @@ export const ProfileSchema = z.object({
     role: z.string().min(1),
     location: z.string().min(1),
     availability: z.string().min(1),
+    bio: z.tuple([z.string().min(1), z.string().min(1)]),
     heroHeadlineLines: z.tuple([z.string().min(1), z.string().min(1)]),
     heroSubheadline: z.string().min(1),
     heroCtaLabel: z.string().min(1),

@@ -10,6 +10,10 @@ const rawProfile: Profile = {
     role: "AI Builder",
     location: "Hong Kong / Worldwide Remote",
     availability: "Open to Senior & Staff AI, Agent, or Full-Stack Roles",
+    bio: [
+      "I studied industrial design and started out designing and building websites.",
+      "I’ve led engineering teams and built products used by millions in China. Today I build full-stack software with AI agents in Hong Kong.",
+    ],
     heroHeadlineLines: ["Building my", "Personal Agent OS."],
     heroSubheadline: "Evolving together with agents in the Agentic Era.",
     heroCtaLabel: "Explore StarLab",

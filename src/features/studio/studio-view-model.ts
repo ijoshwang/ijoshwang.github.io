@@ -1,7 +1,7 @@
 export type ThemeMode = "light" | "dark";
 export type SurfaceMode = "human" | "agent";
-export type NavSectionId = "starlab" | "work" | "contact";
-export type SectionId = "top" | NavSectionId;
+export type NavSectionId = "starlab" | "work" | "about";
+export type SectionId = "top" | "contact" | NavSectionId;
 
 export interface NavItem {
   id: NavSectionId;
@@ -12,10 +12,11 @@ export interface NavItem {
 export const PRIMARY_NAV_ITEMS: readonly NavItem[] = [
   { id: "starlab", label: "StarLab", href: "/#starlab" },
   { id: "work", label: "Work", href: "/#work" },
-  { id: "contact", label: "Contact", href: "/#contact" },
+  { id: "about", label: "About", href: "/#about" },
 ];
 
 export function resolveNavForSection(section: SectionId): NavSectionId | null {
+  if (section === "contact") return "about";
   return section === "top" ? null : section;
 }
 
@@ -28,11 +29,13 @@ export function buildSectionHashUrl(pathname: string, section: SectionId, search
   return `${cleanPath}${cleanSearch}#${section}`;
 }
 
-export function parseSectionHash(hash: string): SectionId {
+export function parseSectionHash(hash: string): SectionId | null {
   const normalized = hash.replace(/^#/, "").toLowerCase();
+  if (!normalized || normalized === "home" || normalized === "top") return "top";
+  if (normalized === "contact") return "contact";
   if (normalized === "tools") return "work";
   if (normalized === "thinking") return "starlab";
-  return PRIMARY_NAV_ITEMS.find((item) => item.id === normalized)?.id ?? "top";
+  return PRIMARY_NAV_ITEMS.find((item) => item.id === normalized)?.id ?? null;
 }
 
 export interface SectionPosition {

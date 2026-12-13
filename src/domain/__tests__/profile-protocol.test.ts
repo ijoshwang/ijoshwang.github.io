@@ -68,6 +68,15 @@ describe("profile protocol and privacy boundaries", () => {
     expect(llms).not.toMatch(/\bSpec #\d+\b/i);
   });
 
+  it("shares the short public bio and contact with readers of both formats", () => {
+    const { identity } = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
+    expect(identity.bio).toHaveLength(2);
+    const llms = formatLlmsTxt(PROFILE);
+    for (const paragraph of identity.bio) expect(llms).toContain(paragraph);
+    expect(identity.contact.email).toBe("ijoshwang@gmail.com");
+    expect(llms).toContain(identity.contact.email);
+  });
+
   it("detects a synthetic phone number with or without formatting", () => {
     const groups = ["9999", "9999"];
     expect(groups.join("")).toMatch(PERSONAL_PHONE_PATTERN);

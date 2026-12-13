@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useReducer } from "react";
+import { useCallback, useMemo, useReducer } from "react";
 import { ArrowUpRight } from "lucide-react";
 import {
   partitionProjectsByTier,
@@ -18,20 +18,17 @@ import {
 import { MagneticHero } from "./magnetic-hero";
 import { ShowcaseFrame } from "./showcase-frame";
 import { useSiteActions } from "./site-shell";
-import {
-  parseSectionHash,
-  PRIMARY_NAV_ITEMS,
-  resolveScrolledSection,
-  type SectionPosition,
-} from "./studio-view-model";
+import { SectionLink } from "./section-navigation";
+import { About } from "./about";
+import styles from "./starlab-intro.module.css";
+import chapter from "./chapter.module.css";
 
 interface OverviewViewProps {
   profile: Profile;
 }
 
 export function OverviewView({ profile }: OverviewViewProps) {
-  const { showToast, syncScrolledSection, navigateToSection, isProgrammaticScrollActive } =
-    useSiteActions();
+  const { showToast, navigateToSection } = useSiteActions();
 
   const [starlabInteraction, dispatchStarLab] = useReducer(
     reduceStarLabInteraction,
@@ -74,69 +71,39 @@ export function OverviewView({ profile }: OverviewViewProps) {
     navigateToSection("starlab");
   }, [navigateToSection]);
 
-  // Sync URL #hash with scroll position via history.replaceState (never mutating Back history)
-  useEffect(() => {
-    const navigateFromHash = () => {
-      const section = parseSectionHash(window.location.hash);
-      if (section !== "top") {
-        navigateToSection(section);
-      }
-    };
-
-    navigateFromHash();
-    window.addEventListener("hashchange", navigateFromHash);
-
-    const syncFromScroll = () => {
-      if (isProgrammaticScrollActive()) return;
-
-      const scrollTop = window.scrollY;
-      const sectionPositions: SectionPosition[] = [];
-      for (const { id } of PRIMARY_NAV_ITEMS) {
-        const element = document.getElementById(id);
-        if (!element) continue;
-        sectionPositions.push({
-          id,
-          top: element.getBoundingClientRect().top + scrollTop,
-        });
-      }
-
-      const current = resolveScrolledSection({
-        scrollTop,
-        viewportHeight: window.innerHeight,
-        docHeight: document.documentElement.scrollHeight,
-        sectionPositions,
-      });
-      syncScrolledSection(current);
-    };
-
-    let rafId = 0;
-    const onScroll = () => {
-      if (rafId !== 0) return;
-      rafId = window.requestAnimationFrame(() => {
-        rafId = 0;
-        syncFromScroll();
-      });
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("hashchange", navigateFromHash);
-      window.removeEventListener("scroll", onScroll);
-      if (rafId !== 0) {
-        window.cancelAnimationFrame(rafId);
-      }
-    };
-  }, [isProgrammaticScrollActive, navigateToSection, syncScrolledSection]);
-
   return (
     <>
       <MagneticHero identity={profile.identity} onExploreWork={handleExploreStarLab} />
 
       <section
         id="starlab"
-        aria-labelledby="starlab-stage-heading"
-        className="mt-14 scroll-mt-24 border-t border-[var(--border-subtle)] pt-14 sm:mt-20 sm:pt-16"
+        tabIndex={-1}
+        aria-labelledby="starlab-title"
+        className={styles.section}
       >
+        <div className={styles.intro}>
+          <div className={styles.banner}>
+            <div>
+              <p className={chapter.chapter}>01 &nbsp; / &nbsp; {profile.starlab.eyebrow}</p>
+              <h2 id="starlab-title" className={chapter.heading}>
+                {profile.starlab.name}
+              </h2>
+            </div>
+            <p className={styles.summary}>
+              {profile.starlab.tagline}
+              <span>{profile.starlab.summary}</span>
+            </p>
+            <svg aria-hidden="true" viewBox="0 0 64 64">
+              <path
+                d="M32 0C36 24 40 28 64 32C40 36 36 40 32 64C28 40 24 36 0 32C24 28 28 24 32 0"
+                fill="currentColor"
+              />
+            </svg>
+          </div>
+          <SectionLink section="work" className={styles.jump}>
+            Skip to work <span aria-hidden="true">↓</span>
+          </SectionLink>
+        </div>
         <StarLabStage
           starlab={profile.starlab}
           view={starlabView}
@@ -149,8 +116,9 @@ export function OverviewView({ profile }: OverviewViewProps) {
 
       <section
         id="work"
+        tabIndex={-1}
         aria-labelledby="work-heading"
-        className="mt-20 scroll-mt-24 border-t border-[var(--border-subtle)] pt-14 sm:mt-24 sm:pt-16"
+        className="mt-20 border-t border-[var(--border-subtle)] pt-14 sm:mt-24 sm:pt-16"
       >
         <h2
           id="work-heading"
@@ -163,6 +131,7 @@ export function OverviewView({ profile }: OverviewViewProps) {
           <ProjectExhibit key={project.id} project={project} />
         ))}
       </section>
+      <About identity={profile.identity} />
     </>
   );
 }
@@ -173,7 +142,7 @@ function ProjectExhibit({ project }: { project: ProjectItem }) {
   return (
     <article
       id={project.slug}
-      className={`mt-8 scroll-mt-24 ${hasMedia ? "grid items-center gap-8 lg:grid-cols-2 lg:gap-12" : ""}`}
+      className={`mt-8 ${hasMedia ? "grid items-center gap-8 lg:grid-cols-2 lg:gap-12" : ""}`}
     >
       <div className="max-w-[64ch] select-text">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">

@@ -1,0 +1,114 @@
+.footer {
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding: clamp(44px, 5vw, 90px) 0 98px;
+}
+
+.wrap {
+  width: min(90%, 1320px);
+  margin-inline: auto;
+}
+
+.end,
+.social,
+.base,
+.email {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 22px;
+  justify-content: space-between;
+}
+
+.contact {
+  min-width: 0;
+}
+
+.email {
+  font: 650 clamp(1.625rem, 4.65vw, 4.625rem)/1.35 var(--display);
+  font-variation-settings:
+    "SOFT" 78,
+    "WONK" 1,
+    "opsz" 60;
+  letter-spacing: -0.058em;
+  gap: 0.27em;
+  margin-top: 0.14em;
+  justify-content: flex-start;
+  overflow-wrap: anywhere;
+}
+
+.email button {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.email button:hover {
+  color: var(--accent);
+}
+
+.social {
+  font-size: 1.125rem;
+  font-weight: 560;
+  gap: 30px;
+}
+
+.social a,
+.base a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.footer a:hover,
+.status a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.status {
+  font-size: 0.875rem;
+  color: var(--dim);
+}
+
+.base {
+  position: relative;
+  margin-top: 46px;
+  border-top: 1px solid color-mix(in srgb, currentColor 19%, transparent);
+  padding-top: 22px;
+  color: var(--dim);
+  font-size: 0.875rem;
+  gap: 10px;
+}
+
+.base::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  pointer-events: none;
+  width: 94px;
+  aspect-ratio: 3.15;
+  background:
+    url(/scene/green-012.webp) -7% 50% / 47% auto no-repeat,
+    url(/scene/purple-016.webp) 55% 50% / 47% auto no-repeat,
+    url(/scene/orange-020.webp) 110% 50% / 47% auto no-repeat;
+  filter: drop-shadow(0 2px 1px rgb(57 18 37 / 14.5%));
+}
+
+@media (max-width: 47.5em) {
+  .email {
+    font-size: clamp(1.375rem, 6.85vw, 2.625rem);
+  }
+  .end {
+    gap: 30px;
+  }
+  .base {
+    margin-top: 48px;
+    font-size: 0.8125rem;
+  }
+}
