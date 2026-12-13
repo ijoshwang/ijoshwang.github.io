@@ -223,6 +223,21 @@ describe("profile protocol and privacy boundaries", () => {
     }
   });
 
+  it("groups the four desktop captures and both recorded interactions with Jianguo", () => {
+    const profile = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
+    const launches = profile.projects.filter(({ name }) => name.includes("Smartisan"));
+    expect(launches).toHaveLength(1);
+    expect(profile.gallery.filter((slug) => slug === "phone-launch")).toHaveLength(1);
+    const text = formatLlmsTxt(PROFILE);
+    expect(text.match(/#phone-launch\)/g)).toHaveLength(1);
+    for (const output of [text, JSON.stringify(launches[0])]) {
+      expect(output).toContain("M1 box");
+      expect(output).toContain("T2 magnifier");
+      expect(output).toMatch(/four desktop captures/i);
+      expect(output).toMatch(/controls (here )?are new/i);
+    }
+  });
+
   it("detects a synthetic phone number with or without formatting", () => {
     const groups = ["9999", "9999"];
     expect(groups.join("")).toMatch(PERSONAL_PHONE_PATTERN);

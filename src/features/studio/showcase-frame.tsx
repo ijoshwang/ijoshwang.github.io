@@ -9,10 +9,18 @@ interface FrameProps {
   origin: string;
   unavailable?: boolean;
   credits?: ReactNode;
+  choices?: ReactNode;
   children: ReactNode;
 }
 
-export function ShowcaseFrame({ project, origin, unavailable, credits, children }: FrameProps) {
+export function ShowcaseFrame({
+  project,
+  origin,
+  unavailable,
+  credits,
+  choices,
+  children,
+}: FrameProps) {
   return (
     <article className="exhibit">
       <div className="exhibit-heading">
@@ -22,7 +30,10 @@ export function ShowcaseFrame({ project, origin, unavailable, credits, children 
         <h2 id={`exhibit-${project.slug}`} aria-live="polite">
           {project.name}
         </h2>
-        <p className="exhibit-guide">{project.summary}</p>
+        <p className="exhibit-guide" aria-live="polite">
+          {project.summary}
+        </p>
+        {choices}
       </div>
       <div className="exhibit-stage">
         {unavailable ? (

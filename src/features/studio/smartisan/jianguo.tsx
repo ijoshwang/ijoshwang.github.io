@@ -26,7 +26,13 @@ function phoneStyle(
   return { "--rest": phone.resting + "%", "--tone": phone.light };
 }
 
-export function Jianguo({ onError }: { onError: () => void }) {
+interface JianguoProps {
+  onError: () => void;
+  pianoUnavailable: boolean;
+  onAudioError: () => void;
+}
+
+export function Jianguo({ onError, pianoUnavailable, onAudioError }: JianguoProps) {
   const [active, setActive] = useState<number | null>(null);
   const covers = useRef<(HTMLSpanElement | null)[]>([]);
   // One crest lifts the seven backs together. A camera near the pointer
@@ -42,7 +48,6 @@ export function Jianguo({ onError }: { onError: () => void }) {
   const piano = useRef<ReturnType<typeof openPiano> | null>(null);
   const [enabled, setEnabled] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [failed, setFailed] = useState(false);
   const sweep = useRef({ previous: -1, direction: 0, at: 0 });
   const release = useRef<number | undefined>(undefined);
   function releaseSoon() {
@@ -71,10 +76,10 @@ export function Jianguo({ onError }: { onError: () => void }) {
   }
   function unavailable() {
     mute();
-    setFailed(true);
+    onAudioError();
   }
   function activate() {
-    if (failed) return null;
+    if (pianoUnavailable) return null;
     if (!piano.current) {
       try {
         piano.current = openPiano(unavailable);
@@ -171,7 +176,11 @@ export function Jianguo({ onError }: { onError: () => void }) {
         <div
           className="jg-row"
           role="group"
-          aria-label="Seven Jianguo phones. Play with 1 through 7 or A S D F G H J."
+          aria-label={
+            pianoUnavailable
+              ? "Seven Jianguo phones"
+              : "Seven Jianguo phones. Play with 1 through 7 or A S D F G H J."
+          }
           data-rest={active === null}
           onPointerDown={(event) => {
             if (event.button === 0 && event.isPrimary)
@@ -224,9 +233,9 @@ export function Jianguo({ onError }: { onError: () => void }) {
           ))}
         </div>
       </div>
-      {failed ? (
+      {pianoUnavailable ? (
         <p className="jg-controls" role="status">
-          Piano unavailable. You can still move the phones.
+          Piano unavailable. You can still try the wave.
         </p>
       ) : (
         <div className="jg-controls">
