@@ -1,0 +1,62 @@
+import type { StarLabAgentId } from "@/domain/profile-schema";
+import styles from "./starlab-art.module.css";
+
+export function ClayIcon({ index, className = "" }: { index: number; className?: string }) {
+  const x = ((index % 4) / 3) * 100;
+  const y = Math.floor(index / 4) * 50;
+  return (
+    <i
+      className={`${styles.icon} ${className}`}
+      aria-hidden="true"
+      style={{ backgroundPosition: `${x}% ${y}%` }}
+    />
+  );
+}
+
+export function AgentArt({ id, className = "" }: { id: StarLabAgentId; className?: string }) {
+  if (id === "chatgpt-dot") {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true" color="#157667">
+        <g stroke="currentColor" strokeWidth="1.55" opacity=".88">
+          {[0, 60, 120].map((angle) => (
+            <ellipse
+              key={angle}
+              cx={12}
+              cy={12}
+              rx={8}
+              ry={4.4}
+              transform={`rotate(${angle} 12 12)`}
+            />
+          ))}
+        </g>
+        <circle cx={12} cy={12} r={2.9} fill="currentColor" />
+      </svg>
+    );
+  }
+  if (id === "grok-bot") {
+    return (
+      <svg
+        className={className}
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+        color="#994a83"
+        strokeLinecap="round"
+      >
+        <circle
+          cx={12}
+          cy={12}
+          r={7.2}
+          stroke="currentColor"
+          strokeWidth={1.9}
+          strokeDasharray="34 9"
+          transform="rotate(-24 12 12)"
+        />
+        <path d="M6.5 18.2 18.2 5.8" stroke="currentColor" strokeWidth={2.1} />
+        <circle cx={9.6} cy={10.4} r={1.25} fill="currentColor" />
+        <circle cx={14.6} cy={13.8} r={1.25} fill="currentColor" />
+      </svg>
+    );
+  }
+  return <i aria-hidden="true" className={`${styles.character} ${className}`} data-agent={id} />;
+}

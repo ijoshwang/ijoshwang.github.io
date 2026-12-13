@@ -1,0 +1,27 @@
+.icon,
+.character {
+  display: block;
+  aspect-ratio: 1;
+  flex: none;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 1px #4e233128);
+}
+.icon {
+  background: url("/starlab/parts.webp") no-repeat 0 0 / 400% 300%;
+}
+.character {
+  position: relative;
+}
+.character::before {
+  content: "";
+  position: absolute;
+  inset: -28.5%;
+  background: center / contain no-repeat url("/scene/green-020.webp");
+}
+.character[data-agent="gemini"]::before {
+  background-image: url("/scene/purple-016.webp");
+  translate: 5% 0;
+}
+.character[data-agent="shopping-agent"]::before {
+  background-image: url("/scene/orange-016.webp");
+}

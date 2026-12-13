@@ -7,8 +7,8 @@ export const StarLabAgentIdSchema = z.enum([
   "chatgpt-dot",
   "grok-bot",
   "codex",
-  "antigravity",
-  "claude-code",
+  "gemini",
+  "shopping-agent",
 ]);
 export type StarLabAgentId = z.infer<typeof StarLabAgentIdSchema>;
 
@@ -20,14 +20,6 @@ export type StarLabCorePillarId = z.infer<typeof StarLabCorePillarIdSchema>;
 
 export const StarLabLoopStageIdSchema = z.enum(["schedules", "evals", "validation"]);
 export type StarLabLoopStageId = z.infer<typeof StarLabLoopStageIdSchema>;
-
-export const StarLabScenarioIdSchema = z.enum([
-  "swap-agents",
-  "daily-ops",
-  "proactive-shopping",
-  "self-evolution",
-]);
-export type StarLabScenarioId = z.infer<typeof StarLabScenarioIdSchema>;
 
 export const StarLabBeforeSiloSchema = z.object({
   id: z.string().min(1),
@@ -63,31 +55,31 @@ export const StarLabLoopStageSchema = z.object({
 });
 export type StarLabLoopStage = z.infer<typeof StarLabLoopStageSchema>;
 
-export const StarLabApprovalItemSchema = z.object({
-  id: z.string().min(1),
-  label: z.string().min(1),
-  scopeBadge: z.string().min(1),
-});
-export type StarLabApprovalItem = z.infer<typeof StarLabApprovalItemSchema>;
+const MomentIdSchema = z.enum(["brief", "console", "coding", "cart", "journal"]);
+export type MomentId = z.infer<typeof MomentIdSchema>;
 
-export const StarLabScenarioSchema = z.object({
-  id: StarLabScenarioIdSchema,
-  shortLabel: z.string().min(1),
-  headline: z.string().min(1),
-  summary: z.string().min(1),
-  accent: AccentToneSchema,
-  activeAgentIds: z.array(StarLabAgentIdSchema).min(1),
-  activePillarIds: z.array(StarLabCorePillarIdSchema).min(1),
-  activeLoopStageIds: z.array(StarLabLoopStageIdSchema),
-  checkedRules: z.array(z.string().min(1)).optional(),
-  orchestratorPushLabel: z.string().min(1).optional(),
-  approvalItems: z.array(StarLabApprovalItemSchema).optional(),
-  requiresApproval: z.boolean(),
-  approveActionLabel: z.string().min(1).optional(),
-  approvedNote: z.string().min(1).optional(),
-  updatesCoreOnApprove: z.boolean().optional(),
+const ScriptedChatSchema = z.object({
+  agentId: StarLabAgentIdSchema,
+  project: z.enum(["Snap", "COMET"]).optional(),
+  greeting: z.string().min(1).optional(),
+  prompt: z.string().min(1),
+  reply: z.string().min(1),
+  followUp: z.string().min(1).optional(),
 });
-export type StarLabScenario = z.infer<typeof StarLabScenarioSchema>;
+export type ScriptedChat = z.infer<typeof ScriptedChatSchema>;
+
+const StarLabMomentSchema = z.object({
+  id: MomentIdSchema,
+  time: z.enum(["07:30", "08:15", "10:00", "17:30", "22:00"]),
+  title: z.string().min(1),
+  tab: z.string().min(1),
+  agentId: StarLabAgentIdSchema,
+  action: z.string().min(1),
+  note: z.string().min(1),
+  reads: z.array(MomentIdSchema),
+  chats: z.array(ScriptedChatSchema).min(1).max(2),
+});
+export type StarLabMoment = z.infer<typeof StarLabMomentSchema>;
 
 export const ProjectMediaSchema = z.object({
   kind: z.enum(["image", "video"]),
@@ -135,6 +127,7 @@ const ProfileFields = z.object({
     role: z.string().min(1),
     location: z.string().min(1),
     availability: z.string().min(1),
+    bio: z.tuple([z.string().min(1), z.string().min(1)]),
     heroHeadlineLines: z.tuple([z.string().min(1), z.string().min(1)]),
     heroSubheadline: z.string().min(1),
     heroCtaLabel: z.string().min(1),
@@ -163,14 +156,35 @@ const ProfileFields = z.object({
     externalLayerLabel: z.string().min(1),
     osTitle: z.string().min(1),
     osSubtitle: z.string().min(1),
-    agentChips: z.array(StarLabAgentChipSchema).length(5),
+    agentChips: z
+      .array(StarLabAgentChipSchema)
+      .length(5)
+      .refine(
+        (chips) => new Set(chips.map(({ id }) => id)).size === chips.length,
+        "Each agent needs a distinct ID.",
+      ),
     coreTitle: z.string().min(1),
     coreSubtitle: z.string().min(1),
     corePillars: z.array(StarLabCorePillarSchema).length(3),
     loopTitle: z.string().min(1),
     loopSubtitle: z.string().min(1),
     loopStages: z.array(StarLabLoopStageSchema).length(3),
-    scenarios: z.array(StarLabScenarioSchema).length(4),
+    dayTitle: z.string().min(1),
+    dayDescription: z.string().min(1),
+    moments: z
+      .array(StarLabMomentSchema)
+      .length(5)
+      .refine(
+        (moments) => new Set(moments.map(({ id }) => id)).size === moments.length,
+        "Each moment needs a distinct ID.",
+      )
+      .refine(
+        (moments) =>
+          moments.every(({ reads }, i) =>
+            reads.every((source) => moments.slice(0, i).some(({ id }) => id === source)),
+          ),
+        "A moment can only read notes from earlier in the day.",
+      ),
   }),
   projects: z.array(ProjectItemSchema).min(1),
   gallery: z.array(z.string().min(1)).min(1),

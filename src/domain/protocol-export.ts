@@ -9,6 +9,9 @@ export function formatLlmsTxt(profile: Profile): string {
   const orchestrators = starlab.agentChips.filter((chip) => chip.roleGroup === "orchestrator");
   const specialists = starlab.agentChips.filter((chip) => chip.roleGroup === "specialists");
 
+  const agents = new Map(starlab.agentChips.map(({ id, name }) => [id, name]));
+  const notes = new Map(starlab.moments.map(({ id, note }) => [id, note]));
+
   const lines: string[] = [
     `# ${identity.fullName} | ${identity.role}`,
     "",
@@ -36,9 +39,26 @@ export function formatLlmsTxt(profile: Profile): string {
     `### 2. ${starlab.loopTitle} (${starlab.loopSubtitle})`,
     ...starlab.loopStages.map((stage) => `- **${stage.name}**: ${stage.detail}`),
     "",
-    "### Interactive Scenarios",
-    ...starlab.scenarios.map((scenario) => `- **${scenario.shortLabel}**: ${scenario.summary}`),
+    `### ${starlab.dayTitle}`,
     "",
+    starlab.dayDescription,
+    "",
+    ...starlab.moments.flatMap(({ time, title, chats, reads, note }) => [
+      `#### ${time} · ${title}`,
+      ...(reads.length ? [`- Reads: ${reads.map((id) => notes.get(id)).join(", ")}`] : []),
+      ...chats.flatMap(({ agentId, project, greeting, prompt, reply, followUp }) => {
+        const agent = agents.get(agentId);
+        return [
+          `- **${agent}${project ? ` (${project})` : ""}**`,
+          ...(greeting ? [`  - ${agent}: ${greeting}`] : []),
+          `  - Josh: ${prompt}`,
+          `  - ${agent}: ${reply}`,
+          ...(followUp ? [`  - ${agent}: ${followUp}`] : []),
+        ];
+      }),
+      `- Sample note: ${note}`,
+      "",
+    ]),
     `## ${WORK_SECTION_LABEL}`,
     "",
     ...selected.flatMap((project) => [
@@ -59,6 +79,9 @@ export function formatLlmsTxt(profile: Profile): string {
         `- **${project.name}** (${project.metricBadge}, ${project.period}): ${project.tagline}. ${project.summary}`,
     ),
     "",
+    "## About",
+    "",
+    ...identity.bio.flatMap((paragraph) => [paragraph, ""]),
     "## Design Notes",
     "",
     ...designNotes.map((note) => `- **${note.title}** ${note.body}`),

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 154 118" aria-hidden="true">
+    <defs>
+      <linearGradient id="bag" x1="0.3" y1="0" x2=".55" y2="1"><stop stop-color="#ffbe63"/><stop offset=".55" stop-color="#f48936"/><stop offset="1" stop-color="#d05a21"/></linearGradient>
+      <linearGradient id="roll" x2="1" y2=".1"><stop stop-color="#eacfa5"/><stop offset=".38" stop-color="#fffef7"/><stop offset="1" stop-color="#e1c8a6"/></linearGradient>
+      <linearGradient id="beans" x2="1" y2=".7"><stop stop-color="#795056"/><stop offset="1" stop-color="#462438"/></linearGradient>
+      <linearGradient id="oats" x1="0" x2="1" y1="0" y2=".5"><stop stop-color="#b8dc89"/><stop offset="1" stop-color="#478c5b"/></linearGradient>
+    </defs>
+    <g transform="rotate(-13 43 57)">
+     <rect x="24" y="20" width="43" height="59" rx="9" fill="url(#beans)"/>
+     <path d="M29 23h33" stroke="#916565" stroke-width="7" stroke-linecap="round"/>
+     <ellipse cx="45" cy="44" rx="12" ry="9" fill="#f7c896"/><path d="M35 48q5-7 10-4t10-4" stroke="#855043" fill="none" stroke-width="2"/>
+    </g>
+    <g transform="rotate(13 107 46)"><rect x="91" y="18" width="39" height="61" rx="9" fill="url(#roll)"/><ellipse cx="110.5" cy="23" rx="19" ry="7" fill="#fffdf0" stroke="#e6cea7"/>
+    <ellipse cx="110" cy="23" rx="7" ry="3.5" fill="#b58763"/></g>
+    <g transform="rotate(6 80 38)">
+    <rect x="60" y="10" width="37" height="60" rx="7" fill="url(#oats)"/><path d="M64 13h29" stroke="#82b763" stroke-width="8" stroke-linecap="round"/>
+    <path d="M78 50V24m0 18-8-7m8 2 8-7m-8 2-6-6" stroke="#fff2b5" stroke-width="4" stroke-linecap="round"/></g>
+    <path d="M19 56H135l-9 42q-2 9-12 9H40q-10 0-12-9z" fill="url(#bag)" stroke="#d76227" stroke-width="2"/>
+    <rect x="12" y="54" width="130" height="14" rx="7" fill="#dc6425"/>
+    <rect x="12" y="51" width="130" height="13" rx="6.5" fill="#ffb451"/>
+    <path d="M20 54h114" stroke="#ffe3a4" stroke-width="2.7" stroke-linecap="round"/>
+    <path d="M49 76l2 17m14-17 1 17m23-17-1 17m17-17-2 17" stroke="#ae4928" stroke-width="7" stroke-linecap="round"/>
+    <path d="M52 56 72 25a6 6 0 0 1 10 0l20 31" fill="none" stroke="#895141" stroke-width="8" stroke-linecap="round"/>
+    <path d="M52 55 72 24a6 6 0 0 1 10 0l20 31" fill="none" stroke="#e9c18c" stroke-width="3" stroke-linecap="round"/>
+  </svg>
