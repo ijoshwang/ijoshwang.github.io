@@ -11,7 +11,7 @@ function watchMotion(change: () => void) {
   return () => preference.removeEventListener("change", change);
 }
 
-export function useViewpoint() {
+export function useViewpoint(onPositionRestored: () => void) {
   const reduced = useSyncExternalStore(
     watchMotion,
     () => matchMedia(motionQuery).matches,
@@ -60,6 +60,7 @@ export function useViewpoint() {
     });
     if (chapter && before !== undefined && before < innerHeight * 0.34) {
       window.scrollBy({ top: chapter.getBoundingClientRect().top - before, behavior: "instant" });
+      onPositionRestored();
     }
   }
   const controls = {

@@ -1,5 +1,11 @@
-import type { StarLabAgentId } from "@/domain/profile-schema";
+import type { ExampleKind, StarLabAgentId } from "@/domain/profile-schema";
 import styles from "./starlab-art.module.css";
+
+export const coreSprites = { memory: 4, skills: 5, guardrails: 6 } as const;
+
+export function fileSprite(kind: ExampleKind) {
+  return kind === "Skills" ? coreSprites.skills : coreSprites.memory;
+}
 
 export function ClayIcon({ index, className = "" }: { index: number; className?: string }) {
   const x = ((index % 4) / 3) * 100;

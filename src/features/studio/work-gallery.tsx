@@ -1,8 +1,8 @@
 "use client";
 
-import { Activity, useState, type KeyboardEvent } from "react";
+import { Activity, useState, type ComponentType, type KeyboardEvent } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, LayoutGrid, ZoomIn, ZoomOut } from "lucide-react";
-import type { ProjectItem } from "@/domain/profile-schema";
+import type { Exhibit } from "@/domain/profile-schema";
 import { WORK_SECTION_LABEL } from "@/domain/site-config";
 import { useExhibitNavigation } from "./use-exhibit-navigation";
 import { ShowcaseFrame } from "./showcase-frame";
@@ -22,7 +22,12 @@ function keepFocus(event: KeyboardEvent<HTMLDialogElement>) {
       "button, a[href], input, select, textarea, summary, [tabindex], [contenteditable]",
     ),
   ).filter(
-    (item) => item.tabIndex >= 0 && !item.matches(":disabled") && item.getClientRects().length,
+    (item) =>
+      item.tabIndex >= 0 &&
+      !item.matches(":disabled") &&
+      // Chrome can report layout boxes for links hidden by a closed disclosure.
+      (!item.closest("details:not([open])") || item.matches("summary")) &&
+      item.getClientRects().length,
   );
   const first = targets[0];
   const last = targets.at(-1);
@@ -33,11 +38,9 @@ function keepFocus(event: KeyboardEvent<HTMLDialogElement>) {
   }
 }
 
-function ProjectPreview({ project }: { project: ProjectItem }) {
+function Cover({ project }: { project: Exhibit }) {
   const [failed, setFailed] = useState(false);
   const { media } = project;
-  if (project.slug === "ai-annotation") return <AnnotationPreview />;
-  if (project.slug === "survey-editor") return <SurveyPreview />;
   if (failed || !media) return <div className="work-art work-unavailable">Preview unavailable</div>;
   return (
     <div className={`work-art ${project.slug}`}>
@@ -57,7 +60,7 @@ function ProjectPreview({ project }: { project: ProjectItem }) {
   );
 }
 
-function WebPilot({ project }: { project: ProjectItem }) {
+function WebPilot({ project }: { project: Exhibit }) {
   const [zoom, setZoom] = useState(false);
   const [failed, setFailed] = useState(false);
   const { media } = project;
@@ -94,7 +97,16 @@ function WebPilot({ project }: { project: ProjectItem }) {
   );
 }
 
-export function WorkGallery({ projects }: { projects: readonly ProjectItem[] }) {
+type Renderer = ComponentType<{ project: Exhibit }>;
+
+const renderers: Record<Exhibit["slug"], { Preview: Renderer; Detail: Renderer }> = {
+  webpilot: { Preview: Cover, Detail: WebPilot },
+  "survey-editor": { Preview: SurveyPreview, Detail: Survey },
+  "phone-launch": { Preview: Cover, Detail: Smartisan },
+  "ai-annotation": { Preview: AnnotationPreview, Detail: Annotation },
+};
+
+export function WorkGallery({ projects }: { projects: readonly Exhibit[] }) {
   const { dialog, content, current, visited, open, browse, dismiss } =
     useExhibitNavigation(projects);
   const index = current ? projects.indexOf(current) : -1;
@@ -107,25 +119,28 @@ export function WorkGallery({ projects }: { projects: readonly ProjectItem[] }) 
         <p className="work-chapter">02 &nbsp; / &nbsp; Gallery</p>
         <h2 id="work-heading">{WORK_SECTION_LABEL}</h2>
         <div className="work-grid">
-          {projects.map((project) => (
-            <a
-              key={project.slug}
-              id={`card-${project.slug}`}
-              href={`#${project.slug}`}
-              className="work-card"
-              aria-haspopup="dialog"
-              aria-labelledby={`title-${project.slug}`}
-              aria-describedby={`role-${project.slug}`}
-              onClick={(event) => open(event, project)}
-            >
-              <ProjectPreview project={project} />
-              <div className="work-caption">
-                <h3 id={`title-${project.slug}`}>{project.name}</h3>
-                <p id={`role-${project.slug}`}>{project.role}</p>
-              </div>
-              <ArrowRight aria-hidden className="work-arrow" />
-            </a>
-          ))}
+          {projects.map((project) => {
+            const { Preview } = renderers[project.slug];
+            return (
+              <a
+                key={project.slug}
+                id={`card-${project.slug}`}
+                href={`#${project.slug}`}
+                className="work-card"
+                aria-haspopup="dialog"
+                aria-labelledby={`title-${project.slug}`}
+                aria-describedby={`role-${project.slug}`}
+                onClick={(event) => open(event, project)}
+              >
+                <Preview project={project} />
+                <div className="work-caption">
+                  <h3 id={`title-${project.slug}`}>{project.name}</h3>
+                  <p id={`role-${project.slug}`}>{project.role}</p>
+                </div>
+                <ArrowRight aria-hidden className="work-arrow" />
+              </a>
+            );
+          })}
         </div>
       </div>
 
@@ -174,19 +189,14 @@ export function WorkGallery({ projects }: { projects: readonly ProjectItem[] }) 
           tabIndex={0}
         >
           {/* Load each exhibit on first open. Hide it between visits to preserve edits and pause effects. */}
-          {visited.map((project) => (
-            <Activity key={project.slug} mode={project === current ? "visible" : "hidden"}>
-              {project.slug === "survey-editor" ? (
-                <Survey project={project} />
-              ) : project.slug === "phone-launch" ? (
-                <Smartisan project={project} />
-              ) : project.slug === "ai-annotation" ? (
-                <Annotation project={project} />
-              ) : (
-                <WebPilot project={project} />
-              )}
-            </Activity>
-          ))}
+          {visited.map((project) => {
+            const { Detail } = renderers[project.slug];
+            return (
+              <Activity key={project.slug} mode={project === current ? "visible" : "hidden"}>
+                <Detail project={project} />
+              </Activity>
+            );
+          })}
         </div>
       </dialog>
     </section>

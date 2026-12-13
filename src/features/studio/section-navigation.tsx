@@ -11,6 +11,7 @@ import {
 } from "react";
 import {
   buildSectionHashUrl,
+  findPortrait,
   parseSectionHash,
   type NavItem,
   resolveNavForSection,
@@ -25,22 +26,35 @@ function replaceSection(section: SectionId) {
   }
 }
 
-export function useSectionNavigation(enabled: boolean, items: readonly NavItem[]) {
+export function useSectionNavigation(
+  enabled: boolean,
+  items: readonly NavItem[],
+  gallery: readonly string[],
+) {
   const [active, setActive] = useState<SectionId>("top");
   const [scrolled, setScrolled] = useState(false);
   const landing = useRef<number | null>(null);
 
-  const navigateToSection = useCallback((section: SectionId) => {
-    const target = document.getElementById(section);
-    if (!target) return;
-
-    replaceSection(section);
-    setActive(section);
-    target.focus({ preventScroll: true });
-    target.scrollIntoView({ block: "start", behavior: "instant" });
-    // At the end of a tall viewport, About and contact can share one scroll position.
+  // A jump or a correction for a new crop leaves the same section selected
+  // until the reader moves away from the resulting scroll position.
+  const markLanding = useCallback(() => {
     landing.current = window.scrollY;
   }, []);
+
+  const navigateToSection = useCallback(
+    (section: SectionId) => {
+      const target = document.getElementById(section);
+      if (!target) return;
+
+      replaceSection(section);
+      setActive(section);
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start", behavior: "instant" });
+      // At the end of a tall viewport, About and contact can share one scroll position.
+      markLanding();
+    },
+    [markLanding],
+  );
 
   useEffect(() => {
     // Dialogs already restore the opener on Back. Until load, Chrome can repeat
@@ -67,13 +81,19 @@ export function useSectionNavigation(enabled: boolean, items: readonly NavItem[]
 
     function followHash(event?: HashChangeEvent) {
       if (document.querySelector("dialog[open]")) return;
+      const previous = event && new URL(event.oldURL).hash;
+      const returningFromDialog =
+        previous &&
+        (findPortrait(previous) ||
+          gallery.includes(previous.slice(1)) ||
+          previous.startsWith("#example-"));
       // The diagram anchor moves during layout. Land on its final position and
       // keep the specific link until the reader scrolls on.
       if (location.hash === "#day" || location.hash === "#architecture") {
         setActive("starlab");
-        if (!event) {
+        if (!returningFromDialog) {
           document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
-          landing.current = window.scrollY;
+          markLanding();
         }
         return;
       }
@@ -88,7 +108,7 @@ export function useSectionNavigation(enabled: boolean, items: readonly NavItem[]
         return;
       }
       // A detail view owns Back, including restoring the exact opener and offset.
-      if (event && !parseSectionHash(new URL(event.oldURL).hash, items)) {
+      if (returningFromDialog) {
         setActive(section);
       } else if (event || location.hash) {
         navigateToSection(section);
@@ -134,12 +154,20 @@ export function useSectionNavigation(enabled: boolean, items: readonly NavItem[]
       cancelAnimationFrame(initialFrame);
       cancelAnimationFrame(frame);
     };
-  }, [enabled, items, navigateToSection]);
+  }, [enabled, items, gallery, navigateToSection, markLanding]);
 
-  return { activeNav: enabled ? resolveNavForSection(active) : null, scrolled, navigateToSection };
+  return {
+    activeNav: enabled ? resolveNavForSection(active) : null,
+    scrolled,
+    navigateToSection,
+    markLanding,
+  };
 }
 
-export const SectionNavigation = createContext<((section: SectionId) => void) | null>(null);
+export const SectionNavigation = createContext<{
+  navigate: ((section: SectionId) => void) | null;
+  search: string;
+}>({ navigate: null, search: "" });
 
 interface SectionLinkProps {
   section: SectionId;
@@ -150,10 +178,10 @@ interface SectionLinkProps {
 }
 
 export function SectionLink({ section, className, active, onSelect, children }: SectionLinkProps) {
-  const navigate = useContext(SectionNavigation);
+  const { navigate, search } = useContext(SectionNavigation);
   return (
     <a
-      href={buildSectionHashUrl("/", section)}
+      href={buildSectionHashUrl("/", section, search)}
       className={className}
       aria-current={active ? "location" : undefined}
       onClick={(event) => {

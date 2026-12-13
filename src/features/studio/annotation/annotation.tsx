@@ -319,12 +319,7 @@ function Editor({ failed, onFailure }: { failed: number[]; onFailure: (index: nu
         </button>
       </div>
       <div className={`draw-sheet ${photo.id}`}>
-        <img
-          key={photo.id}
-          src={`/work/ai-annotation/${photo.id}.webp`}
-          alt={photo.name}
-          onError={() => failedPhoto(index)}
-        />
+        <img key={photo.id} src={photo.src} alt={photo.name} onError={() => failedPhoto(index)} />
         <svg
           ref={canvas}
           className="draw-photo"
@@ -356,7 +351,7 @@ function Editor({ failed, onFailure }: { failed: number[]; onFailure: (index: nu
       <div className="draw-film">
         <div className="draw-switch" role="group" aria-label="Choose a photo">
           {annotationPhotos.map(
-            ({ id, name }, i) =>
+            ({ id, name, thumbnail }, i) =>
               !failed.includes(i) && (
                 <button
                   type="button"
@@ -369,11 +364,7 @@ function Editor({ failed, onFailure }: { failed: number[]; onFailure: (index: nu
                     select(i);
                   }}
                 >
-                  <img
-                    src={`/work/ai-annotation/${id}-small.webp`}
-                    alt=""
-                    onError={() => failedPhoto(i)}
-                  />
+                  <img src={thumbnail} alt="" onError={() => failedPhoto(i)} />
                 </button>
               ),
           )}

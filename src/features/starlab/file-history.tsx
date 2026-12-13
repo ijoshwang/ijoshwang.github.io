@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { GitBranch, X } from "lucide-react";
+import { useDetailHash } from "../use-detail-hash";
 import type { Profile } from "@/domain/profile-schema";
-import { ClayIcon } from "./starlab-art";
+import { ClayIcon, fileSprite } from "./starlab-art";
 import styles from "./file-history.module.css";
 
 type StarLab = Profile["starlab"];
@@ -28,18 +29,7 @@ export function FileHistory({ starlab }: { starlab: StarLab }) {
   const [currentHash, select] = useState("");
   const file = examples.find((item) => item.hash === currentHash);
 
-  useEffect(() => {
-    function read() {
-      select(window.location.hash);
-    }
-    read();
-    window.addEventListener("popstate", read);
-    window.addEventListener("hashchange", read);
-    return () => {
-      window.removeEventListener("popstate", read);
-      window.removeEventListener("hashchange", read);
-    };
-  }, []);
+  useDetailHash(select);
 
   useLayoutEffect(() => {
     const panel = dialog.current!;
@@ -147,7 +137,7 @@ export function FileHistory({ starlab }: { starlab: StarLab }) {
                       select(hash);
                     }}
                   >
-                    <ClayIcon index={kind === "Skills" ? 5 : 4} className={styles.icon} />
+                    <ClayIcon index={fileSprite(kind)} className={styles.icon} />
                     <span>
                       {project}
                       <small>{topic}</small>

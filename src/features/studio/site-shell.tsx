@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 
 import type { Profile } from "@/domain/profile-schema";
@@ -37,8 +37,19 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
   const agent = parseInitialSurface(params.get("surface")) === "agent";
   const home = !agent && (pathname === "/" || pathname === "");
   const items = primaryNavItems(profile.notes.length);
-  const { activeNav, scrolled, navigateToSection } = useSectionNavigation(home, items);
-  const view = useViewpoint();
+  const { activeNav, scrolled, navigateToSection, markLanding } = useSectionNavigation(
+    home,
+    items,
+    profile.gallery,
+  );
+  // Read the query once in the hydrated shell, including on secondary pages.
+  if (agent) params.delete("surface", "agent");
+  const search = agent ? params.toString() : urlSearch;
+  const navigation = useMemo(
+    () => ({ navigate: home ? navigateToSection : null, search }),
+    [home, navigateToSection, search],
+  );
+  const view = useViewpoint(markLanding);
   const seasonal = useSyncExternalStore(
     subscribeNoop,
     () => christmas,
@@ -46,7 +57,7 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
   );
 
   return (
-    <SectionNavigation.Provider value={home ? navigateToSection : null}>
+    <SectionNavigation.Provider value={navigation}>
       <Viewpoint.Provider value={view}>
         <div data-viewpoint={view.side} className={styles.site}>
           {home && (
@@ -70,7 +81,7 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
                 profileJson={profileJson}
                 onReturnToHuman={() => {
                   const url = new URL(location.href);
-                  url.searchParams.delete("surface");
+                  url.search = search;
                   location.assign(url);
                 }}
               />

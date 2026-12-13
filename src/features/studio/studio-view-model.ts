@@ -86,7 +86,7 @@ export function parseInitialSurface(raw: string | null): SurfaceMode {
   return raw === "agent" ? "agent" : "human";
 }
 
-export function findExhibit(projects: readonly ProjectItem[], hash: string) {
+export function findExhibit<T extends ProjectItem>(projects: readonly T[], hash: string) {
   return projects.find((project) => hash === `#${project.slug}`);
 }
 

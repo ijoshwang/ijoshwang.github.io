@@ -10,7 +10,7 @@ import type {
   StarLabMoment,
 } from "@/domain/profile-schema";
 import { createDay, dayView, reduceDay } from "./starlab-view-model";
-import { AgentArt, ClayIcon } from "./starlab-art";
+import { AgentArt, ClayIcon, coreSprites } from "./starlab-art";
 import { useDayPlayback } from "./use-day-playback";
 import { useDayMotion } from "./use-day-motion";
 import { Architecture } from "./architecture";
@@ -136,7 +136,7 @@ export function StarLabStage({ starlab }: { starlab: StarLab }) {
             </div>
             <section className={styles.memoryBank} aria-labelledby="bank-title">
               <div className={styles.memoryHead}>
-                <ClayIcon index={4} className={styles.clay} />
+                <ClayIcon index={coreSprites.memory} className={styles.clay} />
                 <h4 id="bank-title">My StarLab</h4>
               </div>
               <div className={styles.memoryStack}>

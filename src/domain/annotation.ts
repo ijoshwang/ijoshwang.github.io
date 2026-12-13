@@ -7,6 +7,8 @@ export const annotationExercise =
 export const annotationPhotos = [
   {
     id: "coast",
+    src: "/work/ai-annotation/coast.webp",
+    thumbnail: "/work/ai-annotation/coast-small.webp",
     name: "Blue sports car",
     credit: "Kace Rodriguez",
     license: "CC0",
@@ -14,6 +16,8 @@ export const annotationPhotos = [
   },
   {
     id: "hong-kong",
+    src: "/work/ai-annotation/hong-kong.webp",
+    thumbnail: "/work/ai-annotation/hong-kong-small.webp",
     name: "Hong Kong taxi",
     credit: "Redd Angelo",
     license: "CC0",
@@ -21,6 +25,8 @@ export const annotationPhotos = [
   },
   {
     id: "yellow",
+    src: "/work/ai-annotation/yellow.webp",
+    thumbnail: "/work/ai-annotation/yellow-small.webp",
     name: "Yellow hatchback",
     credit: "Michail Sapiton",
     license: "CC0",
@@ -28,6 +34,8 @@ export const annotationPhotos = [
   },
   {
     id: "parked",
+    src: "/work/ai-annotation/parked.webp",
+    thumbnail: "/work/ai-annotation/parked-small.webp",
     name: "White SUV",
     credit: "Public Domain Images",
     license: "Public domain",

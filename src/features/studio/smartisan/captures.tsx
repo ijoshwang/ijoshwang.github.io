@@ -1,23 +1,6 @@
 import { useRef, useState } from "react";
+import { launchCaptures as pages } from "@/domain/smartisan";
 
-const pages = [
-  { slug: "jianguo", name: "Jianguo", note: "Seven colours rise across the opening screen." },
-  {
-    slug: "t2",
-    name: "T2",
-    note: "A narrow silhouette leaves the fine details for the magnifier.",
-  },
-  {
-    slug: "m1",
-    name: "M1 / M1L",
-    note: "The opening shows the phone. The last Design panel lets you open the box.",
-  },
-  {
-    slug: "jianguopro",
-    name: "Jianguo Pro",
-    note: "The background matches the phone’s finish, front and back.",
-  },
-] as const;
 export type LaunchPage = (typeof pages)[number];
 export const firstPage = pages[2];
 
@@ -51,7 +34,7 @@ export function Captures({ page, change, onError }: CapturesProps) {
         {available.map((item) => (
           <button
             type="button"
-            key={item.slug}
+            key={item.src}
             aria-pressed={item === page}
             onClick={() => change(item)}
           >
@@ -61,10 +44,10 @@ export function Captures({ page, change, onError }: CapturesProps) {
       </div>
       <figure>
         <img
-          key={page.slug}
+          key={page.src}
           width={1440}
           height={900}
-          src={"/work/phone-launch/" + page.slug + "-live.webp"}
+          src={page.src}
           alt={page.name + " launch page"}
           draggable={false}
           onError={skipMissing}

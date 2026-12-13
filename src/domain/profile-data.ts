@@ -1,6 +1,6 @@
 import { annotationExercise, annotationLead, annotationPhotos } from "./annotation";
 import { ProfileSchema, type Profile } from "./profile-schema";
-import { launchNotes } from "./smartisan";
+import { launchCaptures, launchNotes } from "./smartisan";
 import { SITE_URL } from "./site-config";
 
 const rawProfile: Profile = {
@@ -415,6 +415,7 @@ const rawProfile: Profile = {
         kind: "image",
         src: "/work/phone-launch/jianguo-motion.webp",
         alt: "Seven colourful phones on the Jianguo overview page",
+        gallery: launchCaptures,
       },
       links: [],
     },
@@ -438,8 +439,9 @@ const rawProfile: Profile = {
       stack: ["TypeScript"],
       media: {
         kind: "image",
-        src: "/work/ai-annotation/coast.webp",
+        src: annotationPhotos[0].src,
         alt: "Blue sports car parked beside the road",
+        gallery: annotationPhotos,
       },
       links: [],
     },

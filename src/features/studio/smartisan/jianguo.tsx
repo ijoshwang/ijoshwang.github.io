@@ -49,6 +49,7 @@ export function Jianguo({ onError, pianoUnavailable, onAudioError }: JianguoProp
   const [enabled, setEnabled] = useState(false);
   const [playing, setPlaying] = useState(false);
   const sweep = useRef({ previous: -1, direction: 0, at: 0 });
+  const touch = useRef<{ key: number; x: number; y: number } | null>(null);
   const release = useRef<number | undefined>(undefined);
   function releaseSoon() {
     clearTimeout(release.current);
@@ -95,21 +96,31 @@ export function Jianguo({ onError, pianoUnavailable, onAudioError }: JianguoProp
     setPlaying(true);
     activate()?.melody(delay, (i) => aim(i + 0.5), finish);
   }
-  function press(i: number) {
+  function press(i: number, at: number) {
     clearTimeout(release.current);
     if (playing) stop();
     sweep.current = {
       previous: i,
       direction: i === 0 ? 1 : i === 6 ? -1 : 0,
-      at: performance.now(),
+      at,
     };
     aim(i + 0.5);
     activate()?.strike(i);
   }
   function glide(event: PointerEvent<HTMLDivElement>) {
-    if (playing || !event.isPrimary) return;
+    if (!event.isPrimary) return;
     if (event.pointerType !== "mouse" && !event.currentTarget.hasPointerCapture(event.pointerId))
       return;
+    // The browser may still claim a vertical scroll. Wait for a deliberate
+    // sweep before sounding its starting note and any intervening keys.
+    const startKey = touch.current;
+    if (startKey) {
+      const dx = Math.abs(event.clientX - startKey.x);
+      const dy = Math.abs(event.clientY - startKey.y);
+      if (dx < 8 || dx < dy * 1.5) return;
+      touch.current = null;
+      press(startKey.key, event.timeStamp);
+    } else if (playing) return;
     clearTimeout(release.current);
     const { left, width } = event.currentTarget.getBoundingClientRect();
     const x = Math.max(0, Math.min(6.9999, (7 * (event.clientX - left)) / width));
@@ -117,7 +128,7 @@ export function Jianguo({ onError, pianoUnavailable, onAudioError }: JianguoProp
     const i = Math.floor(x);
     const { previous, direction, at } = sweep.current;
     if (i === previous) return;
-    const now = performance.now();
+    const now = event.timeStamp;
     const start = previous === -1 || now - at > 750;
     const step = Math.sign(i - previous);
     // Fast swipes can skip several keys between pointer events.
@@ -146,7 +157,7 @@ export function Jianguo({ onError, pianoUnavailable, onAudioError }: JianguoProp
     if (index < 0) return;
     if (event.type === "keydown") {
       event.preventDefault();
-      press(index);
+      press(index, event.timeStamp);
     } else if (!playing && active === index) rest();
   });
   const leave = useEffectEvent(mute);
@@ -191,9 +202,17 @@ export function Jianguo({ onError, pianoUnavailable, onAudioError }: JianguoProp
             if (!playing && event.pointerType === "mouse") rest();
           }}
           onPointerUp={(event) => {
-            if (!playing && event.pointerType !== "mouse") releaseSoon();
+            if (!event.isPrimary) return;
+            const tap = touch.current;
+            touch.current = null;
+            if (tap && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 8) {
+              press(tap.key, event.timeStamp);
+              releaseSoon();
+            } else if (!playing && event.pointerType !== "mouse") releaseSoon();
           }}
-          onPointerCancel={() => {
+          onPointerCancel={(event) => {
+            if (!event.isPrimary) return;
+            touch.current = null;
             if (!playing) rest();
           }}
         >
@@ -202,11 +221,14 @@ export function Jianguo({ onError, pianoUnavailable, onAudioError }: JianguoProp
               key={phone.note}
               type="button"
               onPointerDown={(event) => {
-                if (event.button === 0 && event.isPrimary) press(i);
+                if (event.button !== 0 || !event.isPrimary) return;
+                if (event.pointerType === "touch") {
+                  touch.current = { key: i, x: event.clientX, y: event.clientY };
+                } else press(i, event.timeStamp);
               }}
               onClick={(event) => {
                 if (event.detail === 0) {
-                  press(i);
+                  press(i, event.timeStamp);
                   releaseSoon();
                 }
               }}

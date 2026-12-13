@@ -1,3 +1,4 @@
+import type { Profile } from "../src/domain/profile-schema";
 import { expect, test, type Locator } from "@playwright/test";
 
 for (const entry of ["day", "architecture", "missing"]) {
@@ -202,6 +203,36 @@ test("without images the stories stay readable and the survey still works", asyn
   }
 });
 
+test("all eight supporting images open from the exported profile and gallery", async ({
+  page,
+  request,
+}) => {
+  const { projects }: Profile = await (await request.get("/profile.json")).json();
+  for (const [slug, group] of [
+    ["phone-launch", "Public page captures"],
+    ["ai-annotation", "Choose a photo"],
+  ] as const) {
+    const images = projects.find((project) => project.slug === slug)?.media?.gallery;
+    expect(images).toHaveLength(4);
+    await page.goto("/#" + slug);
+    const dialog = page.getByRole("dialog");
+    if (slug === "phone-launch") await dialog.getByRole("button", { name: "Captures" }).click();
+    const choices = dialog.getByRole("group", { name: group });
+    for (const { name, src } of images!) {
+      await choices.getByRole("button", { name, exact: true }).click();
+      const image = dialog.getByRole("img", {
+        name: slug === "phone-launch" ? name + " launch page" : name,
+        exact: true,
+      });
+      await expect(image).toHaveAttribute("src", src);
+      await image.evaluate((node) => {
+        if (!(node instanceof HTMLImageElement)) throw new Error("Expected a gallery image");
+        return node.decode();
+      });
+    }
+  }
+});
+
 test("the Agent view presents both exported profiles", async ({ page, request }) => {
   await page.goto("/?surface=agent");
   for (const path of ["/llms.txt", "/profile.json"]) {
@@ -212,4 +243,155 @@ test("the Agent view presents both exported profiles", async ({ page, request })
       await response.text(),
     );
   }
+});
+
+test("WebPilot keeps Tab inside both the collapsed and the expanded story", async ({ page }) => {
+  await page.goto("/#webpilot");
+  const dialog = page.getByRole("dialog");
+  const close = dialog.getByRole("button", { name: /All work/ });
+  const summary = dialog.getByText("My role and the design choice");
+  const store = dialog.getByRole("link", { name: "Chrome Web Store" });
+  await expect(close).toBeFocused();
+  for (const last of [summary, store]) {
+    await page.keyboard.press("Shift+Tab");
+    await expect(last).toBeFocused();
+    await expect(last).toBeInViewport();
+    await page.keyboard.press("Tab");
+    await expect(close).toBeFocused();
+    if (last === summary) {
+      await summary.press("Enter");
+      await page.keyboard.press("Tab");
+      await expect(dialog.getByRole("link", { name: "webpilot.ai" })).toBeFocused();
+      await close.focus();
+    }
+  }
+});
+
+for (const [entry, alias, destination] of [
+  ["day", "tools", "work"],
+  ["architecture", "thinking", "starlab"],
+] as const) {
+  test(`legacy sections move focus from #${entry} to #${destination}`, async ({ page }) => {
+    await page.goto(`/?ref=reader#${entry}`);
+    await expect(page.locator("#" + entry)).toBeInViewport();
+    await page.evaluate((hash) => {
+      location.hash = hash;
+    }, alias);
+    const target = page.locator("#" + destination);
+    await expect(target).toBeFocused();
+    await expect(target).toBeInViewport();
+    await expect(page).toHaveURL(`/?ref=reader#${destination}`);
+  });
+}
+
+test("section links keep repeated query parameters when returning to the human view", async ({
+  page,
+}) => {
+  const nav = page.getByRole("navigation", { name: "Primary" });
+  const work = nav.getByRole("link", { name: "Work" });
+  const search = "?ref=reader&ref=colleague&view=wide";
+  await page.goto("/" + search);
+  await expect(work).toHaveAttribute("href", `/${search}#work`);
+  await page.goto(`/?surface=agent&${search.slice(1)}`);
+  await expect(page.getByRole("region", { name: "Agent protocol view" })).toBeVisible();
+  await expect(work).toHaveAttribute("href", `/${search}#work`);
+  await work.click();
+  await expect(page).toHaveURL(`/${search}#work`);
+  await expect(page.locator("#work")).toBeFocused();
+});
+
+for (const [width, height] of [
+  [390, 844],
+  [1366, 665],
+] as const) {
+  test(`specific StarLab deep links stay in place between views at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    for (const name of ["day", "architecture"]) {
+      const url = `/?r=a#${name}`;
+      await page.goto(url);
+      const anchor = page.locator("#" + name);
+      await expect(anchor).toBeInViewport();
+      const offset = () => anchor.evaluate((node) => node.getBoundingClientRect().top);
+      const before = await offset();
+      const toggle = page
+        .getByRole("banner")
+        .getByRole("button", { name: /Step outside|Back inside/ });
+      for (const label of ["Back inside", "Step outside"]) {
+        await toggle.click();
+        await expect(toggle).toHaveAccessibleName(label);
+        await expect(toggle).toBeFocused();
+        await page.evaluate(
+          () =>
+            new Promise<void>((done) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => done())),
+            ),
+        );
+        expect(new URL(page.url()).hash).toBe("#" + name);
+        expect(Math.abs((await offset()) - before)).toBeLessThan(2);
+      }
+      await page.mouse.wheel(0, 80);
+      await expect(page).toHaveURL("/?r=a#starlab");
+    }
+  });
+}
+
+test("keyboard selection keeps the agent and its result together at twice the text size", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/#architecture");
+  await page.addStyleTag({ content: "html { font-size: 200% }" });
+  await page.evaluate(() => document.fonts.ready);
+  const header = await page
+    .getByRole("banner")
+    .evaluate((node) => node.getBoundingClientRect().bottom);
+  const agents = page.getByRole("group", { name: "Active agents" });
+  for (const [name, action] of [
+    ["Codex", /works on Snap/],
+    ["Shopping agent", /waits for my approval/],
+    ["Gemini", /journal and suggests/],
+  ] as const) {
+    const button = agents.getByRole("button", { name });
+    await button.press("Enter");
+    const result = page.getByText(action);
+    await expect(result).toBeVisible();
+    await expect(button).toBeFocused();
+    for (const target of [result, button]) {
+      const bounds = await target.boundingBox();
+      expect.soft(bounds!.y, name).toBeGreaterThanOrEqual(header);
+      expect.soft(bounds!.y + bounds!.height, name).toBeLessThanOrEqual(568);
+    }
+  }
+});
+
+test.describe("Jianguo touch controls", () => {
+  test.use({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
+
+  test("vertical scroll stays silent and a horizontal sweep starts playback", async ({ page }) => {
+    const audio: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().endsWith(".mp3")) audio.push(request.url());
+    });
+    await page.goto("/#phone-launch");
+    const keys = page.getByRole("group", { name: /Seven Jianguo phones/ }).getByRole("button");
+    await expect(keys).toHaveCount(7);
+    const center = async (index: number) => {
+      const box = (await keys.nth(index).boundingBox())!;
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    };
+    const session = await page.context().newCDPSession(page);
+    const swipe = async (from: { x: number; y: number }, to: { x: number; y: number }) => {
+      await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [from] });
+      await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [to] });
+      await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    };
+    const mid = await center(3);
+    await swipe(mid, { x: mid.x + 2, y: mid.y - 90 });
+    expect(audio).toEqual([]);
+    await expect(page.getByRole("button", { name: "Piano off" })).toBeVisible();
+    await swipe(await center(0), await center(6));
+    await expect(page.getByRole("button", { name: "Stop melody" })).toBeVisible();
+  });
 });

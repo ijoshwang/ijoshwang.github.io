@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { useDetailHash } from "../use-detail-hash";
 import type { StarLabAgentChip } from "@/domain/profile-schema";
 import { scenes, spot, type Spot } from "./scene-art";
 import { PORTRAITS, findPortrait, type Portrait } from "./studio-view-model";
@@ -65,18 +66,8 @@ export function Portraits({ side, agents }: { side: Side; agents: readonly StarL
   const [current, select] = useState<Portrait>();
   const panel = useRef<HTMLDialogElement>(null);
   const name = (portrait: Portrait) => agents.find(({ id }) => id === portrait.agent)?.name;
-  useEffect(() => {
-    function follow() {
-      select(findPortrait(location.hash));
-    }
-    follow();
-    window.addEventListener("popstate", follow);
-    window.addEventListener("hashchange", follow);
-    return () => {
-      window.removeEventListener("popstate", follow);
-      window.removeEventListener("hashchange", follow);
-    };
-  }, []);
+  useDetailHash((hash) => select(findPortrait(hash)));
+
   useLayoutEffect(() => {
     const dialog = panel.current;
     if (!current || !dialog) return undefined;

@@ -50,13 +50,13 @@ export function AnnotationPreview() {
   if (failed) return <div className="work-art work-unavailable">Preview unavailable</div>;
   return (
     <div className="work-art draw-cover" aria-hidden="true">
-      {annotationPhotos.slice(0, 3).map(({ id }, index) => {
+      {annotationPhotos.slice(0, 3).map(({ id, thumbnail }, index) => {
         const vehicle = samples[id];
         return (
           <div key={id}>
             <div className={`draw-sheet ${id}`}>
               <img
-                src={`/work/ai-annotation/${id}-small.webp`}
+                src={thumbnail}
                 alt=""
                 loading="lazy"
                 ref={(image) => {

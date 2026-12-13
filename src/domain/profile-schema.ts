@@ -30,6 +30,8 @@ const ExampleFileSchema = z.object({
   current: z.string().min(1),
 });
 
+export type ExampleKind = z.infer<typeof ExampleFileSchema>["kind"];
+
 const WorkspaceSchema = z.object({
   agentId: z.enum(["codex", "gemini", "shopping-agent"]),
   examples: z.array(ExampleFileSchema).length(3),
@@ -88,10 +90,32 @@ const StarLabMomentSchema = z.object({
 });
 export type StarLabMoment = z.infer<typeof StarLabMomentSchema>;
 
+const WorkImage = z.string().regex(/^\/work\/[a-z0-9-]+\/[a-z0-9-]+\.(?:webp|png)$/);
+const GalleryImage = z.object({ name: z.string().min(1), src: WorkImage });
+const GalleryEntry = z.union([
+  GalleryImage.extend({ note: z.string().min(1) }),
+  GalleryImage.extend({
+    id: z.string().min(1),
+    thumbnail: WorkImage,
+    source: z.url(),
+    credit: z.string().min(1),
+    license: z.string().min(1),
+  }),
+]);
+
 export const ProjectMediaSchema = z.object({
   kind: z.enum(["image", "video"]),
   src: z.string().min(1),
   alt: z.string().min(1),
+  gallery: z
+    .array(GalleryEntry)
+    .min(1)
+    .refine(
+      (images) => new Set(images.map(({ src }) => src)).size === images.length,
+      "Each supporting image needs its own path.",
+    )
+    .readonly()
+    .optional(),
 });
 export type ProjectMedia = z.infer<typeof ProjectMediaSchema>;
 
@@ -126,13 +150,15 @@ export const DesignNoteSchema = z.object({
 });
 export type DesignNote = z.infer<typeof DesignNoteSchema>;
 
+const ExhibitSlug = z.enum(["webpilot", "survey-editor", "phone-launch", "ai-annotation"]);
+
 const NoteSchema = z.strictObject({
   status: z.literal("published"),
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   publishedOn: z.iso.date(),
   title: z.string().trim().min(1),
   paragraphs: z.array(z.string().trim().min(1)).min(1),
-  exhibit: z.string().min(1).optional(),
+  exhibit: ExhibitSlug.optional(),
   followUpTo: z.string().min(1).optional(),
 });
 export type Note = z.infer<typeof NoteSchema>;
@@ -221,7 +247,7 @@ const ProfileFields = z.object({
       ),
   }),
   projects: z.array(ProjectItemSchema).min(1),
-  gallery: z.array(z.string().min(1)).min(1),
+  gallery: z.array(ExhibitSlug).min(1),
   notes: z.array(NoteSchema),
   designNotes: z.array(DesignNoteSchema).min(3),
   colophon: z.object({
@@ -265,8 +291,10 @@ export function galleryProjects({ projects, gallery }: Pick<Profile, "projects" 
   const selected = gallery.map((slug) => {
     const exhibit = projects.find((project) => project.slug === slug);
     if (!exhibit?.role) throw new Error(`Missing exhibit or role for ${slug}.`);
-    return { ...exhibit, role: exhibit.role };
+    return { ...exhibit, slug, role: exhibit.role };
   });
-  const other = projects.filter((project) => !gallery.includes(project.slug));
+  const other = projects.filter((project) => !gallery.some((slug) => slug === project.slug));
   return { selected, other };
 }
+
+export type Exhibit = ReturnType<typeof galleryProjects>["selected"][number];

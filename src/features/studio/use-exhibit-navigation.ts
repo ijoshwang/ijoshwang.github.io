@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useReducer, type MouseEvent } from "react";
-import type { ProjectItem } from "@/domain/profile-schema";
+import { useLayoutEffect, useRef, useReducer, type MouseEvent } from "react";
+import { useDetailHash } from "../use-detail-hash";
+import type { Exhibit } from "@/domain/profile-schema";
 import { findExhibit } from "./studio-view-model";
 
 interface ReturnPoint {
@@ -9,11 +10,11 @@ interface ReturnPoint {
 }
 
 interface GalleryVisit {
-  current?: ProjectItem;
-  visited: ProjectItem[];
+  current?: Exhibit;
+  visited: Exhibit[];
 }
 
-function visit(state: GalleryVisit, current: ProjectItem | undefined): GalleryVisit {
+function visit(state: GalleryVisit, current: Exhibit | undefined): GalleryVisit {
   if (state.current === current) return state;
   const visited =
     current && !state.visited.includes(current) ? [...state.visited, current] : state.visited;
@@ -22,25 +23,13 @@ function visit(state: GalleryVisit, current: ProjectItem | undefined): GalleryVi
 
 // Only entering from a card pushes an entry. Browsing projects replaces it,
 // so Back and Forward always travel between the opener and the last exhibit.
-export function useExhibitNavigation(projects: readonly ProjectItem[]) {
+export function useExhibitNavigation(projects: readonly Exhibit[]) {
   const dialog = useRef<HTMLDialogElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const [{ current, visited }, select] = useReducer(visit, { visited: [] });
   const opener = useRef<ReturnPoint | null>(null);
 
-  useEffect(() => {
-    function sync() {
-      select(findExhibit(projects, window.location.hash));
-    }
-
-    sync();
-    window.addEventListener("popstate", sync);
-    window.addEventListener("hashchange", sync);
-    return () => {
-      window.removeEventListener("popstate", sync);
-      window.removeEventListener("hashchange", sync);
-    };
-  }, [projects]);
+  useDetailHash((hash) => select(findExhibit(projects, hash)));
 
   useLayoutEffect(() => {
     const panel = dialog.current;
@@ -79,7 +68,7 @@ export function useExhibitNavigation(projects: readonly ProjectItem[]) {
     return () => cancelAnimationFrame(frame);
   }, [current]);
 
-  function open(event: MouseEvent<HTMLAnchorElement>, project: ProjectItem) {
+  function open(event: MouseEvent<HTMLAnchorElement>, project: Exhibit) {
     if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const galleryReturn = { slug: project.slug, top: window.scrollY, width: window.innerWidth };
@@ -87,7 +76,7 @@ export function useExhibitNavigation(projects: readonly ProjectItem[]) {
     select(project);
   }
 
-  function browse(project: ProjectItem) {
+  function browse(project: Exhibit) {
     window.history.replaceState(window.history.state, "", `#${project.slug}`);
     select(project);
   }

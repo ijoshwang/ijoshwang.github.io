@@ -210,6 +210,16 @@ describe("profile protocol and privacy boundaries", () => {
     }
   });
 
+  it("rejects a gallery project without an interactive exhibit even if it has a role", () => {
+    const project = { ...PROFILE.projects[0], id: "new-work", slug: "new-work", name: "New work" };
+    const candidate = {
+      ...PROFILE,
+      projects: [...PROFILE.projects, project],
+      gallery: ["new-work"],
+    };
+    expect(ProfileSchema.safeParse(candidate).success).toBe(false);
+  });
+
   it("credits WebPilot and distinguishes its historical milestone from current counters", () => {
     const llms = formatLlmsTxt(PROFILE);
     for (const output of [llms, formatProfileJson(PROFILE)]) {
@@ -283,6 +293,29 @@ describe("profile protocol and privacy boundaries", () => {
       expect(output).toMatch(/four desktop captures/i);
       expect(output).toMatch(/controls (here )?are new/i);
     }
+  });
+
+  it("publishes all four local Smartisan captures and four credited sample photos", () => {
+    const { projects } = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
+    const images = (slug: string) => projects.find((p) => p.slug === slug)?.media?.gallery;
+    const captures = images("phone-launch");
+    expect(captures?.map(({ src }) => src)).toEqual([
+      "/work/phone-launch/jianguo-live.webp",
+      "/work/phone-launch/t2-live.webp",
+      "/work/phone-launch/m1-live.webp",
+      "/work/phone-launch/jianguopro-live.webp",
+    ]);
+    expect(images("ai-annotation")).toMatchObject([
+      { src: "/work/ai-annotation/coast.webp", credit: "Kace Rodriguez" },
+      { src: "/work/ai-annotation/hong-kong.webp", credit: "Redd Angelo" },
+      { src: "/work/ai-annotation/yellow.webp", credit: "Michail Sapiton" },
+      { src: "/work/ai-annotation/parked.webp", credit: "Public Domain Images" },
+    ]);
+    const invalid = structuredClone(PROFILE);
+    const photo = invalid.projects.find(({ slug }) => slug === "ai-annotation")!.media!
+      .gallery![0]!;
+    photo.src = "https://example.org/photo.webp";
+    expect(ProfileSchema.safeParse(invalid).success).toBe(false);
   });
 
   it("credits the broader annotation redesign separately from the exercise", () => {

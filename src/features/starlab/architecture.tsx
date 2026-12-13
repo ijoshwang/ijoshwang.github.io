@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import type {
   Profile,
@@ -6,7 +6,7 @@ import type {
   StarLabAgentId,
   StarLabMoment,
 } from "@/domain/profile-schema";
-import { AgentArt, ClayIcon } from "./starlab-art";
+import { AgentArt, ClayIcon, coreSprites, fileSprite } from "./starlab-art";
 import { useArchitectureMotion } from "./use-architecture-motion";
 import { FileHistory } from "./file-history";
 import styles from "./architecture.module.css";
@@ -23,7 +23,21 @@ interface ArchitectureProps {
 }
 export function Architecture({ starlab, moment, initial, choose, watch }: ArchitectureProps) {
   const story = useArchitectureMotion();
-  const result = useRef<HTMLDivElement>(null);
+  const result = useRef<HTMLParagraphElement>(null);
+  const choice = useRef<HTMLButtonElement>(null);
+
+  // Wait for the new paragraph to wrap. On small screens the heading can
+  // scroll away while the response and the selected key stay together.
+  useLayoutEffect(() => {
+    const button = choice.current;
+    if (!button || !result.current) return;
+    choice.current = null;
+    const header = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+    const above = result.current.getBoundingClientRect().top - header - 4;
+    const below = button.getBoundingClientRect().bottom - innerHeight + 12;
+    const delta = Math.max(below, Math.min(above, 0));
+    if (delta) window.scrollBy({ top: delta, behavior: "instant" });
+  });
   const [paused, setPaused] = useState(false);
   const active = starlab.agentChips.find(({ id }) => id === moment.agentId)!;
   return (
@@ -46,10 +60,10 @@ export function Architecture({ starlab, moment, initial, choose, watch }: Archit
           <h3>{starlab.bridgeLabel}</h3>
           <p>{starlab.bridgeRulesLabel}</p>
         </div>
-        <div className={`${styles.caption} ${styles.after}`} ref={result}>
+        <div className={`${styles.caption} ${styles.after}`}>
           <strong>With {starlab.name}</strong>
           <h3>{starlab.coreSubtitle}</h3>
-          <p aria-live="polite">
+          <p ref={result} aria-live="polite">
             {initial ? starlab.osSubtitle : active.name + " " + moment.action}
           </p>
         </div>
@@ -66,16 +80,9 @@ export function Architecture({ starlab, moment, initial, choose, watch }: Archit
                 aria-label={name}
                 aria-description={short}
                 aria-pressed={active.id === id}
-                onClick={() => {
+                onClick={(event) => {
+                  choice.current = event.currentTarget;
                   choose(id);
-                  const header = parseFloat(
-                    getComputedStyle(document.documentElement).scrollPaddingTop,
-                  );
-                  if (result.current && result.current.getBoundingClientRect().top < header) {
-                    document
-                      .getElementById("architecture")
-                      ?.scrollIntoView({ behavior: "instant" });
-                  }
                 }}
               >
                 <AgentArt id={id} className={styles.actor} />
@@ -113,12 +120,7 @@ export function Architecture({ starlab, moment, initial, choose, watch }: Archit
               <div className={styles.plate}>
                 <FileHistory starlab={starlab} />
                 {starlab.corePillars.map(({ id, name, short }) => (
-                  <Part
-                    key={id}
-                    icon={{ memory: 4, skills: 5, guardrails: 6 }[id]}
-                    name={name}
-                    short={short}
-                  />
+                  <Part key={id} icon={coreSprites[id]} name={name} short={short} />
                 ))}
               </div>
               <div className={styles.bridge}>
@@ -212,7 +214,7 @@ function Workspaces({ starlab }: { starlab: StarLab }) {
                   <b>{project}</b>
                   <small>{topic}</small>
                 </span>
-                <ClayIcon index={kind === "Skills" ? 5 : 4} className={desk.folded} />
+                <ClayIcon index={fileSprite(kind)} className={desk.folded} />
               </div>
             ))}
           </div>

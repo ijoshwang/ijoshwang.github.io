@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { SITE_URL } from "../site-config";
 import { PROFILE } from "../profile-data";
 import { ProfileSchema } from "../profile-schema";
 import { formatLlmsTxt, formatProfileJson } from "../protocol-export";
@@ -35,8 +36,8 @@ describe("published writing", () => {
     const profile = ProfileSchema.parse({ ...PROFILE, notes: [first, next] });
     expect(JSON.parse(formatProfileJson(profile)).notes).toEqual([first, next]);
     const text = formatLlmsTxt(profile);
-    expect(text).toContain("[Sample original](https://ijoshwang.github.io/notes/sample-original/)");
-    expect(text).toContain("[Sample update](https://ijoshwang.github.io/notes/sample-update/)");
+    expect(text).toContain(`[Sample original](${SITE_URL}/notes/sample-original/)`);
+    expect(text).toContain(`[Sample update](${SITE_URL}/notes/sample-update/)`);
   });
   it("rejects ambiguous paths and links to absent exhibits or originals", () => {
     for (const notes of [
