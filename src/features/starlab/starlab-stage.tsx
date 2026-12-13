@@ -205,14 +205,12 @@ function Messages({
                     Josh <CheckCheck aria-hidden="true" />
                   </b>
                 ) : (
-                  <span className="sr-only">{agent} </span>
+                  <span className="sr-only">{agent}&nbsp;</span>
                 )}
                 <span>{message}</span>
               </div>
             </div>
-            <span aria-hidden="true" className={styles.typing}>
-              •••
-            </span>
+            <span aria-hidden="true" className={styles.typing} />
           </li>
         );
       })}
