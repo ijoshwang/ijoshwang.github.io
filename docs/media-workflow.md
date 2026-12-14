@@ -13,13 +13,25 @@ Use a real capture for a shipped interface. When a design decision is easier to 
 
 ## Check the exported visit
 
-Run `pnpm test:browser` after `pnpm check`. The browser checks use installed Chrome and a temporary Python 3 server for `out/`. To use an existing local static server, set `BASE_URL` to its origin. For a Playwright-managed Chromium installation, set `PLAYWRIGHT_CHANNEL=chromium`.
+Run `pnpm test:browser` after `pnpm check`. The browser checks use installed Chrome and a temporary `sirv` server for `out/`. To use another static server, set `BASE_URL` to its origin. Check that it honors HTTP byte ranges so viewers can seek in the film. For a Playwright-managed Chromium installation, set `PLAYWRIGHT_CHANNEL=chromium`.
 
 The checks include touch emulation, reduced motion, double text size, delayed and blocked artwork, and the two public profile formats. They run separately from the Pages build. The Notes tests build separate copies under Playwright’s output directory with one, two and three sample articles. The browser loads those copies only during the corresponding tests. The public export stays unchanged.
 
-## Shared artwork
+## About film
 
-The scene and About share the studio artwork at `public/scene/inside.webp`. About reserves a responsive 16∶9 figure with a placeholder caption. Keep the figure static and the bio and contact path independent of any future film.
+_The Joy of Building_ uses its own lazy 16∶9 player in both viewpoints. The V2.1 web edition runs for 60 seconds at 1920 × 1080 and 24 fps. Its 24.21 MB H.264 MP4 includes stereo AAC audio. The size and sound allowances apply only to this film. Keep the poster and Play button available without requesting the MP4. Leave the review timestamp out of the embed URL.
+
+Replace all seven files in `public/film/` together. Keep `index.html`, `film.js`, `film.css`, `captions.css`, `poster.webp`, `film.en.vtt` and `film.mp4` side by side with relative links. Use the clean web video with switchable captions. Keep production files and other editions out of the export. Prettier skips this bundle and Oxlint skips its supplied script to preserve the reviewed files.
+
+The film uses illustrative product screens, a synthesized score and Kokoro US English narration. The white SUV in the annotation example comes from [Public Domain Images, _Parked cars on street_](https://commons.wikimedia.org/wiki/File:Parked_cars_on_street.jpg) (public domain).
+
+Before publishing an edition, review every frame, narration, captions and metadata for accuracy and privacy. Verify rights and credits for artwork, voices and sound. Check both `/#about` and `/film/index.html` in the export.
+
+- Watch with sound off. All 30 English cues should stay in sync. The padded text sits 3% above the bottom of the visible picture, including in full screen.
+- Confirm the MP4 loads only on Play. Test seeking, replay, mute, caption controls and keyboard focus. Block the poster, player, captions and video separately. Check that the bio, Notes and contact still work.
+- Verify playback, rotation, full screen where available and contact recovery in Safari and on physical iPhone and Android devices. Record device results separately from emulation. Get Josh’s approval before release.
+
+## Studio artwork and fonts
 
 Keep the silent scene clips in `public/scene/`. The Inside and Outside loops share the dimensions of their stills. Prepare one crossing on hover, focus or activation. Each direction uses a three-second, 60 fps clip with 180 frames. The desktop frame is 1860 × 900. The phone frame is encoded at 1008 × 1152 from a 1260 × 1440 canvas. Keep the crop and endpoint positions in `scene-crossing.ts` aligned with the stills when replacing these clips.
 

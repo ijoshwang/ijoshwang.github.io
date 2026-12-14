@@ -9,7 +9,7 @@ export default defineConfig({
   webServer: process.env.BASE_URL
     ? undefined
     : {
-        command: "python3 -m http.server 4146 --bind 0.0.0.0 --directory out",
+        command: "sirv out --host 0.0.0.0 --port 4146 --quiet",
         url: baseURL,
         stderr: "ignore",
       },

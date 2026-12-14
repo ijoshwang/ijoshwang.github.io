@@ -68,15 +68,21 @@ test("late artwork does not pull a reader back from contact to an earlier exhibi
   await page.keyboard.press("Escape");
   await expect(survey).toBeFocused();
   await nav.getByRole("link", { name: "About" }).click();
+  const frame = page.getByTitle("The Joy of Building by Josh Wang");
+  const poster = page.waitForResponse("**/film/poster.webp");
+  await expect(frame.contentFrame().getByRole("button", { name: /Play The Joy/ })).toBeVisible();
   await page.getByRole("link", { name: "Get in touch" }).click();
   const mail = page.getByRole("link", { name: "ijoshwang@gmail.com" });
   await expect(mail).toBeInViewport();
+  const before = await frame.boundingBox();
   artwork.resolve();
+  await (await poster).finished();
   await page.waitForLoadState("load");
   await page.evaluate(
     () =>
       new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
   );
+  expect(await frame.boundingBox()).toEqual(before);
   await expect(mail).toBeInViewport();
   await expect(page).toHaveURL("/?ref=reader#contact");
 });
@@ -172,6 +178,9 @@ for (const [width, height] of [
       await page.keyboard.press("Escape");
       await expect(survey).toBeFocused();
       await choose("About");
+      await expect(page.locator("#about")).toBeFocused();
+      const film = page.getByTitle("The Joy of Building by Josh Wang").contentFrame();
+      await expect(film.getByRole("button", { name: /Play The Joy/ })).toBeVisible();
       await activate(page.getByRole("link", { name: "Get in touch" }));
       await expect(page).toHaveURL("/?ref=reader#contact");
       await expect(page.getByRole("link", { name: "ijoshwang@gmail.com" })).toHaveAttribute(
@@ -184,7 +193,7 @@ for (const [width, height] of [
 }
 
 test("without images the stories stay readable and the survey still works", async ({ page }) => {
-  await page.route(/\.(?:webp|svg|mp4|mp3)$/, (route) => route.abort());
+  await page.route(/\.(?:webp|svg|mp4|mp3|vtt)$/, (route) => route.abort());
   await page.goto("/");
   await page
     .getByRole("navigation", { name: "Primary" })
@@ -215,6 +224,14 @@ test("without images the stories stay readable and the survey still works", asyn
     await page.keyboard.press("Escape");
     await expect(card).toBeFocused();
   }
+  await page
+    .getByRole("navigation", { name: "Primary" })
+    .getByRole("link", { name: "About" })
+    .click();
+  await expect(page.getByText(/^I studied industrial design and/)).toBeVisible();
+  await page.getByRole("link", { name: "Get in touch" }).click();
+  await expect(page.locator("#contact")).toBeFocused();
+  await expect(page.getByRole("link", { name: "ijoshwang@gmail.com" })).toBeInViewport();
 });
 
 test("all eight supporting images open from the exported profile and gallery", async ({
@@ -294,9 +311,8 @@ test("changing the viewpoint restyles the entire page and keeps Work in place", 
     }
     const palette = await colors();
     expect(palette.map((color, i) => color !== inside[i])).toEqual(Array(4).fill(outside));
-    await expect(page.locator("#about figure img")).toHaveAttribute(
-      "src",
-      outside ? "/scene/outside.webp" : "/scene/inside.webp",
+    await expect(page.locator("#about").getByTitle("The Joy of Building by Josh Wang")).toHaveCount(
+      1,
     );
     expect(Math.abs((await top()) - initialTop)).toBeLessThan(2);
     await expect(page).toHaveURL("/#work");

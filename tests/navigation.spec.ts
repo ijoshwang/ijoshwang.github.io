@@ -22,24 +22,22 @@ test("a cold About load can lose its poster before hydration and still offer con
     await scripts.promise;
     await route.continue();
   });
-  // Either viewpoint can supply the About poster when the other hero fails.
-  await page.route("**/scene/{inside,outside}.webp", (route) => route.abort());
+  await page.route("**/film/poster.webp", (route) => route.abort());
+  const failed = page.waitForEvent("requestfailed", (req) =>
+    req.url().endsWith("/film/poster.webp"),
+  );
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "clipboard", { value: undefined });
   });
   await page.goto("/#about", { waitUntil: "commit" });
-  const poster = page.locator("#about figure img");
-  await poster.evaluate((node) => node.scrollIntoView());
-  await expect
-    .poll(() =>
-      poster.evaluate(
-        (image) => image instanceof HTMLImageElement && image.complete && !image.naturalWidth,
-      ),
-    )
-    .toBe(true);
+  const frame = page.getByTitle("The Joy of Building by Josh Wang");
+  await frame.scrollIntoViewIfNeeded();
+  await failed;
   scripts.resolve();
-  await expect(poster).toBeHidden();
-  await expect(page.locator("#about figcaption")).toContainText("Placeholder");
+  const play = frame.contentFrame().getByRole("button", { name: /Play The Joy of Building/ });
+  await expect(play).toBeVisible();
+  await expect(play).toContainText("The Joy of Building");
+  await expect(page.locator("#about")).toBeFocused();
   await page.getByRole("link", { name: "Get in touch" }).click();
   await page.getByRole("button", { name: "Copy email address" }).click();
   await expect(page.getByRole("link", { name: "open your email app" })).toHaveAttribute(

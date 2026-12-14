@@ -24,7 +24,7 @@ Josh Wang links home. The primary links are StarLab, Work and About. GitHub stay
 
 - `#starlab` introduces the shared agent OS. Work stays accessible from the main navigation. The diagram leads into five scripted moments. The day plays in place and can be skipped by scrolling. Keep visible controls for manual reading, including reduced motion.
 - `#work` presents four exhibits from newest to oldest. WebPilot, Survey Platform, Annotation Tools and Phone Launch Sites each have a shareable link. Each card describes the product and shows approximate years. The detail view credits Josh’s role. Close it with the top-right button or Escape to choose another project. The public profile also lists other projects.
-- `#about` pairs a short bio with a static figure for the planned video résumé. The figure has a visible placeholder caption and no playback control. A direct link leads to `#contact`.
+- `#about` pairs a short bio with _The Joy of Building_, a one-minute film about Josh. Both viewpoints share the same inline player. Selecting Play starts the download and turns on English captions. The bio, related Notes and **Get in touch** link to `#contact` stay available if the player fails.
 - `#contact` offers email, address copying, LinkedIn, GitHub and a return to the top. About remains the active navigation link here.
 
 Use real links and keep section changes in the current history entry. Preserve query parameters during scrolling, jumps and compatibility redirects. The routes `/projects/` and `/about/` go to Work and About. The older `#tools` and `#thinking` links go to Work and StarLab.

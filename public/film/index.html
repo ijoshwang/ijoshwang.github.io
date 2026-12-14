@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>The Joy of Building · Josh Wang</title>
+  <meta name="description" content="A one-minute film about Josh Wang, from industrial design and software engineering to building StarLab with AI agents.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="captions.css">
+  <link rel="stylesheet" href="film.css">
+  <script src="film.js" defer></script>
+</head>
+<body>
+  <main id="stage" aria-label="The Joy of Building by Josh Wang">
+    <div id="film">
+      <video id="video" width="1920" height="1080" aria-label="The Joy of Building" poster="poster.webp" playsinline preload="none">
+        <track id="english" kind="captions" src="film.en.vtt" label="English" srclang="en">
+      </video>
+      <div id="cue" lang="en"><span></span></div>
+      <button id="cover" aria-label="Play The Joy of Building by Josh Wang">
+        <span class="round"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 4.2a1.35 1.35 0 0 1 2.04-1.16l13.1 7.8a1.35 1.35 0 0 1 0 2.32l-13.1 7.8A1.35 1.35 0 0 1 6 19.8Z"/></svg></span>
+        <span class="identity"><span class="by">Josh Wang</span><span class="name">The Joy of Building</span></span>
+        <span class="duration">1:00</span>
+      </button>
+      <div id="controls" role="group" aria-label="Playback controls" hidden>
+        <button id="play" aria-label="Play" title="Play or pause (Space)">
+          <svg viewBox="0 0 24 24"><path id="playPath" fill="currentColor" d="M6 4v16l13-8Z"/></svg>
+        </button>
+        <span id="elapsed">0:00</span>
+        <input type="range" aria-label="Playback position" value="0" min="0" max="60" step="0.01" id="seek">
+        <button id="mute" aria-label="Mute" title="Mute or unmute (M)">
+          <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M16 8q4 4 0 8m3-11q6 7 0 14"/></svg>
+        </button>
+        <input type="range" aria-label="Volume" min="0" max="1" step=".01" value="1" id="volume">
+        <button id="cc" aria-label="English captions" aria-pressed="true" title="English captions (C)">
+          <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M10 9.5a3.1 3.1 0 1 0 0 5M18 9.5a3.1 3.1 0 1 0 0 5"/></svg>
+        </button>
+        <button id="expand" aria-label="Enter full screen" title="Full screen (F)">
+          <svg viewBox="0 0 24 24"><path id="expandPath" d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+        </button>
+      </div>
+      <div id="failure" role="status" hidden>Playback interrupted. <a href="film.mp4">Open the film</a> or <a href="film.en.vtt">read the captions</a>.</div>
+    </div>
+    <noscript><p><a href="film.mp4">Watch The Joy of Building</a> · <a href="film.en.vtt">English captions</a></p></noscript>
+  </main>
+</body>
+</html>

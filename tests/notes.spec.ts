@@ -114,6 +114,21 @@ for (const count of [1, 2, 3]) {
         "href",
         home + "#webpilot",
       );
+      if (count === 2) {
+        await page.route("**/film/index.html", (route) => route.abort());
+        const failed = page.waitForEvent("requestfailed", {
+          predicate: (request) => request.url().endsWith("/film/index.html"),
+          timeout: 5000,
+        });
+        await page.goto(home + "#about");
+        await failed;
+        const related = page.getByRole("link", { name: "Read “Sample about”" });
+        await expect(related).toHaveAttribute("href", "/notes/sample-about/" + query);
+        await related.press("Enter");
+        await expect(page).toHaveURL("/notes/sample-about/" + query);
+        await page.goBack();
+        await expect(related).toBeFocused();
+      }
       if (count === 3) {
         await page.getByRole("link", { name: "New perspective" }).click();
         await expect(page.getByRole("link", { name: "Sample original" })).toHaveAttribute(

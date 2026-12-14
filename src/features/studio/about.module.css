@@ -44,47 +44,20 @@
   text-underline-offset: 4px;
 }
 
-.poster {
-  position: relative;
+/* Keep the grid row in place when full screen takes the iframe out of flow. */
+.film {
   width: 100%;
-  overflow: hidden;
   aspect-ratio: 16 / 9;
   background: var(--cover);
   border-radius: 22px;
 }
 
-.poster img {
-  position: absolute;
+.film iframe {
+  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 40%;
-}
-
-:global([data-viewpoint="outside"]) .poster img {
-  object-position: 94% 30%;
-}
-
-.poster figcaption {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 15% 5% 4%;
-  background: linear-gradient(transparent, rgb(26 12 21 / 85%));
-  display: flex;
-  align-items: baseline;
-  gap: 5px 12px;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  color: white;
-}
-
-.poster span {
-  font: 640 clamp(1.3125rem, 2.2vw, 2.375rem)/1.12 var(--display);
-  letter-spacing: -0.035em;
-}
-
-.poster small {
-  font: 560 clamp(0.8125rem, 1.1vw, 1.125rem)/1.2 var(--sans);
+  border: 0;
+  border-radius: inherit;
 }
 
 @media (max-width: 47.5em) {
@@ -95,13 +68,7 @@
     grid-template-columns: 100%;
     gap: 26px;
   }
-  .poster {
+  .film {
     border-radius: 15px;
-  }
-  .poster span {
-    font-size: min(1.3125rem, 8vw);
-  }
-  .poster small {
-    font-size: min(0.8125rem, 5vw);
   }
 }

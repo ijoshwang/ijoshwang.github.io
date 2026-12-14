@@ -29,6 +29,60 @@ function replaceSection(section: SectionId) {
   }
 }
 
+// Rotation can clamp the old scroll position to the footer before scroll tracking
+// runs. Only follow the player if the viewer was still looking at it.
+function keepFilmInView(markLanding: () => void) {
+  const film = document.querySelector("#about iframe");
+  if (!film) return undefined;
+  const orientation = window.matchMedia("(orientation: landscape)");
+  let visible = false;
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      visible = (entry?.intersectionRatio ?? 0) >= 0.5;
+    },
+    { threshold: 0.5 },
+  );
+  observer.observe(film);
+  let beforeFullScreen: { landscape: boolean; top: number } | undefined;
+  let restoreFrame = 0;
+  const align = () => {
+    if (beforeFullScreen) return;
+    if (visible && document.activeElement === film && location.hash === "#about") {
+      film.scrollIntoView({ block: "center", behavior: "instant" });
+      markLanding();
+    }
+  };
+  function fullScreenChanged() {
+    if (document.fullscreenElement === film && location.hash === "#about") {
+      beforeFullScreen = { landscape: orientation.matches, top: window.scrollY };
+    } else if (beforeFullScreen) {
+      const previous = beforeFullScreen;
+      // Safari can adjust the document scroll again as it restores the window.
+      const restore = () => {
+        if (previous.landscape === orientation.matches) {
+          window.scrollTo({ top: previous.top, behavior: "instant" });
+        } else {
+          film?.scrollIntoView({ block: "center", behavior: "instant" });
+        }
+        markLanding();
+      };
+      restore();
+      restoreFrame = requestAnimationFrame(() => {
+        restore();
+        beforeFullScreen = undefined;
+      });
+    }
+  }
+  document.addEventListener("fullscreenchange", fullScreenChanged);
+  orientation.addEventListener("change", align);
+  return () => {
+    observer.disconnect();
+    cancelAnimationFrame(restoreFrame);
+    document.removeEventListener("fullscreenchange", fullScreenChanged);
+    orientation.removeEventListener("change", align);
+  };
+}
+
 export function useSectionNavigation(
   enabled: boolean,
   items: readonly NavItem[],
@@ -125,8 +179,13 @@ export function useSectionNavigation(
       frame = 0;
       const scrollTop = window.scrollY;
       setScrolled(scrollTop > 18);
-      // Only a live detail owns the viewport. A stale link must not disable tracking.
-      if (landing.current === scrollTop || document.querySelector("dialog[open]")) return;
+      // Ignore scroll changes while a dialog or the full-screen player owns the viewport.
+      if (
+        document.fullscreenElement ||
+        landing.current === scrollTop ||
+        document.querySelector("dialog[open]")
+      )
+        return;
       landing.current = null;
 
       const sectionPositions = items.flatMap(({ id }) => {
@@ -147,6 +206,7 @@ export function useSectionNavigation(
       if (!frame) frame = requestAnimationFrame(syncScroll);
     }
 
+    const stopFollowingFilm = keepFilmInView(markLanding);
     const initialFrame = requestAnimationFrame(() => {
       followHash();
       setScrolled(window.scrollY > 18);
@@ -156,6 +216,7 @@ export function useSectionNavigation(
     return () => {
       window.removeEventListener("hashchange", followHash);
       window.removeEventListener("scroll", onScroll);
+      stopFollowingFilm?.();
       cancelAnimationFrame(initialFrame);
       cancelAnimationFrame(frame);
     };

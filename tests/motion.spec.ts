@@ -7,7 +7,7 @@ test("crossings load on intent, return by the star and leave the diagram reversi
 }) => {
   const clips: string[] = [];
   page.on("request", (req) => {
-    if (/desktop-(out|back)\.mp4$/.test(req.url())) clips.push(req.url());
+    if (/(?:desktop-out|desktop-back|film)\.mp4$/.test(req.url())) clips.push(req.url());
   });
   await page.goto("/");
   expect(clips).toEqual([]);
@@ -20,6 +20,7 @@ test("crossings load on intent, return by the star and leave the diagram reversi
   });
   expect(clips.some((url) => url.endsWith("desktop-out.mp4"))).toBe(true);
   expect(clips.some((url) => url.endsWith("desktop-back.mp4"))).toBe(true);
+  expect(clips.some((url) => url.endsWith("/film.mp4"))).toBe(false);
   await page.locator("#architecture").evaluate((node) => node.scrollIntoView());
   const slider = page.getByRole("slider", { name: /Move files/ });
   await expect(slider).toHaveValue("100");
