@@ -12,6 +12,7 @@ test("the standalone film serves all seven resources locally and waits for Play"
   await page.goto("/film/index.html");
   const play = page.getByRole("button", { name: "Play " + title });
   await expect(play).toBeVisible();
+  await expect(play.locator(".by")).toBeVisible();
   const asset = (file: string) => new URL("/film/" + file, baseURL).href;
   expect(requests).not.toContain(asset("film.mp4"));
   await play.click();
@@ -56,6 +57,7 @@ test("a reader can skip the same film in both viewpoints and copy the address", 
   await expect(page.locator("#about")).toBeFocused();
   const frame = page.getByTitle(title, { exact: true });
   const play = frame.contentFrame().getByRole("button", { name: "Play " + title });
+  await expect(play.locator(".by")).toBeHidden();
   for (const view of ["Step outside", "Back inside"]) {
     await expect(frame).toBeInViewport();
     await play.hover();

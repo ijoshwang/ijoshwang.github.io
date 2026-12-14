@@ -24,6 +24,18 @@ export function ShowcaseFrame({
   storyTitle = "My role and the design choice",
   children,
 }: FrameProps) {
+  const stage = (
+    <div className="exhibit-stage">
+      {unavailable ? (
+        <p className="work-unavailable" role="status">
+          Preview unavailable
+        </p>
+      ) : (
+        children
+      )}
+    </div>
+  );
+
   return (
     <article className="exhibit">
       <div className="exhibit-heading">
@@ -43,17 +55,15 @@ export function ShowcaseFrame({
           </p>
         )}
         <RelatedNotes exhibit={project.slug} />
-        {choices}
       </div>
-      <div className="exhibit-stage">
-        {unavailable ? (
-          <p className="work-unavailable" role="status">
-            Preview unavailable
-          </p>
-        ) : (
-          children
-        )}
-      </div>
+      {choices ? (
+        <div className="exhibit-stage-wrap">
+          <div className="exhibit-stage-bar">{choices}</div>
+          {stage}
+        </div>
+      ) : (
+        stage
+      )}
       <details
         open={unavailable || undefined}
         className="exhibit-details"

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { samplePhotos, type ProjectItem } from "@/domain/profile-schema";
+import { detectImageError } from "../../dom";
 import { grips, viewBox, labelOrigin, samples, type Vehicle } from "./drawing";
 import "./annotation.css";
 
@@ -60,9 +61,7 @@ export function AnnotationPreview({ project }: { project: ProjectItem }) {
                 src={thumbnail}
                 alt=""
                 loading="lazy"
-                ref={(image) => {
-                  if (image?.complete && !image.naturalWidth) setFailed(true);
-                }}
+                ref={detectImageError(() => setFailed(true))}
                 onError={() => setFailed(true)}
               />
               <svg viewBox={viewBox}>

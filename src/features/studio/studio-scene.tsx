@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Profile } from "@/domain/profile-schema";
+import { detectImageError } from "../dom";
 import { sceneImage, scenes, spot } from "./scene-art";
 import { usePortraits } from "./portraits";
-import { useStudioView, type Side } from "./viewpoint";
+import { useStudioView, type Side } from "./use-viewpoint";
 import styles from "./studio-scene.module.css";
 
 // The still remains underneath the clip, including while loading or when autoplay fails.
@@ -99,9 +100,7 @@ export function StudioScene({
                     {...sceneImage(view)}
                     alt={scenes[view].alt}
                     fetchPriority={view === "inside" ? "high" : "low"}
-                    ref={(image) => {
-                      if (image?.complete && !image.naturalWidth) fail(view);
-                    }}
+                    ref={detectImageError(() => fail(view))}
                     onError={() => fail(view)}
                   />
                 );

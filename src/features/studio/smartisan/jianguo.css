@@ -45,7 +45,7 @@
 }
 .jg-stage {
   overflow: hidden;
-  padding-top: 9%;
+  padding-top: 5%;
 }
 .jg-title {
   text-align: center;
@@ -58,7 +58,7 @@
 }
 .jg-row {
   width: 99%;
-  margin: 11.5% auto 0;
+  margin: 8.5% auto 0;
   display: flex;
   touch-action: pan-y;
   user-select: none;
@@ -152,10 +152,10 @@
     padding-inline: 9px;
   }
   .jg-stage {
-    padding-top: 10%;
+    padding-top: 7%;
   }
   .jg-row {
-    margin-top: 16%;
+    margin-top: 12%;
   }
 }
 @container (max-width:302px) {

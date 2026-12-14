@@ -46,11 +46,15 @@ const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStar
           (phone.matches || !controls.matches(':hover'))) stage.classList.add('idle')
     }, 1800)
   }
+  function notifyPlayback() {
+    if (self !== top) parent.postMessage({ type: 'film-playback', playing: !video.paused && !video.ended && !video.error }, location.origin)
+  }
   function playState() {
     play.setAttribute('aria-label',video.ended ? 'Replay' : video.paused ? 'Play' : 'Pause')
     el('playPath').setAttribute('d',video.paused ? 'M6 4v16l13-8Z' : 'M6 5h3v14H6ZM15 5h3v14h-3Z')
     update()
     wake()
+    notifyPlayback()
   }
   function requestPlay() {
     if (video.ended) video.currentTime = 0
@@ -93,6 +97,7 @@ const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStar
     enabled = false
     captionMode()
     size()
+    notifyPlayback()
   })
   for (const event of ['play','pause','ended']) video.addEventListener(event,playState)
   for (const event of ['timeupdate','seeking','seeked']) video.addEventListener(event,update)
@@ -153,6 +158,9 @@ const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStar
       video.currentTime = Math.min(length(),Math.max(0,t))
       wake()
     }
+  })
+  window.addEventListener('pagehide', () => {
+    if (self !== top) parent.postMessage({ type: 'film-playback', playing: false }, location.origin)
   })
   const at = Number(params.get('at'))
   if (at > 0 && at < 60) begin(at,false)

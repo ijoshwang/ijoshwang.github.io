@@ -1,62 +1,40 @@
-import { useRef, useState } from "react";
-import type { LaunchPage } from "@/domain/profile-schema";
+import { useCaptures, type CapturesProps } from "./use-captures";
 
-interface CapturesProps {
-  pages: LaunchPage[];
-  page: LaunchPage;
-  change: (page: LaunchPage) => void;
-  onError: () => void;
-}
-
-export function Captures({ pages, page, change, onError }: CapturesProps) {
-  const choices = useRef<HTMLDivElement>(null);
-  const [missing, setMissing] = useState<LaunchPage[]>([]);
-  const available = pages.filter((item) => !missing.includes(item));
-
-  function skipMissing() {
-    const other = available.find((item) => item !== page);
-    if (!other) {
-      onError();
-      return;
-    }
-    if (choices.current?.contains(document.activeElement)) {
-      choices.current.querySelector<HTMLButtonElement>('button[aria-pressed="false"]')?.focus();
-    }
-    setMissing([...missing, page]);
-    change(other);
-  }
+export function Captures(props: CapturesProps) {
+  const { page, change } = props;
+  const { choices, missing, available, skipMissing, onChoiceKeyDown, bindButton } =
+    useCaptures(props);
 
   return (
-    <div className="launch-demo">
+    <>
       <div ref={choices} className="launch-choices" role="group" aria-label="Public page captures">
-        {available.map((item) => (
+        {available.map((item, index) => (
           <button
             type="button"
             key={item.src}
+            ref={(element) => bindButton(index, element)}
             aria-pressed={item === page}
             onClick={() => change(item)}
+            onKeyDown={(event) => onChoiceKeyDown(index, event)}
           >
             {item.name}
           </button>
         ))}
       </div>
-      <figure>
-        <img
-          key={page.src}
-          width={1440}
-          height={900}
-          src={page.src}
-          alt={page.name + " launch page"}
-          draggable={false}
-          onError={skipMissing}
-        />
-        <figcaption className="launch-caption" aria-live="polite">
-          {missing.length > 0 && (
-            <p>Couldn’t load {missing.map((item) => item.name).join(", ")}.</p>
-          )}
-          {page.note}
-        </figcaption>
-      </figure>
-    </div>
+      <img
+        key={page.src}
+        width={1440}
+        height={900}
+        src={page.src}
+        alt={page.name + " launch page"}
+        draggable={false}
+        onError={skipMissing}
+      />
+      {missing.length > 0 && (
+        <p className="sr-only" role="status">
+          Couldn’t load {missing.map((item) => item.name).join(", ")}.
+        </p>
+      )}
+    </>
   );
 }

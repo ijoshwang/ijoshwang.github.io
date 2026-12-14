@@ -86,3 +86,17 @@ test("the silent hint, mute, interruption and replay respond to keyboard input",
   await trigger.press("Escape");
   await expect(trigger).toHaveAttribute("aria-pressed", "false");
 });
+
+test("playing the About film suppresses the Christmas corner until playback pauses", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(start);
+  await page.goto("/#about");
+  const trigger = page.getByRole("button", { name: tree });
+  await expect(trigger).toBeVisible();
+  const film = page.getByTitle("The Joy of Building by Josh Wang", { exact: true }).contentFrame();
+  await film.getByRole("button", { name: "Play The Joy of Building by Josh Wang" }).tap();
+  await expect(trigger).toBeHidden();
+  await film.getByRole("button", { name: "Pause" }).tap();
+  await expect(trigger).toBeVisible();
+});

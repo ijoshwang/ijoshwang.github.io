@@ -1,4 +1,4 @@
-import type { Profile, MomentId, StarLabMoment, StarLabAgentId } from "@/domain/profile-schema";
+import type { MomentId, StarLabMoment, StarLabAgentId } from "@/domain/profile-schema";
 
 export interface DayState {
   moments: readonly StarLabMoment[];
@@ -11,18 +11,18 @@ export function createDay(moments: readonly StarLabMoment[]): DayState {
 }
 
 export type DayAction =
-  | { type: "select"; id: MomentId }
-  | { type: "choose"; agentId: StarLabAgentId }
+  | { type: "selectMoment"; id: MomentId }
+  | { type: "selectAgent"; agentId: StarLabAgentId }
   | { type: "settled" | "advance" | "toggle" | "stop" };
 
 export function reduceDay(state: DayState, action: DayAction): DayState {
   const last = state.index === state.moments.length - 1;
   switch (action.type) {
-    case "choose": {
+    case "selectAgent": {
       const index = state.moments.findIndex(({ agentId }) => agentId === action.agentId);
       return { ...state, index, status: "selected" };
     }
-    case "select": {
+    case "selectMoment": {
       const index = state.moments.findIndex(({ id }) => id === action.id);
       return { ...state, index, status: "selected" };
     }
@@ -69,13 +69,4 @@ export function dayView({ moments, index, status }: DayState) {
         ? "Replay"
         : "Play";
   return { moment, notes, control } as const;
-}
-
-export function exampleFiles(starlab: Profile["starlab"]) {
-  return starlab.workspaces.flatMap(({ examples }) =>
-    examples.map((file) => ({
-      ...file,
-      hash: "#example-" + file.path.replace(".md", "").replace("/", "-"),
-    })),
-  );
 }

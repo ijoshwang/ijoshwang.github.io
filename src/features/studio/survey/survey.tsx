@@ -1,80 +1,15 @@
-import { PurchasedForm } from "./purchased";
-import { Activity, useState, useRef } from "react";
-import { flushSync } from "react-dom";
+import { Activity } from "react";
 import { ArrowDown, ArrowUp, GripVertical, Plus, RotateCcw, Trash2 } from "lucide-react";
 import type { ProjectItem } from "@/domain/profile-schema";
 import { ShowcaseFrame } from "../showcase-frame";
 import { Block } from "./block";
-import { picnic } from "./sample";
+import { PurchasedForm } from "./purchased";
+import { useSurveyComparison, useSurveyEditor } from "./use-survey-editor";
 import "./survey.css";
-
-function useSurveyEditor() {
-  const [title, setTitle] = useState(picnic.title);
-  const [blocks, setBlocks] = useState([{ id: 0, sample: true }]);
-  const [message, announce] = useState("");
-  const nextId = useRef(1);
-  const rows = useRef<(HTMLDivElement | null)[]>([]);
-  const [drag, setDrag] = useState<{ from: number; to: number }>();
-
-  function reset() {
-    setTitle(picnic.title);
-    setBlocks([{ id: nextId.current++, sample: true }]);
-    announce("Sample restored");
-  }
-
-  function add() {
-    if (blocks.length >= 99) return announce("The survey is full");
-    const block = { id: nextId.current++, sample: false };
-    flushSync(() => setBlocks([...blocks, block]));
-    const row = rows.current[blocks.length];
-    row?.querySelector("input")?.focus();
-    row?.scrollIntoView({ block: "nearest" });
-    announce("Question added");
-  }
-
-  function remove(index: number) {
-    flushSync(() => setBlocks(blocks.toSpliced(index, 1)));
-    rows.current[Math.min(index, blocks.length - 2)]?.querySelector("input")?.focus();
-    announce("Question removed");
-  }
-
-  function move(from: number, to: number) {
-    const block = blocks[from];
-    if (!block || to === from || !blocks[to]) return;
-    // The stable key moves the whole editor, including the selection history.
-    flushSync(() => setBlocks(blocks.toSpliced(from, 1).toSpliced(to, 0, block)));
-    const row = rows.current[to];
-    row?.scrollIntoView({ block: "nearest" });
-    // Keep repeated key presses moving in the same direction until the end.
-    const moves = row?.querySelectorAll<HTMLButtonElement>(".sv-move");
-    if (moves) moves[from < to ? moves.length - 1 : 0]?.focus();
-    announce(`Moved question ${from + 1} to position ${to + 1}`);
-  }
-
-  return {
-    title,
-    setTitle,
-    blocks,
-    message,
-    announce,
-    drag,
-    setDrag,
-    reset,
-    add,
-    move,
-    remove,
-    bindRow: (index: number, row: HTMLDivElement | null) => {
-      rows.current[index] = row;
-    },
-    rowAt: (index: number) => {
-      return rows.current[index];
-    },
-  };
-}
 
 function Editor() {
   const editor = useSurveyEditor();
-  const { blocks, drag, setDrag, move } = editor;
+  const { blocks, move } = editor;
   return (
     <div className="sv-editor">
       <div className="sv-header">
@@ -102,24 +37,9 @@ function Editor() {
             role="group"
             className="sv-block"
             aria-label={`Question ${index + 1}`}
-            data-drop={
-              drag?.to === index && drag.from !== index
-                ? drag.from < index
-                  ? "after"
-                  : "before"
-                : undefined
-            }
-            onDragOver={(event) => {
-              if (!drag) return;
-              event.preventDefault();
-              if (drag.to !== index) setDrag({ ...drag, to: index });
-            }}
-            onDrop={(event) => {
-              if (!drag) return;
-              event.preventDefault();
-              setDrag(undefined);
-              move(drag.from, index);
-            }}
+            data-drop={editor.dropPosition(index)}
+            onDragOver={(event) => editor.dragOver(index, event)}
+            onDrop={(event) => editor.dropAt(index, event)}
           >
             <Block
               number={index + 1}
@@ -132,15 +52,8 @@ function Editor() {
                     draggable
                     aria-hidden
                     title="Drag to move this question"
-                    onDragStart={(event) => {
-                      const row = editor.rowAt(index);
-                      if (!row) return;
-                      event.dataTransfer.effectAllowed = "move";
-                      event.dataTransfer.setData("text/plain", "");
-                      event.dataTransfer.setDragImage(row, 8, 20);
-                      setDrag({ from: index, to: index });
-                    }}
-                    onDragEnd={() => setDrag(undefined)}
+                    onDragStart={(event) => editor.startDrag(index, event)}
+                    onDragEnd={editor.endDrag}
                   >
                     <GripVertical size={20} />
                   </span>
@@ -195,15 +108,7 @@ function Editor() {
 }
 
 export function Survey({ project }: { project: ProjectItem }) {
-  const [comparing, compare] = useState(false);
-  const editor = useRef<HTMLDivElement>(null);
-  const back = useRef<HTMLButtonElement>(null);
-  function showComparison(open: boolean) {
-    flushSync(() => compare(open));
-    const target = open ? back.current : editor.current;
-    target?.focus({ preventScroll: true });
-    target?.scrollIntoView({ block: "start", behavior: "instant" });
-  }
+  const { comparing, editor, back, showComparison } = useSurveyComparison();
   return (
     <ShowcaseFrame
       project={project}

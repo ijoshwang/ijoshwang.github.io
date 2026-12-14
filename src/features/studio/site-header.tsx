@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import dynamic from "next/dynamic";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import type { Profile } from "@/domain/profile-schema";
+import { GitHubIcon } from "./brand-mark";
 import { SectionLink } from "./section-navigation";
 import type { NavItem, NavSectionId } from "./studio-view-model";
 import styles from "./site-shell.module.css";
@@ -9,6 +10,7 @@ import styles from "./site-shell.module.css";
 const ChristmasCorner = dynamic(() => import("./christmas/corner"), { ssr: false });
 
 interface SiteHeaderProps {
+  headerRef: RefObject<HTMLElement | null>;
   christmas: boolean;
   identity: Profile["identity"];
   items: readonly NavItem[];
@@ -18,6 +20,7 @@ interface SiteHeaderProps {
 }
 
 export function SiteHeader({
+  headerRef,
   identity,
   items,
   activeNav,
@@ -26,7 +29,6 @@ export function SiteHeader({
   christmas,
 }: SiteHeaderProps) {
   const [open, setOpen] = useState(false);
-  const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const nav = useRef<HTMLElement>(null);
 
@@ -34,7 +36,7 @@ export function SiteHeader({
     if (!open) return undefined;
     const close = () => setOpen(false);
     function dismissOutside(event: Event) {
-      if (event.target instanceof Node && !header.current?.contains(event.target)) close();
+      if (event.target instanceof Node && !headerRef.current?.contains(event.target)) close();
     }
     function escape(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
@@ -56,11 +58,11 @@ export function SiteHeader({
       document.removeEventListener("focusin", dismissOutside);
       observer.disconnect();
     };
-  }, [open]);
+  }, [open, headerRef]);
 
   return (
     <header
-      ref={header}
+      ref={headerRef}
       className={styles.header}
       data-christmas={christmas}
       data-solid={open || scrolled}
@@ -105,13 +107,15 @@ export function SiteHeader({
           ))}
         </nav>
         <a
-          className={styles.github}
+          className={`icon-button ${styles.github}`}
           href={identity.contact.github}
           target="_blank"
           rel="noreferrer"
+          aria-label="GitHub"
+          title="GitHub"
           onClick={() => setOpen(false)}
         >
-          GitHub <ArrowUpRight size="1em" aria-hidden />
+          <GitHubIcon className={styles.githubIcon} />
         </a>
       </div>
       {christmas && <ChristmasCorner suspended={open} />}

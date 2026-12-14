@@ -4,6 +4,7 @@ import { Activity, useState, type ComponentType } from "react";
 import { ArrowRight, X, ZoomIn, ZoomOut } from "lucide-react";
 import type { Exhibit } from "@/domain/profile-schema";
 import { WORK_SECTION_LABEL } from "@/domain/site-config";
+import { detectImageError } from "../dom";
 import { useExhibitNavigation } from "./use-exhibit-navigation";
 import { ShowcaseFrame } from "./showcase-frame";
 import { Smartisan } from "./smartisan/smartisan";
@@ -26,10 +27,7 @@ function Cover({ project }: { project: Exhibit }) {
         width={2064}
         height={1290}
         loading="lazy"
-        ref={(image) => {
-          // A cached failure may predate hydration and its error listener.
-          if (image?.complete && !image.naturalWidth) setFailed(true);
-        }}
+        ref={detectImageError(() => setFailed(true))}
         onError={() => setFailed(true)}
       />
     </div>

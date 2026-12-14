@@ -33,7 +33,7 @@ export function M1({ box, change, onError }: M1Props) {
     change(dest);
   }
   return (
-    <div className="launch-demo">
+    <>
       <div className="launch-box">
         <img
           src={boxImage(box, reduced ? null : from)}
@@ -104,6 +104,6 @@ export function M1({ box, change, onError }: M1Props) {
           <ChevronRight size={15} aria-hidden />
         </button>
       </div>
-    </div>
+    </>
   );
 }

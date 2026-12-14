@@ -6,7 +6,7 @@ Use a real capture for a shipped interface. When a design decision is easier to 
 
 1. Prepare a clean desktop with notifications off, private tabs closed and no identifying menu bars or bookmarks. Use public or illustrative inputs.
 2. Prefer a still image in WebP or PNG. Capture the full relevant interface at a readable size and keep each image at or below 400 KB. A brief interaction may use a silent MP4 or WebM up to 3 MB. Check every frame.
-3. Place project media under `public/work/<slug>/` and add the relevant paths, roles, links and descriptions to the public profile. Keep a shared frame for switching projects and closing. Load heavy media on demand.
+3. Place project media under `public/work/<slug>/` and add the relevant paths, roles, links and descriptions to the public profile. Keep a shared frame for presenting and closing projects. Load heavy media on demand.
 4. Check keyboard and touch input, reduced motion, image and video failures and readable selectable copy. Keep the written explanation available even when a preview fails. Remove unusable controls.
 5. Record sources, licenses, credits and modifications for third-party material. Check filenames, metadata, text and images for private paths, links, secrets, phone numbers and contact information beyond the public address.
 6. Run `pnpm check` and verify the exported site on desktop and phone layouts.
@@ -23,7 +23,7 @@ _The Joy of Building_ uses its own lazy 16∶9 player in both viewpoints. The V2
 
 Replace all seven files in `public/film/` together. Keep `index.html`, `film.js`, `film.css`, `captions.css`, `poster.webp`, `film.en.vtt` and `film.mp4` side by side with relative links. Use the clean web video with switchable captions. Keep production files and other editions out of the export. Prettier skips the bundle to preserve its formatting. Oxlint checks the script.
 
-When replacing the bundle, carry forward two local changes in `film.js` unless the incoming player already handles them. Hide full screen when the browser disables or rejects it and keep playback inline. If the video fails, remove playback controls and shortcuts, keep the recovery links usable and retain Exit while in full screen. Run the film browser tests after each replacement.
+When replacing the bundle, carry forward four local changes unless the incoming player already handles them. Hide full screen when the browser disables or rejects it and keep playback inline. If the video fails, remove playback controls and shortcuts, keep the recovery links usable and retain Exit while in full screen. Post a same-origin `{ type: "film-playback", playing }` message when embedded so the seasonal corner stays hidden while the film plays. In `film.css`, hide `.by` when embedded (`body.embed .by`) because the About heading already displays Josh Wang. Run the film browser tests after each replacement.
 
 The film uses illustrative product screens, a synthesized score and Kokoro US English narration. The white SUV in the annotation example comes from [Public Domain Images, _Parked cars on street_](https://commons.wikimedia.org/wiki/File:Parked_cars_on_street.jpg) (public domain).
 

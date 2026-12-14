@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo, useRef, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 
 import type { Profile } from "@/domain/profile-schema";
@@ -8,8 +8,9 @@ import { AgentSurface } from "./agent-surface";
 import { SiteHeader } from "./site-header";
 import { SiteFooter } from "./site-footer";
 import { SectionLink, SectionNavigation, useSectionNavigation } from "./section-navigation";
-import { isChristmasVisit, parseInitialSurface, primaryNavItems } from "./studio-view-model";
-import { Viewpoint, ViewpointSwitch, useViewpoint } from "./viewpoint";
+import { isChristmasVisit, primaryNavItems, resolveSurfaceSearch } from "./studio-view-model";
+import { Viewpoint, useViewpoint } from "./use-viewpoint";
+import { ViewpointSwitch } from "./viewpoint";
 import styles from "./site-shell.module.css";
 
 const subscribeNoop = () => () => {};
@@ -27,9 +28,10 @@ interface SiteShellProps {
 
 export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShellProps) {
   const pathname = usePathname();
+  const headerRef = useRef<HTMLElement>(null);
   const urlSearch = useSyncExternalStore(subscribeNoop, getClientSearch, getServerSearch);
-  const params = new URLSearchParams(urlSearch);
-  const agent = parseInitialSurface(params.get("surface")) === "agent";
+  // Read the query once in the hydrated shell, including on secondary pages.
+  const { agent, search } = resolveSurfaceSearch(urlSearch);
   const home = !agent && (pathname === "/" || pathname === "");
   const items = primaryNavItems(profile.notes.length);
   const { activeNav, scrolled, navigateToSection, markLanding } = useSectionNavigation(
@@ -37,14 +39,11 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
     items,
     profile,
   );
-  // Read the query once in the hydrated shell, including on secondary pages.
-  if (agent) params.delete("surface", "agent");
-  const search = agent ? params.toString() : urlSearch;
   const navigation = useMemo(
-    () => ({ navigate: home ? navigateToSection : null, search }),
-    [home, navigateToSection, search],
+    () => ({ navigate: home ? navigateToSection : null, search, markLanding }),
+    [home, navigateToSection, search, markLanding],
   );
-  const view = useViewpoint(markLanding);
+  const view = useViewpoint(markLanding, headerRef);
   const seasonal = useSyncExternalStore(
     subscribeNoop,
     () => christmas,
@@ -61,6 +60,7 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
             </SectionLink>
           )}
           <SiteHeader
+            headerRef={headerRef}
             identity={profile.identity}
             items={items}
             activeNav={!agent && pathname.startsWith("/notes/") ? "notes" : activeNav}

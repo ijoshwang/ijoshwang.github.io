@@ -10,6 +10,7 @@ import {
   primaryNavItems,
   resolveNavForSection,
   resolveScrolledSection,
+  resolveSurfaceSearch,
 } from "../studio-view-model";
 
 describe("studio single-page navigation view model", () => {
@@ -130,5 +131,13 @@ describe("studio single-page navigation view model", () => {
   it("parses the surface query parameter safely", () => {
     expect(parseInitialSurface("agent")).toBe("agent");
     expect(parseInitialSurface("other")).toBe("human");
+    expect(resolveSurfaceSearch("?surface=agent&ref=hero")).toEqual({
+      agent: true,
+      search: "ref=hero",
+    });
+    expect(resolveSurfaceSearch("?ref=hero")).toEqual({
+      agent: false,
+      search: "?ref=hero",
+    });
   });
 });

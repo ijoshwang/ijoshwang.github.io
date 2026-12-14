@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useReducer, type MouseEvent } from "react";
-import { plainClick, useDetailHash } from "../use-detail-hash";
+import { isHashFragment, plainClick, useDetailHash } from "../use-detail-hash";
 import type { Exhibit } from "@/domain/profile-schema";
 import { findExhibit } from "./studio-view-model";
 
@@ -20,8 +20,8 @@ export function useExhibitNavigation(projects: readonly Exhibit[]) {
   const [{ current, visited }, select] = useReducer(visit, { visited: [] });
   const detail = useDetailHash({
     select: (hash) => select(findExhibit(projects, hash)),
-    opener: current && "card-" + current.slug,
-    fallback: "#work",
+    openerId: current && "card-" + current.slug,
+    fallbackHash: "#work",
   });
 
   useLayoutEffect(() => {
@@ -35,9 +35,10 @@ export function useExhibitNavigation(projects: readonly Exhibit[]) {
   }, [current]);
 
   function open(event: MouseEvent<HTMLAnchorElement>) {
-    if (!plainClick(event)) return;
+    const { hash } = event.currentTarget;
+    if (!plainClick(event) || !isHashFragment(hash)) return;
     event.preventDefault();
-    detail.open(event.currentTarget.hash, event.currentTarget);
+    detail.open(hash, event.currentTarget);
   }
   return {
     handlers: detail.handlers,

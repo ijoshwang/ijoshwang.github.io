@@ -37,7 +37,7 @@ export function T2({ position, change, onError }: T2Props) {
     change(Math.max(0, Math.min(40, Math.round((x - 136) / 15))));
   }
   return (
-    <div className="launch-demo">
+    <>
       <img
         src={"/work/phone-launch/t2-" + frame + ".webp"}
         className="launch-lens"
@@ -72,6 +72,6 @@ export function T2({ position, change, onError }: T2Props) {
         />
         <span>Right</span>
       </div>
-    </div>
+    </>
   );
 }

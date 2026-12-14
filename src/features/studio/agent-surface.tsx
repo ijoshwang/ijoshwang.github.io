@@ -105,7 +105,7 @@ export function AgentSurface({
             >
               {status === "copied" ? (
                 <>
-                  <Check className="h-4 w-4 text-[var(--accent-shared)]" />
+                  <Check className="h-4 w-4 text-[var(--accent)]" />
                   Copied
                 </>
               ) : (

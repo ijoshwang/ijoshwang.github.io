@@ -1,5 +1,5 @@
 import { scenes } from "./scene-art";
-import type { Side } from "./viewpoint";
+import type { Side } from "./use-viewpoint";
 import { ease, motionPreference } from "../motion";
 import styles from "./studio-scene.module.css";
 
@@ -21,13 +21,12 @@ function mix(a: number, b: number, t: number) {
 
 // Register the two end poses against the full artwork, including the part
 // cropped by the frame. The mobile clip's 900px camera starts 300px in.
-function camera(home: HTMLElement, clip: HTMLVideoElement, side: Side) {
+function camera(home: HTMLElement, clip: HTMLVideoElement, side: Side, header: HTMLElement | null) {
   const mobile = matchMedia(phoneQuery).matches;
   const width = home.clientWidth;
   const image = home.querySelector<HTMLImageElement>(`.${styles.art} > img:not([hidden])`)!;
   const frame = home.querySelector<HTMLElement>(`.${styles.frame}`)!;
   const intro = home.querySelector<HTMLElement>(`.${styles.intro}`)!;
-  const header = document.querySelector("header")!;
   const height = mobile ? 1440 : 900;
   clip.style.width = mobile ? "1260px" : "1860px";
   clip.style.height = `${height}px`;
@@ -65,7 +64,7 @@ function camera(home: HTMLElement, clip: HTMLVideoElement, side: Side) {
     clip.style.transform = `translate3d(${x}px,${y}px,0) scale(${position("zoom", wide)})`;
     home.style.height = `${h + 1}px`;
     intro.style.opacity = String(1 - ease(t, 0.052, 0.218) + ease(t, 0.796, 0.96));
-    header.style.opacity = String(1 - ease(t, 0.112, 0.252) + ease(t, 0.77, 0.948));
+    if (header) header.style.opacity = String(1 - ease(t, 0.112, 0.252) + ease(t, 0.77, 0.948));
     const blend = ease(t, 0.325, 0.55);
     home.style.background = `rgb(${mix(255, 179, blend)} ${mix(223, 218, blend)} ${mix(131, 255, blend)})`;
     const alpha = ease(t, 0.001, 0.039) * (1 - ease(t, 0.972, 1));
@@ -75,7 +74,8 @@ function camera(home: HTMLElement, clip: HTMLVideoElement, side: Side) {
 
   function clear() {
     home.style.height = home.style.background = "";
-    intro.style.opacity = header.style.opacity = frame.style.opacity = "";
+    intro.style.opacity = frame.style.opacity = "";
+    if (header) header.style.opacity = "";
     clip.style.opacity = clip.style.transform = "";
   }
   return { move, clear };
@@ -84,10 +84,11 @@ function camera(home: HTMLElement, clip: HTMLVideoElement, side: Side) {
 export function crossWindow(
   clip: HTMLVideoElement,
   side: Side,
+  header: HTMLElement | null,
   swap: () => void,
   finish: (clear: () => void) => void,
 ) {
-  const { move, clear } = camera(clip.parentElement!, clip, side);
+  const { move, clear } = camera(clip.parentElement!, clip, side, header);
   let frame = 0;
   let swapped = false;
   const listeners = new AbortController();

@@ -34,7 +34,7 @@ export function StarLabStage({ starlab }: { starlab: StarLab }) {
         starlab={starlab}
         moment={moment}
         initial={day.status === "idle"}
-        choose={(agentId) => dispatch({ type: "choose", agentId })}
+        choose={(agentId) => dispatch({ type: "selectAgent", agentId })}
       />
       <section
         ref={stage}
@@ -70,7 +70,7 @@ export function StarLabStage({ starlab }: { starlab: StarLab }) {
                   type="button"
                   aria-label={`${time} · ${tab} · ${title} · ${label}`}
                   aria-pressed={moment.id === id}
-                  onClick={() => dispatch({ type: "select", id })}
+                  onClick={() => dispatch({ type: "selectMoment", id })}
                 >
                   <time dateTime={time}>{time}</time>
                   <i aria-hidden="true" />

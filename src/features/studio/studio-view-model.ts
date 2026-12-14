@@ -58,6 +58,8 @@ export interface SectionPosition {
   top: number;
 }
 
+export const READING_LINE_RATIO = 0.34;
+
 export function resolveScrolledSection({
   scrollTop,
   viewportHeight,
@@ -72,7 +74,7 @@ export function resolveScrolledSection({
   if (scrollTop < 160) return "top";
   if (docHeight - (scrollTop + viewportHeight) < 96) return "contact";
 
-  const focusLine = scrollTop + viewportHeight * 0.34;
+  const focusLine = scrollTop + viewportHeight * READING_LINE_RATIO;
   let current: SectionId = "top";
   for (const section of sectionPositions) {
     if (section.top <= focusLine) {
@@ -84,6 +86,13 @@ export function resolveScrolledSection({
 
 export function parseInitialSurface(raw: string | null): SurfaceMode {
   return raw === "agent" ? "agent" : "human";
+}
+
+export function resolveSurfaceSearch(urlSearch: string): { agent: boolean; search: string } {
+  const params = new URLSearchParams(urlSearch);
+  const agent = parseInitialSurface(params.get("surface")) === "agent";
+  if (agent) params.delete("surface", "agent");
+  return { agent, search: agent ? params.toString() : urlSearch };
 }
 
 export function findExhibit<T extends ProjectItem>(projects: readonly T[], hash: string) {

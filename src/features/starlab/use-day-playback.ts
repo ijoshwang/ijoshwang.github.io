@@ -1,4 +1,5 @@
 import { motionPreference } from "../motion";
+import { hasOpenOverlay } from "../dom";
 import { useEffect, useRef, type Dispatch, type RefObject } from "react";
 import type { MomentId } from "@/domain/profile-schema";
 import type { DayAction, DayState } from "./starlab-view-model";
@@ -54,7 +55,7 @@ export function useDayPlayback(
           inView(node, true) &&
           !reduced.matches &&
           !node.contains(document.activeElement) &&
-          !document.querySelector('dialog[open],header button[aria-expanded="true"]')
+          !hasOpenOverlay()
         ) {
           dispatch({ type: "settled" });
         }

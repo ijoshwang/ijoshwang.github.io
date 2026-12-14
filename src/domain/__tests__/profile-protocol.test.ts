@@ -13,7 +13,6 @@ const BANNED_CODENAME_PATTERNS: ReadonlyArray<{ label: string; regex: RegExp }> 
   { label: "internal codename flashpoint", regex: /\bflashpoint\b/i },
   { label: "retired codename cortex", regex: /\bcortex\b/i },
   { label: "retired codename openclaw", regex: /\bopenclaw\b/i },
-  { label: "retired codename hermes", regex: /\bhermes\b/i },
   { label: "internal codename barry", regex: /\bbarry\b/i },
 ];
 
@@ -297,7 +296,7 @@ describe("profile protocol and privacy boundaries", () => {
     }
   });
 
-  it("groups the four desktop captures and both recorded interactions with Jianguo", () => {
+  it("groups the three desktop captures and both recorded interactions with Jianguo", () => {
     const profile = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
     const launches = profile.projects.filter(({ slug }) => slug === "phone-launch");
     expect(launches).toHaveLength(1);
@@ -307,7 +306,8 @@ describe("profile protocol and privacy boundaries", () => {
     for (const output of [text, JSON.stringify(launches[0])]) {
       expect(output).toContain("M1 box");
       expect(output).toContain("T2 magnifier");
-      expect(output).toMatch(/four desktop captures/i);
+      expect(output).toMatch(/three desktop captures/i);
+      expect(output).toContain("These images come from Smartisan’s public desktop pages.");
       expect(output).toMatch(/controls (here )?are new/i);
     }
   });
@@ -324,12 +324,11 @@ describe("profile protocol and privacy boundaries", () => {
     expect(ProfileSchema.safeParse(profile).success).toBe(false);
   });
 
-  it("publishes all four local Smartisan captures and four credited sample photos", () => {
+  it("publishes all three local Smartisan captures and four credited sample photos", () => {
     const { projects } = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
     const images = (slug: string) => projects.find((p) => p.slug === slug)?.media?.gallery;
     const captures = images("phone-launch");
     expect(captures?.map(({ src }) => src)).toEqual([
-      "/work/phone-launch/jianguo-live.webp",
       "/work/phone-launch/t2-live.webp",
       "/work/phone-launch/m1-live.webp",
       "/work/phone-launch/jianguopro-live.webp",
@@ -382,7 +381,6 @@ describe("profile protocol and privacy boundaries", () => {
       "Migrated from flashpoint governance",
       "Read-only Cortex dashboard",
       "Replaced OpenClaw adapter",
-      "Retired Hermes scheduler",
       "Agent Barry dispatched task",
     ];
 
@@ -393,6 +391,7 @@ describe("profile protocol and privacy boundaries", () => {
 
     const allowedSamples = [
       "Track one task across Grok Bot and Codex",
+      "Hermes prepares the weekly cart and waits for approval",
       "Avoid flash of unstyled content on theme switch",
       "Built on public SpeedForce (ijoshwang/speedforce) upstream workflows",
     ];
@@ -420,13 +419,8 @@ describe("profile protocol and privacy boundaries", () => {
         }
       }
       if (path.resolve(file) !== THIS_TEST_FILE) {
-        // Only the public display name of the workflow agent is approved.
-        const source =
-          rel === "domain/profile-data.ts"
-            ? content.replace(/id: "shopping-agent",\s*name: "Hermes",/, "")
-            : content;
         for (const { label, regex } of BANNED_CODENAME_PATTERNS) {
-          if (regex.test(source)) {
+          if (regex.test(content)) {
             violations.push(`${rel}: matched ${label}`);
           }
         }

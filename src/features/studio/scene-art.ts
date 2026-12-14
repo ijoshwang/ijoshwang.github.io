@@ -1,4 +1,4 @@
-import type { Side } from "./viewpoint";
+import type { Side } from "./use-viewpoint";
 
 export const scenes = {
   inside: {

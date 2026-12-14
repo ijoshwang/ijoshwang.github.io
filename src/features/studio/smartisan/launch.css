@@ -1,30 +1,36 @@
-.launch-studies {
+.launch-modes {
   display: inline-flex;
-  flex-wrap: wrap;
-  margin-top: 14px;
+  align-items: center;
   gap: 3px;
-  border-bottom: 1px solid var(--line);
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--ink) 5%, var(--bg));
 }
-.launch-studies button {
+.launch-modes button {
   color: var(--dim);
-  border-bottom: 2px solid transparent;
-  font-size: clamp(0.8125rem, 1.16vw, 1rem);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: clamp(0.8125rem, 1.05vw, 0.9375rem);
   font-weight: 650;
   line-height: 1.15;
-  padding-inline: 0.68em;
-  min-width: 44px;
-  min-height: 44px;
+  padding: 0 1em;
+  min-height: 38px;
+  white-space: nowrap;
+  cursor: pointer;
 }
-.launch-studies button:is(:hover, [aria-pressed="true"]) {
+.launch-modes button:hover {
   color: var(--ink);
-  border-color: currentColor;
 }
-@media (max-width: 380px) {
-  .launch-studies button {
-    padding-inline: 0.45em;
+.launch-modes button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+@media (forced-colors: active) {
+  .launch-modes button[aria-pressed="true"] {
+    border-color: Highlight;
   }
 }
-.launch-studies button,
 .launch-demo button {
   cursor: pointer;
 }
@@ -183,6 +189,7 @@
   flex-wrap: wrap;
   padding: 5px clamp(6px, 2.5cqi, 18px);
   justify-content: space-around;
+  border-bottom: 1px solid rgb(39 21 40 / 8%);
 }
 .launch-choices button {
   font-size: clamp(0.75rem, 2.7cqi, 0.9375rem);
@@ -196,16 +203,4 @@
 .launch-choices button:is(:hover, [aria-pressed="true"]) {
   border-color: currentColor;
   color: #934014;
-}
-.launch-caption {
-  font-size: clamp(0.875rem, 3cqi, 1rem);
-  line-height: 1.35;
-  padding: 16px 5%;
-  text-align: center;
-  text-wrap: pretty;
-}
-@media (max-height: 660px) and (max-width: 500px) {
-  .launch-caption {
-    padding: 8px 4%;
-  }
 }

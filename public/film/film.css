@@ -39,6 +39,7 @@ input::-moz-range-thumb { border:0; height:13px; width:13px; background:white; b
 #stage.expanded { position:fixed; inset:0; z-index:100; height:100dvh }
 :is(#stage:fullscreen,#stage.expanded,body.embed #stage) #film { width:min(100%,177.777778vh); width:min(100%,177.777778dvh) }
 body.embed { background:#0d0a0b }
+body.embed .by { display:none }
 @container (max-width:640px) {
   #volume { display:none }
   #controls { gap:0; padding-top:0 }

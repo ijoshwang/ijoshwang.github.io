@@ -21,11 +21,8 @@
   top: clamp(17px, 2.4vw, 36px);
   width: clamp(126px, 15vw, 205px);
   aspect-ratio: 3.15;
-  background:
-    url("/scene/green-012.webp") -7% 50%/47% auto no-repeat,
-    url("/scene/purple-016.webp") 55% 50%/47% auto no-repeat,
-    url("/scene/orange-020.webp") 110% 50%/47% auto no-repeat;
-  filter: drop-shadow(0 2px 1px rgb(57 18 37 / 0.145));
+  background: var(--trio-art);
+  filter: var(--trio-shadow);
 }
 .work-chapter {
   color: var(--accent);

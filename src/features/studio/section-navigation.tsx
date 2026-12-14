@@ -9,9 +9,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { plainClick } from "../use-detail-hash";
-import { exampleFiles } from "../starlab/starlab-view-model";
+import { exampleFiles } from "@/domain/starlab";
 import type { Profile } from "@/domain/profile-schema";
+import { hasOpenDialog } from "../dom";
+import { plainClick } from "../use-detail-hash";
 import {
   buildSectionHashUrl,
   findPortrait,
@@ -27,60 +28,6 @@ function replaceSection(section: SectionId) {
   if (url !== location.pathname + location.search + location.hash) {
     history.replaceState(history.state, "", url);
   }
-}
-
-// Rotation can clamp the old scroll position to the footer before scroll tracking
-// runs. A focused player can still be visible when the footer owns the hash.
-function keepFilmInView(markLanding: () => void) {
-  const film = document.querySelector("#about iframe");
-  if (!film) return undefined;
-  const orientation = window.matchMedia("(orientation: landscape)");
-  let visible = false;
-  const observer = new IntersectionObserver(
-    ([entry]) => {
-      visible = (entry?.intersectionRatio ?? 0) >= 0.5;
-    },
-    { threshold: 0.5 },
-  );
-  observer.observe(film);
-  let beforeFullScreen: { landscape: boolean; top: number } | undefined;
-  let restoreFrame = 0;
-  const align = () => {
-    if (beforeFullScreen) return;
-    if (visible && document.activeElement === film) {
-      film.scrollIntoView({ block: "center", behavior: "instant" });
-      markLanding();
-    }
-  };
-  function fullScreenChanged() {
-    if (document.fullscreenElement === film) {
-      beforeFullScreen = { landscape: orientation.matches, top: window.scrollY };
-    } else if (beforeFullScreen) {
-      const previous = beforeFullScreen;
-      // Safari can adjust the document scroll again as it restores the window.
-      const restore = () => {
-        if (previous.landscape === orientation.matches) {
-          window.scrollTo({ top: previous.top, behavior: "instant" });
-        } else {
-          film?.scrollIntoView({ block: "center", behavior: "instant" });
-        }
-        markLanding();
-      };
-      restore();
-      restoreFrame = requestAnimationFrame(() => {
-        restore();
-        beforeFullScreen = undefined;
-      });
-    }
-  }
-  document.addEventListener("fullscreenchange", fullScreenChanged);
-  orientation.addEventListener("change", align);
-  return () => {
-    observer.disconnect();
-    cancelAnimationFrame(restoreFrame);
-    document.removeEventListener("fullscreenchange", fullScreenChanged);
-    orientation.removeEventListener("change", align);
-  };
 }
 
 export function useSectionNavigation(
@@ -142,7 +89,7 @@ export function useSectionNavigation(
     ]);
 
     function followHash(event?: HashChangeEvent) {
-      if (document.querySelector("dialog[open]")) return;
+      if (hasOpenDialog()) return;
       const previous = event && new URL(event.oldURL).hash;
       const returningFromDialog =
         previous && (findPortrait(previous) || detailHashes.has(previous));
@@ -180,12 +127,7 @@ export function useSectionNavigation(
       const scrollTop = window.scrollY;
       setScrolled(scrollTop > 18);
       // Ignore scroll changes while a dialog or the full-screen player owns the viewport.
-      if (
-        document.fullscreenElement ||
-        landing.current === scrollTop ||
-        document.querySelector("dialog[open]")
-      )
-        return;
+      if (document.fullscreenElement || landing.current === scrollTop || hasOpenDialog()) return;
       landing.current = null;
 
       const sectionPositions = items.flatMap(({ id }) => {
@@ -206,7 +148,6 @@ export function useSectionNavigation(
       if (!frame) frame = requestAnimationFrame(syncScroll);
     }
 
-    const stopFollowingFilm = keepFilmInView(markLanding);
     const initialFrame = requestAnimationFrame(() => {
       followHash();
       setScrolled(window.scrollY > 18);
@@ -216,7 +157,6 @@ export function useSectionNavigation(
     return () => {
       window.removeEventListener("hashchange", followHash);
       window.removeEventListener("scroll", onScroll);
-      stopFollowingFilm?.();
       cancelAnimationFrame(initialFrame);
       cancelAnimationFrame(frame);
     };
@@ -233,7 +173,8 @@ export function useSectionNavigation(
 export const SectionNavigation = createContext<{
   navigate: ((section: SectionId) => void) | null;
   search: string;
-}>({ navigate: null, search: "" });
+  markLanding: () => void;
+}>({ navigate: null, search: "", markLanding: () => {} });
 
 interface SectionLinkProps {
   section: SectionId;

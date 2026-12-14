@@ -111,6 +111,11 @@ test("the piano credits match the profile, Next keeps the cable, and slider keys
   await expect(panel).toContainText(piano.credit);
   await expect(panel).toContainText(piano.modifications);
   const button = (name: string) => panel.getByRole("button", { name, exact: true });
+  const modes = panel.getByRole("group", { name: "Phone launch views" });
+  await expect(modes.getByRole("button")).toHaveCount(2);
+  await expect(
+    panel.getByRole("group", { name: "Interactive details" }).getByRole("button"),
+  ).toHaveCount(3);
   await button("M1").click();
   await button("Lift lid").click();
   await button("Open cable flap").click();
@@ -129,6 +134,21 @@ test("the piano credits match the profile, Next keeps the cable, and slider keys
     /t2-1.webp$/,
   );
   await expect(page).toHaveURL("/#phone-launch");
+  await modes.getByRole("button", { name: "Launch Sites", exact: true }).click();
+  const captureTabs = panel.getByRole("group", { name: "Public page captures" });
+  await expect(captureTabs.getByRole("button")).toHaveCount(3);
+  await expect(captureTabs.getByRole("button", { name: "Jianguo", exact: true })).toHaveCount(0);
+  await expect(panel.locator(".launch-caption")).toHaveCount(0);
+  for (const [tab, heading, detail] of [
+    ["T2", "Smartisan T2", /narrow silhouette/],
+    ["M1 / M1L", "Smartisan M1 / M1L", /last Design panel/],
+    ["Jianguo Pro", "Jianguo Pro", /phone’s finish/],
+  ] as const) {
+    await captureTabs.getByRole("button", { name: tab, exact: true }).click();
+    await expect(panel.getByRole("heading", { level: 2 })).toHaveText(heading);
+    await expect(panel).toContainText(detail);
+  }
+  await modes.getByRole("button", { name: "Interactions", exact: true }).click();
   await button("M1").click();
   await expect(button("Close cable flap")).toBeVisible();
 });

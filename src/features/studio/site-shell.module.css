@@ -43,8 +43,7 @@
 }
 
 .row,
-.navigation,
-.github {
+.navigation {
   display: flex;
   align-items: center;
 }
@@ -96,18 +95,36 @@
 }
 
 .github {
-  gap: 5px;
-  min-height: 44px;
+  flex-shrink: 0;
+  color: var(--ink);
+  transition:
+    color 180ms var(--ease-craft),
+    background-color 180ms var(--ease-craft),
+    transform 180ms var(--ease-craft);
 }
 
-.navigation a,
-.github {
+.github:hover {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .github:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.githubIcon {
+  width: 22px;
+  height: 22px;
+}
+
+.navigation a {
   text-underline-offset: 0.48em;
   text-decoration-thickness: 1.5px;
 }
 
-.navigation :is(a:hover, a[aria-current]),
-.github:hover {
+.navigation :is(a:hover, a[aria-current]) {
   text-decoration-line: underline;
 }
 
@@ -141,10 +158,6 @@
 
   .switcher {
     margin-left: 0;
-  }
-
-  .github {
-    gap: 1px;
   }
 
   .navigation {
@@ -215,8 +228,5 @@
     width: 94%;
     padding-right: calc(var(--corner) + 4px - 3vw);
     font-size: min(0.875rem, 4.3vw);
-  }
-  .header[data-christmas="true"] .github svg {
-    display: none;
   }
 }

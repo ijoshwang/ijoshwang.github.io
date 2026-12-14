@@ -4,7 +4,7 @@ import { useDetailHash } from "../use-detail-hash";
 import type { StarLabAgentChip } from "@/domain/profile-schema";
 import { sceneImage, spot, type Spot } from "./scene-art";
 import { PORTRAITS, findPortrait, type Portrait } from "./studio-view-model";
-import { useStudioView, type Side } from "./viewpoint";
+import { useStudioView, type Side } from "./use-viewpoint";
 import styles from "./portraits.module.css";
 
 // Target the shell. Frame the tool as well as the face in the portrait.
@@ -79,9 +79,9 @@ export function usePortraits(agents: readonly StarLabAgentChip[]) {
     handlers,
   } = useDetailHash({
     select: (hash) => select(findPortrait(hash)),
-    opener: current && "compare-" + current.slug,
-    fallback: "",
-    fallbackFocus: "opening-title",
+    openerId: current && "compare-" + current.slug,
+    fallbackHash: "",
+    fallbackFocusId: "opening-title",
   });
 
   useLayoutEffect(() => {
@@ -108,7 +108,7 @@ export function usePortraits(agents: readonly StarLabAgentChip[]) {
         aria-haspopup="dialog"
         aria-label={`See ${name(portrait)}, the ${portrait.slug.replace("-", " ")}, inside and outside`}
         aria-expanded={current === portrait}
-        onClick={(event) => open("#" + portrait.slug, event.currentTarget)}
+        onClick={(event) => open(`#${portrait.slug}`, event.currentTarget)}
       />
     )),
     comparison: current && (

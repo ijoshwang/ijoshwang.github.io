@@ -1,3 +1,35 @@
+import { z } from "zod";
+import { GalleryImageSchema, WorkImageSchema } from "./media-schemas";
+
+export const AnnotationPhotoIdSchema = z.enum(["coast", "hong-kong", "yellow", "parked"]);
+
+export const AnnotationPhotoSchema = GalleryImageSchema.extend({
+  id: AnnotationPhotoIdSchema,
+  thumbnail: WorkImageSchema,
+  source: z.url(),
+  credit: z.string().min(1),
+  license: z.string().min(1),
+});
+
+export type Photo = z.infer<typeof AnnotationPhotoSchema>;
+
+function isAnnotationPhoto(entry: unknown): entry is Photo {
+  return typeof entry === "object" && entry !== null && "thumbnail" in entry;
+}
+
+export function extractSamplePhotos(gallery: readonly unknown[] | undefined): Photo[] {
+  return gallery?.filter(isAnnotationPhoto) ?? [];
+}
+
+export function hasValidAnnotationMedia(
+  media: { gallery?: readonly unknown[] } | undefined,
+): boolean {
+  return (
+    new Set(extractSamplePhotos(media?.gallery).map(({ id }) => id)).size === 4 &&
+    media?.gallery?.length === 4
+  );
+}
+
 export const annotationLead =
   "Teams used these tools to annotate images, 3D point clouds and audio.";
 

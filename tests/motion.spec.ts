@@ -116,3 +116,95 @@ test("the day pauses, plays all five moments once, replays and stops offscreen",
   await expect(play).toBeVisible();
   await expect(selected).toHaveAccessibleName(/^07:30/);
 });
+
+test("switching viewpoints below the hero runs a full color view transition and falls back cleanly", async ({
+  page,
+}) => {
+  const crossingClips: string[] = [];
+  page.on("request", (req) => {
+    if (/(?:desktop-out|desktop-back)\.mp4$/.test(req.url())) crossingClips.push(req.url());
+  });
+  await page.goto("/#starlab");
+  const starlab = page.locator("#starlab");
+  await expect(starlab).toBeInViewport();
+
+  const starlabTop = () => starlab.evaluate((node) => node.getBoundingClientRect().top);
+  const starlabBg = () => starlab.evaluate((node) => getComputedStyle(node).backgroundColor);
+  const initialTop = await starlabTop();
+  const initialBg = await starlabBg();
+
+  const capture = await page.evaluateHandle(() => {
+    interface AnimationRecord {
+      name: string | null;
+      duration: number | null;
+    }
+    interface CapturedTransition {
+      direction: string | undefined;
+      animations: AnimationRecord[];
+    }
+    const state: { records: CapturedTransition[] } = { records: [] };
+    const original = document.startViewTransition.bind(document);
+    document.startViewTransition = (update?: ViewTransitionUpdateCallback) => {
+      const transition = original(update);
+      void transition.ready.then(() => {
+        const direction = document.documentElement.dataset.viewpointTransition;
+        const animations = document
+          .getAnimations()
+          .filter(
+            (animation) =>
+              animation.effect instanceof KeyframeEffect &&
+              animation.effect.pseudoElement === "::view-transition-new(root)",
+          )
+          .map((animation) => {
+            const raw = animation.effect?.getComputedTiming().duration;
+            return {
+              name: animation instanceof CSSAnimation ? animation.animationName : null,
+              duration: typeof raw === "number" ? raw : null,
+            };
+          });
+        void transition.finished.finally(() => {
+          state.records.push({ direction, animations });
+        });
+      });
+      return transition;
+    };
+    return state;
+  });
+
+  const banner = page.getByRole("banner");
+  await banner.getByRole("button", { name: "Step outside", exact: true }).click();
+  await expect(page.locator("[data-viewpoint]")).toHaveAttribute("data-viewpoint", "outside");
+  await expect.poll(() => capture.evaluate((state) => state.records.length)).toBe(1);
+  const firstRecord = await capture.evaluate((state) => state.records[0]);
+  expect(firstRecord?.direction).toBe("outside");
+  expect(firstRecord?.animations).toContainEqual({
+    name: "viewpoint-arc-outside",
+    duration: 800,
+  });
+  await expect(page.locator("html")).not.toHaveAttribute("data-viewpoint-transition");
+  expect(await starlabBg()).not.toBe(initialBg);
+  expect(Math.abs((await starlabTop()) - initialTop)).toBeLessThan(2);
+  expect(crossingClips).toEqual([]);
+
+  await banner.getByRole("button", { name: "Back inside", exact: true }).click();
+  await expect(page.locator("[data-viewpoint]")).toHaveAttribute("data-viewpoint", "inside");
+  await expect.poll(() => capture.evaluate((state) => state.records.length)).toBe(2);
+  const secondRecord = await capture.evaluate((state) => state.records[1]);
+  expect(secondRecord?.direction).toBe("inside");
+  expect(secondRecord?.animations).toContainEqual({
+    name: "viewpoint-arc-inside",
+    duration: 800,
+  });
+  await expect(page.locator("html")).not.toHaveAttribute("data-viewpoint-transition");
+
+  await page.evaluate(() => {
+    Object.defineProperty(document, "startViewTransition", {
+      value: undefined,
+      configurable: true,
+    });
+  });
+  await banner.getByRole("button", { name: "Step outside", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-viewpoint-fade", "true");
+  await expect(page.locator("[data-viewpoint]")).toHaveAttribute("data-viewpoint", "outside");
+  await expect(page.locator("html")).not.toHaveAttribute("data-viewpoint-fade", { timeout: 2000 });
+});

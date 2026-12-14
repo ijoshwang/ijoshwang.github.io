@@ -14,14 +14,14 @@ describe("A day with StarLab", () => {
       ["codex", "10:00"],
       ["gemini", "22:00"],
     ] as const) {
-      const picked = reduceDay(day, { type: "choose", agentId });
+      const picked = reduceDay(day, { type: "selectAgent", agentId });
       expect(dayView(picked).moment).toMatchObject({ agentId, time });
       expect(dayView(picked).control).not.toBe("Pause");
       day = picked;
     }
   });
   it("jumps to both builds with just the morning preference used in both chats", () => {
-    const selected = reduceDay(morning, { type: "select", id: "coding" });
+    const selected = reduceDay(morning, { type: "selectMoment", id: "coding" });
     const { moment, notes, control } = dayView(selected);
     expect(moment.time).toBe("10:00");
     expect(notes).toMatchObject([
@@ -43,7 +43,7 @@ describe("A day with StarLab", () => {
     expect(dayView(reduceDay(day, { type: "toggle" })).moment.time).toBe("07:30");
   });
   it("keeps a manual pause through viewport changes and resumes the selected moment", () => {
-    const selected = reduceDay(morning, { type: "select", id: "cart" });
+    const selected = reduceDay(morning, { type: "selectMoment", id: "cart" });
     const playing = reduceDay(selected, { type: "toggle" });
     const paused = reduceDay(playing, { type: "toggle" });
     const settled = reduceDay(paused, { type: "settled" });

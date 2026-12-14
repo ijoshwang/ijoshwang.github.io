@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { exampleFiles } from "./starlab-view-model";
+import { exampleFiles } from "@/domain/starlab";
 import { GitBranch, X } from "lucide-react";
 import { useDetailHash } from "../use-detail-hash";
 import type { Profile } from "@/domain/profile-schema";
@@ -15,9 +15,9 @@ export function FileHistory({ starlab }: { starlab: StarLab }) {
 
   const { open, browse, dismiss, handlers } = useDetailHash({
     select,
-    opener: file && "inspect-files",
-    fallback: "#starlab",
-    anchor: "architecture",
+    openerId: file && "inspect-files",
+    fallbackHash: "#starlab",
+    anchorId: "architecture",
   });
 
   return (

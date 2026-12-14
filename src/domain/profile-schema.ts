@@ -1,4 +1,17 @@
 import { z } from "zod";
+import {
+  AnnotationPhotoSchema,
+  extractSamplePhotos,
+  hasValidAnnotationMedia,
+  type Photo,
+} from "./annotation";
+import {
+  LaunchCaptureSchema,
+  PianoCreditSchema,
+  extractLaunchPages,
+  hasValidLaunchMedia,
+  type LaunchPage,
+} from "./smartisan";
 
 export const AccentToneSchema = z.enum(["indigo", "amber", "teal"]);
 export type AccentTone = z.infer<typeof AccentToneSchema>;
@@ -90,33 +103,12 @@ const StarLabMomentSchema = z.object({
 });
 export type StarLabMoment = z.infer<typeof StarLabMomentSchema>;
 
-const WorkImage = z.string().regex(/^\/work\/[a-z0-9-]+\/[a-z0-9-]+\.(?:webp|png)$/);
-const GalleryImage = z.object({ name: z.string().min(1), src: WorkImage });
-const GalleryEntry = z.union([
-  GalleryImage.extend({ note: z.string().min(1) }),
-  GalleryImage.extend({
-    id: z.enum(["coast", "hong-kong", "yellow", "parked"]),
-    thumbnail: WorkImage,
-    source: z.url(),
-    credit: z.string().min(1),
-    license: z.string().min(1),
-  }),
-]);
+const GalleryEntry = z.union([LaunchCaptureSchema, AnnotationPhotoSchema]);
 
-export type Photo = Extract<z.infer<typeof GalleryEntry>, { thumbnail: string }>;
-export type LaunchPage = Extract<z.infer<typeof GalleryEntry>, { note: string }>;
+export type { LaunchPage, Photo };
 
 export const ProjectMediaSchema = z.object({
-  piano: z
-    .object({
-      credit: z.string().min(1),
-      name: z.string().min(1),
-      source: z.url(),
-      license: z.string().min(1),
-      licenseUrl: z.url(),
-      modifications: z.string().min(1),
-    })
-    .optional(),
+  piano: PianoCreditSchema.optional(),
   kind: z.enum(["image", "video"]),
   src: z.string().min(1),
   alt: z.string().min(1),
@@ -269,13 +261,20 @@ const ProfileFields = z.object({
   }),
 });
 
-export function samplePhotos(project: ProjectItem) {
-  return project.media?.gallery?.filter((entry): entry is Photo => "thumbnail" in entry) ?? [];
+export function samplePhotos(project: ProjectItem): Photo[] {
+  return extractSamplePhotos(project.media?.gallery);
 }
 
-export function launchPages(project: ProjectItem) {
-  return project.media?.gallery?.filter((entry): entry is LaunchPage => "note" in entry) ?? [];
+export function launchPages(project: ProjectItem): LaunchPage[] {
+  return extractLaunchPages(project.media?.gallery);
 }
+
+const EXHIBIT_MEDIA_VALIDATORS: Partial<
+  Record<z.infer<typeof ExhibitSlug>, (media: ProjectMedia | undefined) => boolean>
+> = {
+  "phone-launch": hasValidLaunchMedia,
+  "ai-annotation": hasValidAnnotationMedia,
+};
 
 export const ProfileSchema = ProfileFields.refine(
   ({ projects, gallery }) => {
@@ -291,24 +290,13 @@ export const ProfileSchema = ProfileFields.refine(
   .refine(
     ({ projects }) =>
       projects.every((project) => {
-        if (project.slug === "phone-launch") {
-          return (
-            !!project.media?.piano &&
-            launchPages(project).length === 4 &&
-            project.media.gallery?.length === 4
-          );
-        }
-        if (project.slug === "ai-annotation") {
-          return (
-            new Set(samplePhotos(project).map(({ id }) => id)).size === 4 &&
-            project.media?.gallery?.length === 4
-          );
-        }
-        return true;
+        const parsed = ExhibitSlug.safeParse(project.slug);
+        const validate = parsed.success ? EXHIBIT_MEDIA_VALIDATORS[parsed.data] : undefined;
+        return validate ? validate(project.media) : true;
       }),
     {
       path: ["projects"],
-      message: "Expected four launch captures with piano credits and four distinct sample photos.",
+      message: "Expected three launch captures with piano credits and four distinct sample photos.",
     },
   )
   .refine(

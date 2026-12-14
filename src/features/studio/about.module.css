@@ -14,18 +14,17 @@
   gap: 7%;
 }
 
-.lead,
-.detail {
-  max-width: 27em;
-  font-size: clamp(1.125rem, 1.55vw, 1.5625rem);
-  line-height: 1.43;
-  letter-spacing: -0.022em;
+.copy {
+  max-width: 29em;
+  font-size: clamp(1.0625rem, 1.38vw, 1.375rem);
+  line-height: 1.5;
+  letter-spacing: -0.02em;
   margin-top: 1em;
+  text-wrap: pretty;
 }
 
-.detail {
-  font-size: clamp(1.0625rem, 1.3vw, 1.3125rem);
-  color: var(--dim);
+.copy + .copy {
+  margin-top: 0.75em;
 }
 
 .contact {

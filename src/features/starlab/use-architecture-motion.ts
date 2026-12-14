@@ -100,7 +100,7 @@ export function useArchitectureMotion() {
       distance = 0,
       last = -1,
       frame = 0;
-    let files: ReturnType<typeof measureFlights>;
+    let updateFileFlights: ReturnType<typeof measureFlights>;
     let keyboardJump = false;
 
     function position() {
@@ -122,7 +122,7 @@ export function useArchitectureMotion() {
         after.setAttribute("aria-pressed", String(ready));
       }
       if (distance) {
-        if (!ready || last < 0.875) files(progress);
+        if (!ready || last < 0.875) updateFileFlights(progress);
         if (last < 0.9 || progress < 0.9) {
           assembly.style.setProperty("--keys", String(ease(progress, 0.295, 0.415)));
           assembly.style.setProperty("--handover", String(ease(progress, 0.367, 0.411)));
@@ -150,7 +150,7 @@ export function useArchitectureMotion() {
       const style = getComputedStyle(stage);
       distance = style.position === "sticky" ? root.offsetHeight - stage.offsetHeight : 0;
       top = parseFloat(style.top) || 0;
-      if (distance) files = measureFlights(stage);
+      if (distance) updateFileFlights = measureFlights(stage);
       else {
         // Both endpoints are in reading order for short screens and reduced motion.
         const offset = one(styles.after).offsetTop;

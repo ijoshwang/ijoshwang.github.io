@@ -184,9 +184,18 @@ for (const [width, height] of [
       await expect(film.getByRole("button", { name: /Play The Joy/ })).toBeVisible();
       await activate(page.getByRole("link", { name: "Get in touch" }));
       await expect(page).toHaveURL("/?ref=reader#contact");
-      await expect(page.getByRole("link", { name: "ijoshwang@gmail.com" })).toHaveAttribute(
+      const footer = page.locator("#contact");
+      await expect(footer.getByRole("link", { name: "ijoshwang@gmail.com" })).toHaveAttribute(
         "href",
         "mailto:ijoshwang@gmail.com",
+      );
+      await expect(footer.getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
+        "href",
+        "https://www.linkedin.com/in/ijoshwang/",
+      );
+      await expect(footer.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+        "href",
+        "https://github.com/ijoshwang",
       );
       expect(media).toEqual([]);
     });
@@ -232,7 +241,7 @@ test("without images the stories stay readable and the survey still works", asyn
   await reachContactFromAbout(page);
 });
 
-test("all eight supporting images open from the exported profile and gallery", async ({
+test("all seven supporting images open from the exported profile and gallery", async ({
   page,
   request,
 }) => {
@@ -242,10 +251,10 @@ test("all eight supporting images open from the exported profile and gallery", a
     ["ai-annotation", "Choose a photo"],
   ] as const) {
     const images = projects.find((project) => project.slug === slug)?.media?.gallery;
-    expect(images).toHaveLength(4);
+    expect(images).toHaveLength(slug === "phone-launch" ? 3 : 4);
     await page.goto("/#" + slug);
     const dialog = page.getByRole("dialog");
-    if (slug === "phone-launch") await dialog.getByRole("button", { name: "Captures" }).click();
+    if (slug === "phone-launch") await dialog.getByRole("button", { name: "Launch Sites" }).click();
     const choices = dialog.getByRole("group", { name: group });
     for (const { name, src } of images!) {
       await choices.getByRole("button", { name, exact: true }).click();
