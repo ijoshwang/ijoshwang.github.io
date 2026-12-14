@@ -6,6 +6,11 @@
     radial-gradient(circle, #b4523633 1px, transparent 1.4px) 0 0 / 18px 18px,
     linear-gradient(145deg, #ffdb9e, #ffa379);
 }
+[data-viewpoint="outside"] .survey-preview {
+  background:
+    radial-gradient(circle, #bc783834 1px, transparent 1.4px) 0 0 / 18px 18px,
+    linear-gradient(145deg, #fff0b6, #ffc677);
+}
 .survey-stack {
   width: 74%;
   display: grid;

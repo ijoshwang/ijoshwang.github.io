@@ -92,7 +92,8 @@ export function useArchitectureMotion() {
       root.querySelector<HTMLElement>("." + className)!;
     const stage = one(styles.stage),
       assembly = one(styles.assembly);
-    const range = root.querySelector("input")!;
+    const scrub = one(styles.scrub);
+    const range = scrub.querySelector("input")!;
     const before = one(styles.start),
       after = one(styles.end);
     let top = 0,
@@ -162,7 +163,20 @@ export function useArchitectureMotion() {
     function queue() {
       if (distance && !frame) frame = requestAnimationFrame(position);
     }
+    function release() {
+      scrub.style.transition = "";
+      scrub.style.transform = "";
+    }
     function seek(event: Event) {
+      // A first drag can pull the diagram into its sticky position. Hold the
+      // vertical track under the pointer until the native slider is released.
+      if (event.target === range && !scrub.style.transform) {
+        const offset = stage.getBoundingClientRect().top - top;
+        if (Math.abs(offset) > 1) {
+          scrub.style.transition = "none";
+          scrub.style.transform = "translateY(" + offset + "px)";
+        }
+      }
       const fraction =
         event.target === range ? range.valueAsNumber / 100 : Number(event.target === after);
       const y = scrollY + root.getBoundingClientRect().top - top + fraction * distance;
@@ -185,6 +199,9 @@ export function useArchitectureMotion() {
     before.addEventListener("click", seek);
     after.addEventListener("click", seek);
     range.addEventListener("input", seek);
+    range.addEventListener("change", release);
+    range.addEventListener("pointerup", release);
+    range.addEventListener("pointercancel", release);
     return () => {
       observer.disconnect();
       visibility.disconnect();
@@ -194,6 +211,9 @@ export function useArchitectureMotion() {
       before.removeEventListener("click", seek);
       after.removeEventListener("click", seek);
       range.removeEventListener("input", seek);
+      range.removeEventListener("change", release);
+      range.removeEventListener("pointerup", release);
+      range.removeEventListener("pointercancel", release);
     };
   }, []);
   return story;

@@ -22,7 +22,8 @@ test("a cold About load can lose its poster before hydration and still offer con
     await scripts.promise;
     await route.continue();
   });
-  await page.route("**/scene/inside.webp", (route) => route.abort());
+  // Either viewpoint can supply the About poster when the other hero fails.
+  await page.route("**/scene/{inside,outside}.webp", (route) => route.abort());
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "clipboard", { value: undefined });
   });
@@ -110,7 +111,7 @@ test("a reflow under the gallery preserves the opening card's offset", async ({ 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/#work");
-  const card = page.getByRole("link", { name: "Block-based survey editor" });
+  const card = page.getByRole("link", { name: "Survey Platform" });
   await card.evaluate((node) => node.scrollIntoView());
   const top = () => card.evaluate((node) => node.getBoundingClientRect().top);
   const before = await top();

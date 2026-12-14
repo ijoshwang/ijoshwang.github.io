@@ -1,5 +1,71 @@
 import { expect, test } from "@playwright/test";
 
+test("cards describe products in date order and restore focus without a card border", async ({
+  page,
+}) => {
+  await page.goto("/#work");
+  const cards = page.getByRole("region", { name: "Selected work" }).getByRole("link");
+  await expect(cards).toHaveCount(4);
+  for (const [index, [title, period]] of (
+    [
+      ["WebPilot", "2023–2024"],
+      ["Survey Platform", "2021–2022"],
+      ["Annotation Tools", "2019–2020"],
+      ["Phone Launch Sites", "2016–2018"],
+    ] as const
+  ).entries()) {
+    const card = cards.nth(index);
+    await expect(card).toHaveAccessibleName(title);
+    await expect(card.getByText(period, { exact: true })).toBeVisible();
+    await expect(card.locator("p")).toHaveText(/^(?!I\b).+\.$/);
+  }
+  const pilot = cards.first();
+  await pilot.press("Enter");
+  const dialog = page.getByRole("dialog");
+  const close = dialog.getByRole("button", { name: "Close project" });
+  await expect(close).toBeFocused();
+  await expect(close).toHaveCSS("outline-style", "none");
+  await expect(close).toHaveCSS("border-top-width", "0px");
+  await expect(
+    dialog.getByRole("button", { name: /All work|Previous project|Next project/ }),
+  ).toHaveCount(0);
+  await close.press("Enter");
+  await expect(pilot).toBeFocused();
+  await expect(pilot).toHaveCSS("outline-style", "none");
+  await expect(pilot.getByRole("heading")).toHaveCSS("text-decoration-line", "underline");
+});
+
+test("phone artwork reacts to hover only with motion enabled, without starting the piano", async ({
+  page,
+}) => {
+  const audio: string[] = [];
+  page.on("request", (req) => {
+    if (req.url().endsWith(".mp3")) audio.push(req.url());
+  });
+  await page.goto("/#work");
+  const card = page.getByRole("link", { name: "Phone Launch Sites" });
+  const phones = card.locator("img");
+  await expect(phones).toHaveCount(7);
+  await card.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      phones.evaluateAll((images) =>
+        images.every((image) => image instanceof HTMLImageElement && image.naturalWidth > 0),
+      ),
+    )
+    .toBe(true);
+  const shape = () =>
+    phones.evaluateAll((images) => images.map((image) => getComputedStyle(image).transform));
+  const still = await shape();
+  await card.hover();
+  expect(await shape()).toEqual(still);
+  await page.mouse.move(0, 0);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await card.hover();
+  await expect.poll(shape).not.toEqual(still);
+  expect(audio).toEqual([]);
+});
+
 test("editing, moving and comparing a survey preserves its latest answer", async ({ page }) => {
   await page.goto("/#survey-editor");
   const panel = page.getByRole("dialog");

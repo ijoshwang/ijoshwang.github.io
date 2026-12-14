@@ -1,16 +1,13 @@
 .work-gallery {
   --work-gap: clamp(24px, 3vw, 45px);
-  --ink: #431927;
-  --dim: #77544c;
-  --bg: #fff8eb;
-  --line: #dcceb8;
-  --accent: #ac441e;
-  --display: var(--fraunces, Georgia), Georgia, serif;
   padding-block: clamp(55px, 6vw, 100px);
   color: var(--ink);
   background: #fff0d8;
   border-top: 1px solid var(--line);
   user-select: text;
+}
+[data-viewpoint="outside"] .work-gallery {
+  background: #ecf6f4;
 }
 .work-wrap {
   position: relative;
@@ -55,7 +52,7 @@
   align-items: center;
   gap: 16px;
   min-width: 0;
-  border-radius: 18px;
+  -webkit-tap-highlight-color: transparent;
   color: inherit;
 }
 .work-art {
@@ -95,6 +92,15 @@
   z-index: 1;
   box-shadow: 0 3px 3px rgb(66 33 67 / 0.067);
 }
+[data-viewpoint="outside"] .work-art {
+  box-shadow: 0 3px 0 #183c5414;
+}
+[data-viewpoint="outside"] .work-art::after {
+  opacity: 0.08;
+}
+[data-viewpoint="outside"] .work-art.webpilot::before {
+  background: #6dd8cce0;
+}
 .work-art.webpilot img {
   position: absolute;
   top: 11%;
@@ -107,6 +113,24 @@
 .work-caption {
   container-type: inline-size;
   overflow-wrap: anywhere;
+}
+.work-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 0.85rem;
+}
+.work-title span {
+  color: var(--dim);
+  font-size: clamp(0.8125rem, 1.03vw, 0.9375rem);
+  font-weight: 550;
+  white-space: nowrap;
+}
+@container (width < 22rem) {
+  .work-title {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 .work-caption h3 {
   font: 700 max(1.25rem, min(clamp(1.5rem, 2.5vw, 2.438rem), 8cqi))/1.1 var(--display);
@@ -130,9 +154,16 @@
   color: var(--bg);
   border-radius: 50%;
 }
-.work-gallery :focus-visible {
-  outline: 3px solid #8647ba;
-  outline-offset: 3px;
+.work-card:focus {
+  outline: none;
+}
+.work-card:focus-visible h3 {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.13em;
+}
+.work-card:focus-visible .work-arrow {
+  background: var(--accent);
 }
 @media (prefers-reduced-motion: no-preference) {
   .work-art.webpilot img {
@@ -218,51 +249,14 @@ html:has(.work-dialog[open]) {
 .work-dialog .work-scroll:focus-visible {
   outline-offset: -5px;
 }
-.work-controls,
-.work-pager,
-.work-controls button {
-  display: flex;
-  align-items: center;
-}
-.work-controls {
+.work-close {
   flex: none;
-  padding: clamp(10px, 1.25vw, 18px) 0;
-  margin: 0 var(--pad);
-  justify-content: space-between;
-  border-bottom: 1px solid var(--line);
+  align-self: flex-end;
+  margin: clamp(6px, 1vw, 12px) clamp(6px, 1.5vw, 18px) 0 0;
+  color: var(--ink);
 }
-.work-controls button {
-  justify-content: center;
-  gap: 10px;
-  font-size: 1.0625rem;
-  font-weight: 680;
-  letter-spacing: -0.025em;
-  min-height: 44px;
-  min-width: 44px;
-  cursor: pointer;
-}
-.work-controls > button:hover {
-  color: var(--accent);
-}
-.work-pager {
-  gap: 14px;
-}
-.work-pager span {
-  width: 4.25em;
-  text-align: center;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--dim);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.work-pager button {
-  border-radius: 50%;
-  border: 1px solid var(--line);
-}
-.work-pager button:hover {
-  background: var(--ink);
-  color: var(--bg);
+.work-close:hover {
+  background: var(--panel);
 }
 @media (max-width: 880px) {
   .work-dialog {
@@ -271,41 +265,17 @@ html:has(.work-dialog[open]) {
     --room: 28px;
     border-radius: 24px;
   }
-  .work-controls {
-    padding-block: 8px;
-  }
 }
 @media (max-width: 500px) {
   .work-dialog {
     width: calc(100vw - 20px);
     --pad: clamp(14px, 4.8vw, 21px);
   }
-  .work-controls {
-    padding-block: 6px;
-  }
-  .work-controls button {
-    gap: 5px;
-    font-size: 0.875rem;
-  }
-  .work-pager {
-    gap: 9px;
-  }
-  .work-pager span {
-    font-size: 0.8125rem;
-  }
 }
 @media (max-width: 350px) {
   .work-dialog {
     width: calc(100vw - 12px);
     --pad: 13px;
-  }
-  .work-pager {
-    gap: 4px;
-  }
-}
-@media (max-height: 700px) {
-  .work-controls {
-    padding-block: 5px;
   }
 }
 .work-unavailable {

@@ -77,7 +77,10 @@ export function SiteHeader({
           onClick={(event) => {
             setOpen(!open);
             if (!open && event.detail === 0) {
-              requestAnimationFrame(() => nav.current?.querySelector("a")?.focus());
+              requestAnimationFrame(() => {
+                if (document.activeElement === toggle.current)
+                  nav.current?.querySelector("a")?.focus();
+              });
             }
           }}
         >

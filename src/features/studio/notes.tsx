@@ -83,7 +83,7 @@ export function NotesIndex() {
     <section id="notes" tabIndex={-1} aria-labelledby="notes-title" className={styles.index}>
       <div className={styles.wrap}>
         <div>
-          <p className={chapter.chapter}>03 &nbsp; / &nbsp; Writing</p>
+          <p className={chapter.chapter}>Writing</p>
           <h2 className={chapter.heading} id="notes-title">
             Notes
           </h2>

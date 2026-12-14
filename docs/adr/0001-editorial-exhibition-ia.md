@@ -8,11 +8,11 @@ status: accepted
 
 Keep the English portfolio on one statically exported page. A reader can go straight to Josh’s work and contact details. A visitor interested in StarLab can follow the full demonstration without leaving the page.
 
-The visit opens with Josh, his role, location and current experiment. Inside and Outside are two views of the same studio. The viewpoint control sits beside Josh’s name and preserves the reader’s position. It replaces the earlier magnetic field and theme switch.
+The visit opens with Josh and his current experiment. Inside and Outside are two views of the same studio. The viewpoint control sits beside Josh’s name and preserves the reader’s position. It replaces the earlier magnetic field and theme switch.
 
 ## Inside and Outside
 
-Inside opens in a warm clay studio with rounded Fraunces lettering. From the agents’ perspective, Josh helps build their shared workspace. Outside uses a painted landscape, blue tones and Outfit. From Josh’s perspective, the same agents help him search, remember and spot ideas. The Work grid stays in the studio style.
+Inside opens in a warm clay studio with rounded Fraunces lettering. From the agents’ perspective, Josh helps build their shared workspace. Outside uses a painted landscape, blue tones and Outfit. From Josh’s perspective, the same agents help him search, remember and spot ideas. The palette and display type follow the viewpoint throughout the page, including StarLab, the Work grid and project dialogs.
 
 Visitors can use the header, window, outdoor star or small arch in either scene to change views in place. Keep the text selectable above the artwork and allow a natural scroll to StarLab. Each character opens a comparison of both portraits. The green sphere builds steps and looks for clues, the purple cube sorts files and carries notes, and the orange triangle connects the sun and the star. These roles are illustrative.
 
@@ -22,8 +22,8 @@ Use responsive stills independently of video. Keep the working image if the othe
 
 Josh Wang links home. The primary links are StarLab, Work and About. GitHub stays on the right. On phones the left menu button reveals the same links in the same order. Escape closes the menu and restores focus to the button. Selecting a section moves focus to the destination.
 
-- `#starlab` introduces the shared agent OS and gives a direct jump to Work. The diagram leads into five scripted moments. The day plays in place and can be skipped by scrolling. Keep visible controls for manual reading, including reduced motion.
-- `#work` presents four selected exhibits in order. WebPilot, the block-based survey editor, Smartisan launch sites and the AI annotation tool each have a shareable link. The public profile also lists other projects.
+- `#starlab` introduces the shared agent OS. Work stays accessible from the main navigation. The diagram leads into five scripted moments. The day plays in place and can be skipped by scrolling. Keep visible controls for manual reading, including reduced motion.
+- `#work` presents four exhibits from newest to oldest. WebPilot, Survey Platform, Annotation Tools and Phone Launch Sites each have a shareable link. Each card describes the product and shows approximate years. The detail view credits Josh’s role. Close it with the top-right button or Escape to choose another project. The public profile also lists other projects.
 - `#about` pairs a short bio with a static figure for the planned video résumé. The figure has a visible placeholder caption and no playback control. A direct link leads to `#contact`.
 - `#contact` offers email, address copying, LinkedIn, GitHub and a return to the top. About remains the active navigation link here.
 

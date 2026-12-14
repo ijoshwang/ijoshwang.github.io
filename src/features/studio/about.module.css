@@ -1,4 +1,5 @@
 .about {
+  background: var(--bg);
   border-top: 1px solid var(--line);
   padding-block: clamp(55px, 6vw, 100px);
   user-select: text;
@@ -58,6 +59,10 @@
   height: 100%;
   object-fit: cover;
   object-position: 50% 40%;
+}
+
+:global([data-viewpoint="outside"]) .poster img {
+  object-position: 94% 30%;
 }
 
 .poster figcaption {

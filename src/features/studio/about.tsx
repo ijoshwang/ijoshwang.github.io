@@ -1,20 +1,18 @@
 import type { Profile } from "@/domain/profile-schema";
-import { useContext } from "react";
-import { hasNotesIndex } from "./studio-view-model";
-import { PublishedNotes, RelatedNotes } from "./notes";
+import { useStudioView } from "./viewpoint";
+import { scenes } from "./scene-art";
+import { RelatedNotes } from "./notes";
 import { SectionLink } from "./section-navigation";
 import chapter from "./chapter.module.css";
 import styles from "./about.module.css";
 
 export function About({ identity }: { identity: Profile["identity"] }) {
-  const notes = useContext(PublishedNotes);
+  const { side } = useStudioView();
   return (
     <section id="about" aria-labelledby="about-heading" tabIndex={-1} className={styles.about}>
       <div className={styles.bio}>
         <div>
-          <p className={chapter.chapter}>
-            {hasNotesIndex(notes.length) ? "04" : "03"} &nbsp; / &nbsp; About
-          </p>
+          <p className={chapter.chapter}>About</p>
           <h2 id="about-heading" className={chapter.heading}>
             {identity.name}
           </h2>
@@ -27,11 +25,12 @@ export function About({ identity }: { identity: Profile["identity"] }) {
         </div>
         <figure className={styles.poster}>
           <img
-            src="/scene/inside.webp"
+            key={side}
+            src={"/scene/" + side + ".webp"}
             alt=""
             loading="lazy"
-            width="1536"
-            height="1024"
+            width={scenes[side].width}
+            height={scenes[side].height}
             ref={(image) => {
               if (image?.complete && !image.naturalWidth) image.hidden = true;
             }}

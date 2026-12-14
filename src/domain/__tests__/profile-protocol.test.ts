@@ -73,6 +73,14 @@ describe("profile protocol and privacy boundaries", () => {
   it("exports five scripted moments including independent builds sharing the morning preference", () => {
     const publicDay = JSON.parse(formatProfileJson(PROFILE)).starlab;
     expect(publicDay.dayDescription).toMatch(/scripted/i);
+    expect(publicDay.agentChips.map(({ name }: { name: string }) => name)).toEqual([
+      "ChatGPT dot",
+      "Grok Bot",
+      "Codex",
+      "Gemini",
+      "Hermes",
+    ]);
+    expect(formatLlmsTxt(PROFILE)).toContain("Hermes: Your weekly cart is ready.");
     expect(publicDay.moments).toMatchObject([
       { time: "07:30", agentId: "chatgpt-dot", note: "Keep translations offline" },
       { time: "08:15", agentId: "grok-bot", note: "Ask before paying" },
@@ -243,15 +251,15 @@ describe("profile protocol and privacy boundaries", () => {
     expect(profile.gallery[1]).toBe("survey-editor");
     const survey = profile.projects.find(({ slug }) => slug === "survey-editor");
     expect(survey).toMatchObject({
-      name: "Block-based survey editor",
-      period: "2020–2023",
+      name: "Survey Platform",
+      period: "2021–2022",
       role: "I designed the editor and led the team that built it.",
       metricBadge: "3 min → 30 sec",
       metricCaption: "Time to create a survey at Kuaishou",
       links: [],
     });
     const llms = formatLlmsTxt(PROFILE);
-    expect(llms).toContain(`[Block-based survey editor](${SITE_URL}/#survey-editor) (2020–2023)`);
+    expect(llms).toContain(`[Survey Platform](${SITE_URL}/#survey-editor) (2021–2022)`);
     for (const output of [llms, JSON.stringify(survey)]) {
       expect(output).toContain("I designed the editor and led the team that built it.");
       expect(output).toContain("3 min → 30 sec");
@@ -263,16 +271,16 @@ describe("profile protocol and privacy boundaries", () => {
 
   it("credits the Smartisan launch team and distinguishes the new piano from the launch", () => {
     const profile = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
-    expect(profile.gallery[2]).toBe("phone-launch");
+    expect(profile.gallery[3]).toBe("phone-launch");
     const launch = profile.projects.find(({ slug }) => slug === "phone-launch");
     expect(launch).toMatchObject({
-      name: "Smartisan launch sites",
-      period: "2013–2018",
+      name: "Phone Launch Sites",
+      period: "2016–2018",
       role: "I led the frontend team that made these launches interactive.",
       links: [],
     });
     const llms = formatLlmsTxt(PROFILE);
-    expect(llms).toContain(`[Smartisan launch sites](${SITE_URL}/#phone-launch) (2013–2018)`);
+    expect(llms).toContain(`[Phone Launch Sites](${SITE_URL}/#phone-launch) (2016–2018)`);
     for (const output of [llms, JSON.stringify(launch)]) {
       expect(output).toContain("I led the frontend team that made these launches interactive.");
       expect(output).toContain("The music never shipped.");
@@ -291,7 +299,7 @@ describe("profile protocol and privacy boundaries", () => {
 
   it("groups the four desktop captures and both recorded interactions with Jianguo", () => {
     const profile = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
-    const launches = profile.projects.filter(({ name }) => name.includes("Smartisan"));
+    const launches = profile.projects.filter(({ slug }) => slug === "phone-launch");
     expect(launches).toHaveLength(1);
     expect(profile.gallery.filter((slug) => slug === "phone-launch")).toHaveLength(1);
     const text = formatLlmsTxt(PROFILE);
@@ -341,17 +349,18 @@ describe("profile protocol and privacy boundaries", () => {
 
   it("credits the broader annotation redesign separately from the exercise", () => {
     const profile = ProfileSchema.parse(JSON.parse(formatProfileJson(PROFILE)));
-    expect(profile.gallery).toEqual(["webpilot", "survey-editor", "phone-launch", "ai-annotation"]);
+    expect(profile.gallery).toEqual(["webpilot", "survey-editor", "ai-annotation", "phone-launch"]);
     const project = profile.projects.find(({ slug }) => slug === "ai-annotation");
     expect(project).toMatchObject({
-      name: "AI annotation tool",
-      period: "2018–2020",
-      role: "I brought separate labeling tools together in one workspace.",
+      name: "Annotation Tools",
+      period: "2019–2020",
+      role: "I led the redesign and brought separate labeling tools into one workspace.",
       links: [],
     });
     const text = formatLlmsTxt(PROFILE);
-    expect(text).toContain(`[AI annotation tool](${SITE_URL}/#ai-annotation) (2018–2020)`);
+    expect(text).toContain(`[Annotation Tools](${SITE_URL}/#ai-annotation) (2019–2020)`);
     for (const output of [text, JSON.stringify(project)]) {
+      expect(output).toContain("3D point clouds and audio recordings");
       expect(output).toContain("I led the redesign");
       expect(output).toContain("I designed the APIs");
       expect(output).toContain("Over 30%");
@@ -411,8 +420,13 @@ describe("profile protocol and privacy boundaries", () => {
         }
       }
       if (path.resolve(file) !== THIS_TEST_FILE) {
+        // Only the public display name of the workflow agent is approved.
+        const source =
+          rel === "domain/profile-data.ts"
+            ? content.replace(/id: "shopping-agent",\s*name: "Hermes",/, "")
+            : content;
         for (const { label, regex } of BANNED_CODENAME_PATTERNS) {
-          if (regex.test(content)) {
+          if (regex.test(source)) {
             violations.push(`${rel}: matched ${label}`);
           }
         }

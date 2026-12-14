@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
 import type { Profile } from "@/domain/profile-schema";
 import { sceneImage, scenes, spot } from "./scene-art";
 import { usePortraits } from "./portraits";
@@ -59,25 +58,10 @@ export function StudioScene({
   identity: Profile["identity"];
   agents: Profile["starlab"]["agentChips"];
 }) {
-  const {
-    side,
-    label,
-    controls,
-    crossing,
-    crossingClip,
-    unavailable,
-    failed,
-    fail,
-    paused,
-    setPaused,
-    reduced,
-  } = useStudioView();
-  const { video, ready, setReady } = useSceneLoop(
-    side,
-    !reduced && !paused && !crossing && !failed[side],
-  );
+  const { side, label, controls, crossing, crossingClip, unavailable, failed, fail, reduced } =
+    useStudioView();
+  const { video, ready, setReady } = useSceneLoop(side, !reduced && !crossing && !failed[side]);
   const { targets, comparison } = usePortraits(agents);
-  const motionLabel = paused ? "Resume scene animation" : "Pause scene animation";
   const [opening, subject] = identity.heroHeadlineLines;
   return (
     <section
@@ -90,9 +74,6 @@ export function StudioScene({
     >
       <div className={styles.cover}>
         <div className={styles.intro}>
-          <div className={styles.role}>
-            <span>{identity.role}</span> / <span>{identity.location.split(" / ")[0]}</span>
-          </div>
           <h1 tabIndex={-1} id="opening-title" className={styles.title}>
             <span>{opening}</span>{" "}
             {subject.endsWith(".") ? (
@@ -180,21 +161,6 @@ export function StudioScene({
         disablePictureInPicture
         aria-hidden="true"
       />
-      {!reduced && !crossing && !failed[side] && (ready || paused) && (
-        <button
-          type="button"
-          className={styles.pause}
-          aria-label={motionLabel}
-          title={motionLabel}
-          onClick={() => setPaused(!paused)}
-        >
-          {paused ? (
-            <Play size={18} fill="currentColor" aria-hidden />
-          ) : (
-            <Pause size={18} fill="currentColor" aria-hidden />
-          )}
-        </button>
-      )}
     </section>
   );
 }

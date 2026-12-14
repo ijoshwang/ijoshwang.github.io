@@ -46,12 +46,11 @@ function useHint(enabled: boolean) {
 // Remember mute and the first activation for this visit. Interrupting a show
 // unmounts the performance, cancelling its sound and timers before it can resume.
 export default function ChristmasCorner({ suspended }: { suspended: boolean }) {
-  const { crossing, paused, reduced } = useStudioView();
+  const { crossing, reduced: quiet } = useStudioView();
   const page = useSyncExternalStore(observeReading, reading);
   const [muted, setMuted] = useState(false);
   const [seen, setSeen] = useState(false);
   if (suspended || crossing || page === "hidden") return null;
-  const quiet = paused || reduced;
   return (
     <Performance
       key={quiet ? "still" : "motion"}

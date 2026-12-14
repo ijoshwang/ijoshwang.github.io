@@ -1,12 +1,13 @@
 "use client";
 
 import { Activity, useState, type ComponentType } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight, LayoutGrid, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowRight, X, ZoomIn, ZoomOut } from "lucide-react";
 import type { Exhibit } from "@/domain/profile-schema";
 import { WORK_SECTION_LABEL } from "@/domain/site-config";
 import { useExhibitNavigation } from "./use-exhibit-navigation";
 import { ShowcaseFrame } from "./showcase-frame";
 import { Smartisan } from "./smartisan/smartisan";
+import { JianguoPreview } from "./smartisan/jianguo";
 import { AnnotationPreview } from "./annotation/marks";
 import { Annotation } from "./annotation/annotation";
 import { Survey } from "./survey/survey";
@@ -45,6 +46,7 @@ function WebPilot({ project }: { project: Exhibit }) {
         <div className="webpilot-capture">
           <button
             type="button"
+            className="icon-button"
             aria-label={zoom ? "Zoom out of screenshot" : "Zoom in on screenshot"}
             onClick={() => setZoom(!zoom)}
           >
@@ -77,21 +79,17 @@ type Renderer = ComponentType<{ project: Exhibit }>;
 const renderers: Record<Exhibit["slug"], { Preview: Renderer; Detail: Renderer }> = {
   webpilot: { Preview: Cover, Detail: WebPilot },
   "survey-editor": { Preview: SurveyPreview, Detail: Survey },
-  "phone-launch": { Preview: Cover, Detail: Smartisan },
+  "phone-launch": { Preview: JianguoPreview, Detail: Smartisan },
   "ai-annotation": { Preview: AnnotationPreview, Detail: Annotation },
 };
 
 export function WorkGallery({ projects }: { projects: readonly Exhibit[] }) {
-  const { handlers, content, current, visited, open, browse, dismiss } =
-    useExhibitNavigation(projects);
-  const index = current ? projects.indexOf(current) : -1;
-  const previous = projects[(index - 1 + projects.length) % projects.length];
-  const next = projects[(index + 1) % projects.length];
+  const { handlers, content, current, visited, open, dismiss } = useExhibitNavigation(projects);
 
   return (
     <section id="work" tabIndex={-1} aria-labelledby="work-heading" className="work-gallery">
       <div className="work-wrap">
-        <p className="work-chapter">02 &nbsp; / &nbsp; Gallery</p>
+        <p className="work-chapter">Gallery</p>
         <h2 id="work-heading">{WORK_SECTION_LABEL}</h2>
         <div className="work-grid">
           {projects.map((project) => {
@@ -104,13 +102,16 @@ export function WorkGallery({ projects }: { projects: readonly Exhibit[] }) {
                 className="work-card"
                 aria-haspopup="dialog"
                 aria-labelledby={`title-${project.slug}`}
-                aria-describedby={`role-${project.slug}`}
+                aria-describedby={`caption-${project.slug} period-${project.slug}`}
                 onClick={open}
               >
                 <Preview project={project} />
                 <div className="work-caption">
-                  <h3 id={`title-${project.slug}`}>{project.name}</h3>
-                  <p id={`role-${project.slug}`}>{project.role}</p>
+                  <div className="work-title">
+                    <h3 id={`title-${project.slug}`}>{project.name}</h3>
+                    <span id={`period-${project.slug}`}>{project.period}</span>
+                  </div>
+                  <p id={`caption-${project.slug}`}>{project.tagline}</p>
                 </div>
                 <ArrowRight aria-hidden className="work-arrow" />
               </a>
@@ -124,33 +125,14 @@ export function WorkGallery({ projects }: { projects: readonly Exhibit[] }) {
         className="work-dialog"
         aria-labelledby={current && `exhibit-${current.slug}`}
       >
-        <div className="work-controls">
-          <button type="button" onClick={dismiss} aria-label="All work, close project">
-            <LayoutGrid size={18} aria-hidden /> All work
-          </button>
-          {projects.length > 1 && previous && next && (
-            <div className="work-pager">
-              <button
-                type="button"
-                aria-label={`Previous project, ${previous.name}`}
-                onClick={() => browse(previous)}
-              >
-                <ChevronLeft size={21} aria-hidden />
-              </button>
-              <span aria-live="polite">
-                {String(index + 1).padStart(2, "0")} &nbsp;/&nbsp;{" "}
-                {String(projects.length).padStart(2, "0")}
-              </span>
-              <button
-                type="button"
-                aria-label={`Next project, ${next.name}`}
-                onClick={() => browse(next)}
-              >
-                <ChevronRight size={21} aria-hidden />
-              </button>
-            </div>
-          )}
-        </div>
+        <button
+          type="button"
+          className="work-close icon-button"
+          onClick={dismiss}
+          aria-label="Close project"
+        >
+          <X size={25} aria-hidden />
+        </button>
         <div
           className="work-scroll"
           role="region"

@@ -4,7 +4,7 @@ import { createDay, dayView, reduceDay } from "../starlab-view-model";
 
 describe("A day with StarLab", () => {
   const morning = createDay(PROFILE.starlab.moments);
-  it("watches each selected agent’s own moment, even when another chat includes them", () => {
+  it("selects each agent’s own moment, even when another chat includes them", () => {
     let day = morning;
     for (const [agentId, time] of [
       ["gemini", "22:00"],
@@ -17,9 +17,7 @@ describe("A day with StarLab", () => {
       const picked = reduceDay(day, { type: "choose", agentId });
       expect(dayView(picked).moment).toMatchObject({ agentId, time });
       expect(dayView(picked).control).not.toBe("Pause");
-      day = reduceDay(picked, { type: "watch" });
-      expect(dayView(day).moment).toMatchObject({ agentId, time });
-      expect(dayView(day).control).toBe("Pause");
+      day = picked;
     }
   });
   it("jumps to both builds with just the morning preference used in both chats", () => {

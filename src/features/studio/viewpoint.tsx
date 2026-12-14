@@ -10,7 +10,6 @@ export function useViewpoint(onPositionRestored: () => void) {
   const reduced = useReducedMotion();
   const crossingClip = useRef<HTMLVideoElement>(null);
   const [crossing, setCrossing] = useState(false);
-  const [paused, setPaused] = useState(false);
   const [selected, setSide] = useState<Side>("inside");
   const [failed, setFailed] = useState({ inside: false, outside: false });
   const side = failed[selected] ? (selected === "inside" ? "outside" : "inside") : selected;
@@ -22,7 +21,7 @@ export function useViewpoint(onPositionRestored: () => void) {
   const label = side === "inside" ? "Step outside" : "Back inside";
   function prepare() {
     const clip = crossingClip.current;
-    if (!clip || unavailable || paused || reduced || crossing) return null;
+    if (!clip || unavailable || reduced || crossing) return null;
     const { connection } = navigator as Navigator & { connection?: { saveData: boolean } };
     return !connection?.saveData && prepareCrossing(clip, side) ? clip : null;
   }
@@ -40,16 +39,18 @@ export function useViewpoint(onPositionRestored: () => void) {
     );
   }
   function arrive(next: Side, clearClip?: () => void) {
-    // The two crops have different heights. Keep the same line of the next
-    // chapter in view, even in browsers without automatic scroll anchoring.
-    const chapter = document.getElementById("starlab");
+    // Both the hero crop and the headings above the reader can change height.
+    // Use the same reading line as section navigation.
+    const chapter = Array.from(
+      document.querySelectorAll("main > section[id]:not(#home), #architecture, #day, #contact"),
+    ).findLast((node) => node.getBoundingClientRect().top <= innerHeight * 0.34);
     const before = chapter?.getBoundingClientRect().top;
     clearClip?.();
     flushSync(() => {
       setSide(next);
       setCrossing(false);
     });
-    if (chapter && before !== undefined && before < innerHeight * 0.34) {
+    if (chapter && before !== undefined) {
       window.scrollBy({ top: chapter.getBoundingClientRect().top - before, behavior: "instant" });
       // Only an in-place switch preserves the current anchor. A clip starts
       // at the opening, so reaching a chapter during playback is navigation.
@@ -69,8 +70,6 @@ export function useViewpoint(onPositionRestored: () => void) {
     unavailable,
     failed,
     fail,
-    paused,
-    setPaused,
     reduced,
     crossing,
     crossingClip,

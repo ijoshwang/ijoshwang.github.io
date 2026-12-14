@@ -31,17 +31,13 @@
   padding-bottom: 4.7%;
   user-select: text;
 }
-.role {
-  font-size: clamp(1rem, 1.53vw, 1.5625rem);
-  letter-spacing: -0.02em;
-  font-weight: 550;
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 0.78em;
-}
 .title {
-  margin: 0.33em 0 0.4em;
-  font: 780 clamp(56px, 6.95vw, 102px)/0.99 var(--display);
+  margin-bottom: 0.4em;
+  /* The camera measures each crop before the page changes viewpoint. */
+  font:
+    780 clamp(56px, 6.95vw, 102px)/0.99 var(--fraunces),
+    Georgia,
+    serif;
   letter-spacing: -0.038em;
   word-spacing: 0.025em;
   font-variation-settings:
@@ -84,15 +80,7 @@
   filter: drop-shadow(0 14px 9px rgb(163 97 37 / 28%));
 }
 .home[data-side="outside"] {
-  --display: var(--sky);
-  --ink: #122d46;
-  --bg: #f7fbf8;
-  --dim: #486578;
-  --accent: #046c69;
-  --hot: #f46a22;
-  --panel: #d8f1ec;
   background: #b3daff;
-  color: var(--ink);
 }
 .home[data-side="outside"] .cover {
   min-height: clamp(548px, min(51.5vw, 81svh), 850px);
@@ -129,14 +117,10 @@
   width: 48%;
 }
 .home[data-side="outside"] .title {
-  font: 700 clamp(55px, 7.14vw, 111px)/0.955 var(--display);
+  font: 700 clamp(55px, 7.14vw, 111px)/0.955 var(--sky);
   letter-spacing: -0.046em;
   word-spacing: 0.025em;
-  margin: 0.24em 0 0.31em;
-}
-.home[data-side="outside"] .role {
-  font-size: clamp(0.9375rem, 1.32vw, 1.25rem);
-  font-weight: 610;
+  margin-bottom: 0.31em;
 }
 .home[data-side="outside"] .intro p {
   max-width: 15.5em;
@@ -201,9 +185,6 @@
     padding: 21px 0 0;
     width: 100%;
   }
-  .home[data-side] .role {
-    font-size: 0.875rem;
-  }
   .home[data-side] .intro p {
     font-size: clamp(1.0625rem, 3.5vw, 1.375rem);
     max-width: 100%;
@@ -222,7 +203,7 @@
   .home[data-side="outside"] .title {
     font-size: min(10.35vw, 72px);
     line-height: 1;
-    margin: 0.28em 0;
+    margin-bottom: 0.28em;
   }
   .home[data-side="outside"] .frame {
     position: relative;
@@ -333,25 +314,6 @@
 }
 .loop[data-ready="true"] {
   opacity: 1;
-}
-
-.pause {
-  position: absolute;
-  z-index: 3;
-  top: min(calc(100% - 62px), calc(100svh - 64px));
-  right: 12px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: white;
-  background: #21172fc4;
-  border: 1px solid #fff4;
-  border-radius: 50%;
-  box-shadow: 0 3px 15px #121e3533;
-}
-.pause:is(:hover, :focus-visible) {
-  background: #21172f;
 }
 
 .passage {

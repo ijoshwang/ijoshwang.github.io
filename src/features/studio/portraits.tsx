@@ -135,7 +135,12 @@ export function usePortraits(agents: readonly StarLabAgentChip[]) {
         <h2 id="pair-title">
           {name(current)} <span aria-hidden="true">·</span> {current.slug.replace("-", " ")}
         </h2>
-        <button type="button" aria-label="Close comparison" onClick={dismiss}>
+        <button
+          type="button"
+          className="icon-button"
+          aria-label="Close comparison"
+          onClick={dismiss}
+        >
           <X size={20} aria-hidden />
         </button>
         <div className={styles.portraits}>

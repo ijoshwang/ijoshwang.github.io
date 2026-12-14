@@ -61,7 +61,7 @@ test("late artwork does not pull a reader back from contact to an earlier exhibi
   });
   await page.goto("/?ref=reader", { waitUntil: "domcontentloaded" });
   const nav = page.getByRole("navigation", { name: "Primary" });
-  const survey = page.getByRole("link", { name: "Block-based survey editor" });
+  const survey = page.getByRole("link", { name: "Survey Platform" });
   await nav.getByRole("link", { name: "Work" }).click();
   await survey.click();
   await page.getByRole("textbox", { name: "Question 1 title" }).fill("Tea or coffee?");
@@ -130,7 +130,7 @@ for (const [width, height] of [
       await expect(dialog).toContainText("Current version");
       await page.keyboard.press("Escape");
       await expect(files).toBeFocused();
-      await activate(page.getByRole("link", { name: "Watch both chats" }));
+      await page.locator("#day").scrollIntoViewIfNeeded();
       await expect(page.getByRole("region", { name: "Codex session for Snap" })).toContainText(
         "on your Mac",
       );
@@ -139,16 +139,27 @@ for (const [width, height] of [
       );
       await choose("Work");
 
-      const survey = page.getByRole("link", { name: "Block-based survey editor" });
+      const survey = page.getByRole("link", { name: "Survey Platform" });
       const question = page.getByRole("textbox", { name: "Question 1 title" });
       await activate(survey);
       await question.fill("Tea or coffee?");
       await question.press("ArrowLeft");
       await expect(page).toHaveURL("/?ref=reader#survey-editor");
-      await activate(dialog.getByRole("button", { name: /Next project, Smartisan/ }));
-      await expect(dialog).toHaveAccessibleName("Jianguo");
-      await page.keyboard.press("Escape");
+      const close = dialog.getByRole("button", { name: "Close project" });
+      await activate(close);
       await expect(survey).toBeFocused();
+      const tools = page.getByRole("link", { name: "Annotation Tools" });
+      await activate(tools);
+      await expect(dialog).toHaveAccessibleName("Annotation Tools");
+      await expect(dialog).toContainText("3D point clouds and audio");
+      await activate(close);
+      await expect(tools).toBeFocused();
+      const phones = page.getByRole("link", { name: "Phone Launch Sites" });
+      await activate(phones);
+      await expect(dialog).toHaveAccessibleName("Jianguo");
+      await expect(dialog).toContainText("2016–2018");
+      await page.keyboard.press("Escape");
+      await expect(phones).toBeFocused();
       await activate(page.getByRole("button", { name: "Step outside", exact: true }));
       await expect(page.getByRole("button", { name: "Back inside", exact: true })).toBeVisible();
       await expect(codex).toHaveAttribute("aria-pressed", "true");
@@ -175,7 +186,10 @@ for (const [width, height] of [
 test("without images the stories stay readable and the survey still works", async ({ page }) => {
   await page.route(/\.(?:webp|svg|mp4|mp3)$/, (route) => route.abort());
   await page.goto("/");
-  await page.getByRole("link", { name: "Skip to work" }).click();
+  await page
+    .getByRole("navigation", { name: "Primary" })
+    .getByRole("link", { name: "Work" })
+    .click();
   const gallery = page.getByRole("region", { name: "Selected work" });
   const cards = gallery.getByRole("link");
   await expect(cards).toHaveCount(4);
@@ -245,10 +259,54 @@ test("the Agent view presents both exported profiles", async ({ page, request })
   }
 });
 
+test("changing the viewpoint restyles the entire page and keeps Work in place", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/#work");
+  const work = page.locator("#work");
+  await expect(work).toBeInViewport();
+  await page.evaluate(() => document.fonts.ready);
+  const top = () => work.evaluate((section) => section.getBoundingClientRect().top);
+  const initialTop = await top();
+  const colors = () =>
+    page
+      .locator("#starlab, #work, #about, #contact")
+      .evaluateAll((sections) =>
+        sections.map((section) => getComputedStyle(section).backgroundColor),
+      );
+  const inside = await colors();
+  expect(inside).toHaveLength(4);
+  for (const outside of [true, false]) {
+    const name = outside ? "Step outside" : "Back inside";
+    await page.getByRole("banner").getByRole("button", { name }).click();
+    const type = outside ? /outfit/i : /fraunces/i;
+    await expect(page.locator("#work-heading")).toHaveCSS("font-family", type);
+    await page.evaluate(() => document.fonts.ready);
+    for (const selector of [
+      "#starlab-title",
+      "#day-title",
+      "#title-webpilot",
+      "#about-heading",
+      "#contact a[href^='mailto']",
+    ]) {
+      await expect(page.locator(selector)).toHaveCSS("font-family", type);
+    }
+    const palette = await colors();
+    expect(palette.map((color, i) => color !== inside[i])).toEqual(Array(4).fill(outside));
+    await expect(page.locator("#about figure img")).toHaveAttribute(
+      "src",
+      outside ? "/scene/outside.webp" : "/scene/inside.webp",
+    );
+    expect(Math.abs((await top()) - initialTop)).toBeLessThan(2);
+    await expect(page).toHaveURL("/#work");
+  }
+});
+
 test("WebPilot keeps Tab inside both the collapsed and the expanded story", async ({ page }) => {
   await page.goto("/#webpilot");
   const dialog = page.getByRole("dialog");
-  const close = dialog.getByRole("button", { name: /All work/ });
+  const close = dialog.getByRole("button", { name: "Close project" });
   const summary = dialog.getByText("My role and the design choice");
   const store = dialog.getByRole("link", { name: "Chrome Web Store" });
   await expect(close).toBeFocused();
@@ -350,7 +408,7 @@ test("keyboard selection keeps the agent and its result together at twice the te
   const agents = page.getByRole("group", { name: "Active agents" });
   for (const [name, action] of [
     ["Codex", /works on Snap/],
-    ["Shopping agent", /waits for my approval/],
+    ["Hermes", /waits for my approval/],
     ["Gemini", /journal and suggests/],
   ] as const) {
     const button = agents.getByRole("button", { name });

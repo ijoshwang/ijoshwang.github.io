@@ -131,7 +131,7 @@ export function PurchasedForm({ onReturn }: { onReturn: () => void }) {
               <dd>One per person</dd>
             </dl>
             <h5>Questions</h5>
-            <p>01 &nbsp; Which day works?</p>
+            <p>Which day works?</p>
           </>
         )}
         {step === "type" && (

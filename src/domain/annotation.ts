@@ -1,4 +1,5 @@
-export const annotationLead = "I led the redesign so people could switch tasks on one canvas.";
+export const annotationLead =
+  "Teams used these tools to annotate images, 3D point clouds and audio.";
 
 export const annotationExercise =
   "This exercise uses sample photos. Arrow-key placement, replay and adjustable rings are new.";

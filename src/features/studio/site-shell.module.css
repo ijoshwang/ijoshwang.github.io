@@ -74,14 +74,19 @@
   margin-left: calc(22px - clamp(26px, 4.1vw, 65px));
 }
 
-.site[data-viewpoint="outside"] .header {
-  --nav: #effafa;
-  --line: #bccec9;
+.site[data-viewpoint="outside"] {
+  --display: var(--sky);
+  --ink: #122d46;
+  --bg: #f7fbf8;
+  --dim: #486578;
   --accent: #046c69;
-  color: #122d46;
+  --hot: #f46a22;
+  --line: #bccec9;
+  --cover: #b6dcff;
+  --nav: #effafa;
+  --panel: #d8f1ec;
 }
 .site[data-viewpoint="outside"] .brand {
-  font-family: var(--sky);
   font-weight: 730;
   letter-spacing: -0.056em;
 }

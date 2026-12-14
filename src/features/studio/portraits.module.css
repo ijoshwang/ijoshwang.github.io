@@ -83,15 +83,9 @@
   background: linear-gradient(#ffb126, #f45e12);
 }
 .pair button {
-  display: grid;
-  place-items: center;
-  outline-offset: -4px;
   position: absolute;
   top: 5px;
   right: 5px;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
   color: var(--dim);
 }
 .pair button:is(:hover, :focus-visible) {

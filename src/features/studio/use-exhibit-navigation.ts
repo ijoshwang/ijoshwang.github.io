@@ -39,16 +39,12 @@ export function useExhibitNavigation(projects: readonly Exhibit[]) {
     event.preventDefault();
     detail.open(event.currentTarget.hash, event.currentTarget);
   }
-  function browse(project: Exhibit) {
-    detail.browse("#" + project.slug);
-  }
   return {
     handlers: detail.handlers,
     content,
     current,
     visited,
     open,
-    browse,
     dismiss: detail.dismiss,
   };
 }

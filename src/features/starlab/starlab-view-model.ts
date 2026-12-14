@@ -13,7 +13,7 @@ export function createDay(moments: readonly StarLabMoment[]): DayState {
 export type DayAction =
   | { type: "select"; id: MomentId }
   | { type: "choose"; agentId: StarLabAgentId }
-  | { type: "watch" | "settled" | "advance" | "toggle" | "stop" };
+  | { type: "settled" | "advance" | "toggle" | "stop" };
 
 export function reduceDay(state: DayState, action: DayAction): DayState {
   const last = state.index === state.moments.length - 1;
@@ -22,8 +22,6 @@ export function reduceDay(state: DayState, action: DayAction): DayState {
       const index = state.moments.findIndex(({ agentId }) => agentId === action.agentId);
       return { ...state, index, status: "selected" };
     }
-    case "watch":
-      return { ...state, status: "playing" };
     case "select": {
       const index = state.moments.findIndex(({ id }) => id === action.id);
       return { ...state, index, status: "selected" };

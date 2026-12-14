@@ -51,7 +51,12 @@ export function FileHistory({ starlab }: { starlab: StarLab }) {
               <span>
                 <GitBranch size={18} aria-hidden="true" /> Example Git history
               </span>
-              <button type="button" aria-label="Close file history" onClick={dismiss}>
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Close file history"
+                onClick={dismiss}
+              >
                 <X size={20} aria-hidden="true" />
               </button>
             </div>

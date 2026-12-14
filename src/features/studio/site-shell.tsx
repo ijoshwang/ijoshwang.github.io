@@ -8,12 +8,7 @@ import { AgentSurface } from "./agent-surface";
 import { SiteHeader } from "./site-header";
 import { SiteFooter } from "./site-footer";
 import { SectionLink, SectionNavigation, useSectionNavigation } from "./section-navigation";
-import {
-  hasNotesIndex,
-  isChristmasVisit,
-  parseInitialSurface,
-  primaryNavItems,
-} from "./studio-view-model";
+import { isChristmasVisit, parseInitialSurface, primaryNavItems } from "./studio-view-model";
 import { Viewpoint, ViewpointSwitch, useViewpoint } from "./viewpoint";
 import styles from "./site-shell.module.css";
 
@@ -89,12 +84,7 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
               children
             )}
           </main>
-          {home && (
-            <SiteFooter
-              identity={profile.identity}
-              withNotes={hasNotesIndex(profile.notes.length)}
-            />
-          )}
+          {home && <SiteFooter identity={profile.identity} />}
         </div>
       </Viewpoint.Provider>
     </SectionNavigation.Provider>

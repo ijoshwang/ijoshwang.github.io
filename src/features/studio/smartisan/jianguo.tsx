@@ -27,6 +27,62 @@ function phoneStyle(
   return { "--rest": phone.resting + "%", "--tone": phone.light };
 }
 
+function previewStyle(
+  index: number,
+  resting: number,
+): CSSProperties & Record<"--crest" | "--rest" | "--delay", string> {
+  return {
+    "--crest": crest(phones.length / 2, index) + "%",
+    // Keep the lower edges of all seven phones below the card crop.
+    "--rest": resting - 25 + "%",
+    "--delay": index * 45 + "ms",
+  };
+}
+
+function phoneImage(index: number) {
+  return "/work/phone-launch/jianguo-" + index + ".webp";
+}
+
+function JianguoTitle() {
+  return (
+    <div className="jg-title" lang="zh-Hans">
+      漂亮得不像实力派
+    </div>
+  );
+}
+
+export function JianguoPreview() {
+  const [failed, setFailed] = useState(false);
+  if (failed) return <div className="work-art work-unavailable">Preview unavailable</div>;
+  return (
+    <div
+      className="work-art phone-launch"
+      role="img"
+      aria-label="Seven Jianguo phones rise in a wave"
+    >
+      <JianguoTitle />
+      <div className="jg-preview">
+        {phones.map(({ color, resting }, i) => (
+          <img
+            key={color}
+            src={phoneImage(i)}
+            alt=""
+            width={396}
+            height={742}
+            loading="lazy"
+            draggable={false}
+            style={previewStyle(i, resting)}
+            ref={(image) => {
+              if (image?.complete && !image.naturalWidth) setFailed(true);
+            }}
+            onError={() => setFailed(true)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 interface JianguoProps {
   onError: () => void;
   pianoUnavailable: boolean;
@@ -223,9 +279,7 @@ export function Jianguo(props: JianguoProps) {
   return (
     <div className="jianguo">
       <div className="jg-stage">
-        <div className="jg-title" lang="zh-Hans">
-          漂亮得不像实力派
-        </div>
+        <JianguoTitle />
         <div
           className="jg-row"
           role="group"
@@ -254,12 +308,7 @@ export function Jianguo(props: JianguoProps) {
                 data-active={active === i}
                 style={phoneStyle(phone)}
               >
-                <img
-                  src={"/work/phone-launch/jianguo-" + i + ".webp"}
-                  draggable={false}
-                  alt=""
-                  onError={onError}
-                />
+                <img src={phoneImage(i)} draggable={false} alt="" onError={onError} />
                 <b aria-hidden>{phone.note}</b>
               </span>
             </button>

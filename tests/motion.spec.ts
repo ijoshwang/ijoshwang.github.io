@@ -33,6 +33,55 @@ test("crossings load on intent, return by the star and leave the diagram reversi
   );
 });
 
+test("dragging down beside the workspaces keeps the slider under the pointer", async ({ page }) => {
+  await page.goto("/#starlab");
+  const slider = page.getByRole("slider", { name: /Move files/ });
+  await expect(slider).toHaveAttribute("aria-orientation", "vertical");
+  const workspaces = page.getByRole("group", { name: "Example workspaces" });
+  const diagram = (await workspaces.boundingBox())!;
+  const track = (await slider.boundingBox())!;
+  expect(track.x).toBeGreaterThan(diagram.x + diagram.width);
+  expect(track.height).toBeGreaterThan(track.width);
+  const x = track.x + track.width / 2;
+  await page.mouse.move(x, track.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(x, track.y + track.height / 4);
+  await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(10);
+  await page.mouse.move(x, track.y + track.height / 2);
+  expect(Math.abs(Number(await slider.inputValue()) - 50)).toBeLessThan(3);
+  await page.mouse.move(x, track.y + track.height - 2);
+  await page.mouse.up();
+  await expect(slider).toHaveValue("100");
+  await expect(page.getByRole("button", { name: "After", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
+test.describe("touch comparison", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("a short swipe on the vertical track advances only part of the story", async ({ page }) => {
+    await page.goto("/#starlab");
+    const slider = page.getByRole("slider", { name: /Move files/ });
+    await expect(slider).toBeInViewport({ ratio: 1 });
+    const { x, y, width, height } = (await slider.boundingBox())!;
+    const session = await page.context().newCDPSession(page);
+    const touch = (type: "touchStart" | "touchMove", offset: number) =>
+      session.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: [{ x: x + width / 2, y: y + offset }],
+      });
+    await touch("touchStart", 8);
+    await touch("touchMove", height * 0.2);
+    await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(10);
+    expect(Math.abs((await slider.boundingBox())!.y - y)).toBeLessThan(2);
+    await touch("touchMove", height * 0.35);
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect.poll(async () => Math.abs(Number(await slider.inputValue()) - 35)).toBeLessThan(4);
+  });
+});
+
 test("the day pauses, plays all five moments once, replays and stops offscreen", async ({
   page,
 }) => {

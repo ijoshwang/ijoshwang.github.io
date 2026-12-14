@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
-import { plainClick } from "../use-detail-hash";
 import type {
   Profile,
   StarLabAgentChip,
@@ -20,9 +19,8 @@ interface ArchitectureProps {
   moment: StarLabMoment;
   initial: boolean;
   choose: (id: StarLabAgentId) => void;
-  watch: () => void;
 }
-export function Architecture({ starlab, moment, initial, choose, watch }: ArchitectureProps) {
+export function Architecture({ starlab, moment, initial, choose }: ArchitectureProps) {
   const story = useArchitectureMotion();
   const result = useRef<HTMLParagraphElement>(null);
   const choice = useRef<HTMLButtonElement>(null);
@@ -153,34 +151,21 @@ export function Architecture({ starlab, moment, initial, choose, watch }: Archit
             </div>
           </div>
         </div>
-        <div className={styles.footer}>
-          <span className={styles.prompt}>Scroll to bring the files together ↓</span>
-          <a
-            href="#day"
-            onClick={(event) => {
-              if (!plainClick(event)) return;
-              event.preventDefault();
-              watch();
-            }}
-          >
-            Watch {moment.chats.length > 1 ? "both chats" : active.name}{" "}
-            <span aria-hidden="true">↓</span>
-          </a>
-          <div className={styles.scrub}>
-            <button type="button" className={styles.start}>
-              Before
-            </button>
-            <input
-              type="range"
-              min="0"
-              max="100"
-              defaultValue="0"
-              aria-label="Move files from separate tools into StarLab"
-            />
-            <button type="button" className={styles.end}>
-              After
-            </button>
-          </div>
+        <div className={styles.scrub}>
+          <button type="button" className={styles.start}>
+            Before
+          </button>
+          <input
+            type="range"
+            aria-orientation="vertical"
+            min="0"
+            max="100"
+            defaultValue="0"
+            aria-label="Move files from separate tools into StarLab"
+          />
+          <button type="button" className={styles.end}>
+            After
+          </button>
         </div>
       </div>
     </div>

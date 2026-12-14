@@ -1,6 +1,5 @@
 "use client";
 
-import { motionPreference } from "../motion";
 import { useReducer, useRef } from "react";
 import { BatteryFull, CheckCheck, Pause, Play, RotateCcw, Signal } from "lucide-react";
 import type {
@@ -27,20 +26,6 @@ export function StarLabStage({ starlab }: { starlab: StarLab }) {
   const panel = useRef<HTMLDivElement>(null);
   useDayMotion(panel, moment, day.status);
   const name = (id: StarLabAgentId) => starlab.agentChips.find((agent) => agent.id === id)!.name;
-  const playback = useRef<HTMLButtonElement>(null);
-  const selectedTime = useRef<HTMLButtonElement>(null);
-
-  function watch() {
-    stage.current?.scrollIntoView({ behavior: "instant", block: "start" });
-    if (motionPreference().matches) {
-      dispatch({ type: "select", id: moment.id });
-      selectedTime.current?.focus({ preventScroll: true });
-    } else {
-      dispatch({ type: "watch" });
-      playback.current?.focus({ preventScroll: true });
-    }
-  }
-
   const ControlIcon = { Play, Pause, Replay: RotateCcw }[control];
 
   return (
@@ -50,7 +35,6 @@ export function StarLabStage({ starlab }: { starlab: StarLab }) {
         moment={moment}
         initial={day.status === "idle"}
         choose={(agentId) => dispatch({ type: "choose", agentId })}
-        watch={watch}
       />
       <section
         ref={stage}
@@ -62,7 +46,6 @@ export function StarLabStage({ starlab }: { starlab: StarLab }) {
         <div className={styles.storyHead}>
           <h3 id="day-title">{starlab.dayTitle}</h3>
           <button
-            ref={playback}
             className={styles.playDay}
             type="button"
             aria-pressed={control === "Pause"}
@@ -84,7 +67,6 @@ export function StarLabStage({ starlab }: { starlab: StarLab }) {
               return (
                 <button
                   key={id}
-                  ref={moment.id === id ? selectedTime : null}
                   type="button"
                   aria-label={`${time} · ${tab} · ${title} · ${label}`}
                   aria-pressed={moment.id === id}
