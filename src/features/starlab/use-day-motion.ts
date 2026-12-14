@@ -1,3 +1,4 @@
+import { motionPreference } from "../motion";
 import { useLayoutEffect, useRef, type RefObject } from "react";
 import type { StarLabMoment } from "@/domain/profile-schema";
 import type { DayState } from "./starlab-view-model";
@@ -14,13 +15,7 @@ export function useDayMotion(
 
   useLayoutEffect(() => {
     const node = panel.current;
-    if (
-      !node ||
-      mode === "still" ||
-      !node.animate ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return undefined;
+    if (!node || mode === "still" || !node.animate || motionPreference().matches) return undefined;
     const deck = node.querySelector<HTMLElement>(`.${styles.transfers}`)!;
     const box = deck.getBoundingClientRect();
     if (box.top >= innerHeight || box.bottom <= 0) return undefined;

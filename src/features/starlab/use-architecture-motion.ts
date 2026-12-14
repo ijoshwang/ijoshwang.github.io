@@ -1,12 +1,9 @@
+import { ease } from "../motion";
 import { useLayoutEffect, useRef } from "react";
 import styles from "./architecture.module.css";
 import desk from "./desk.module.css";
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
-function ease(t: number, start: number, end: number) {
-  const p = clamp((t - start) / (end - start));
-  return p * p * (3 - 2 * p);
-}
 
 // Cache untransformed centers at layout time. Reading bounding boxes during
 // a flight would feed a frame's own transform back into the next one.

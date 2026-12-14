@@ -1,6 +1,5 @@
-import type { annotationPhotos } from "@/domain/annotation";
+import type { Photo } from "@/domain/profile-schema";
 
-export type Photo = (typeof annotationPhotos)[number];
 export type Point = { x: number; y: number };
 export type Wheel = Point & { r: number };
 // Wheel centres belong to the image coordinate system, even when the box changes.

@@ -1,4 +1,4 @@
-import type { MomentId, StarLabMoment, StarLabAgentId } from "@/domain/profile-schema";
+import type { Profile, MomentId, StarLabMoment, StarLabAgentId } from "@/domain/profile-schema";
 
 export interface DayState {
   moments: readonly StarLabMoment[];
@@ -71,4 +71,13 @@ export function dayView({ moments, index, status }: DayState) {
         ? "Replay"
         : "Play";
   return { moment, notes, control } as const;
+}
+
+export function exampleFiles(starlab: Profile["starlab"]) {
+  return starlab.workspaces.flatMap(({ examples }) =>
+    examples.map((file) => ({
+      ...file,
+      hash: "#example-" + file.path.replace(".md", "").replace("/", "-"),
+    })),
+  );
 }

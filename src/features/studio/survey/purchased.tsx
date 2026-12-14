@@ -13,7 +13,7 @@ const headings = {
   done: "Question added",
 };
 
-export function PurchasedForm({ onReturn }: { onReturn: () => void }) {
+function usePurchasedForm() {
   const [step, setStep] = useState<Step>("overview");
   const [menu, setMenu] = useState<"closed" | "actions" | "questions">("closed");
   const [title, setTitle] = useState("");
@@ -33,6 +33,60 @@ export function PurchasedForm({ onReturn }: { onReturn: () => void }) {
     heading.current?.focus();
   }
 
+  function addOption() {
+    flushSync(() => setOptions([...options, ""]));
+    fields.current[options.length]?.focus();
+  }
+  function loadSample() {
+    setTitle(picnic.question);
+    setOptions(picnic.options);
+    setError("");
+  }
+  function review() {
+    if (!title.trim() || choices.length < 2) setError("Enter a question and at least two options.");
+    else go("review");
+  }
+  return {
+    step,
+    menu,
+    heading,
+    go,
+    error,
+    choices,
+    review,
+    toggleActions: () => setMenu(menu === "closed" ? "actions" : "closed"),
+    toggleQuestions: () => setMenu(menu === "questions" ? "actions" : "questions"),
+    question: {
+      title,
+      setTitle,
+      format,
+      setFormat,
+      options,
+      addOption,
+      loadSample,
+      bind(index: number, node: HTMLInputElement | null) {
+        fields.current[index] = node;
+      },
+      edit(index: number, value: string) {
+        setOptions(options.with(index, value));
+      },
+    },
+  };
+}
+export function PurchasedForm({ onReturn }: { onReturn: () => void }) {
+  const {
+    step,
+    menu,
+    heading,
+    go,
+    error,
+    choices,
+    review,
+    toggleActions,
+    toggleQuestions,
+    question,
+  } = usePurchasedForm();
+  const { title, setTitle, format, setFormat, options, addOption, loadSample } = question;
   return (
     <div className="purchased">
       <div className="purchased-header">Survey administration</div>
@@ -43,11 +97,7 @@ export function PurchasedForm({ onReturn }: { onReturn: () => void }) {
           </h4>
           {step === "overview" && (
             <>
-              <button
-                type="button"
-                aria-expanded={menu !== "closed"}
-                onClick={() => setMenu(menu === "closed" ? "actions" : "closed")}
-              >
+              <button type="button" aria-expanded={menu !== "closed"} onClick={toggleActions}>
                 Actions <ChevronDown aria-hidden size={14} />
               </button>
               {menu !== "closed" && (
@@ -55,7 +105,7 @@ export function PurchasedForm({ onReturn }: { onReturn: () => void }) {
                   <button
                     type="button"
                     aria-expanded={menu === "questions"}
-                    onClick={() => setMenu(menu === "questions" ? "actions" : "questions")}
+                    onClick={toggleQuestions}
                   >
                     Manage questions <ChevronDown aria-hidden size={14} />
                   </button>
@@ -108,14 +158,7 @@ export function PurchasedForm({ onReturn }: { onReturn: () => void }) {
           <>
             <h5>
               {format}
-              <button
-                type="button"
-                onClick={() => {
-                  setTitle(picnic.question);
-                  setOptions(picnic.options);
-                  setError("");
-                }}
-              >
+              <button type="button" onClick={loadSample}>
                 Use sample text
               </button>
             </h5>
@@ -134,21 +177,13 @@ export function PurchasedForm({ onReturn }: { onReturn: () => void }) {
                 <input
                   maxLength={160}
                   value={option}
-                  ref={(node) => {
-                    fields.current[index] = node;
-                  }}
-                  onChange={(e) => setOptions(options.with(index, e.currentTarget.value))}
+                  ref={(node) => question.bind(index, node)}
+                  onChange={(e) => question.edit(index, e.currentTarget.value)}
                   placeholder={picnic.options[index] ?? "New option"}
                 />
               </label>
             ))}
-            <button
-              type="button"
-              onClick={() => {
-                flushSync(() => setOptions([...options, ""]));
-                fields.current[options.length]?.focus();
-              }}
-            >
+            <button type="button" onClick={addOption}>
               Add option
             </button>
             {error && <p role="alert">{error}</p>}
@@ -156,14 +191,7 @@ export function PurchasedForm({ onReturn }: { onReturn: () => void }) {
               <button type="button" onClick={() => go("type")}>
                 Back
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (!title.trim() || choices.length < 2)
-                    setError("Enter a question and at least two options.");
-                  else go("review");
-                }}
-              >
+              <button type="button" onClick={review}>
                 Review question
               </button>
             </div>

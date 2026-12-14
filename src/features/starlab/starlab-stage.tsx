@@ -1,5 +1,6 @@
 "use client";
 
+import { motionPreference } from "../motion";
 import { useReducer, useRef } from "react";
 import { BatteryFull, CheckCheck, Pause, Play, RotateCcw, Signal } from "lucide-react";
 import type {
@@ -10,7 +11,7 @@ import type {
   StarLabMoment,
 } from "@/domain/profile-schema";
 import { createDay, dayView, reduceDay } from "./starlab-view-model";
-import { AgentArt, ClayIcon, coreSprites } from "./starlab-art";
+import { AgentArt, ClayIcon, sprites } from "./starlab-art";
 import { useDayPlayback } from "./use-day-playback";
 import { useDayMotion } from "./use-day-motion";
 import { Architecture } from "./architecture";
@@ -31,7 +32,7 @@ export function StarLabStage({ starlab }: { starlab: StarLab }) {
 
   function watch() {
     stage.current?.scrollIntoView({ behavior: "instant", block: "start" });
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (motionPreference().matches) {
       dispatch({ type: "select", id: moment.id });
       selectedTime.current?.focus({ preventScroll: true });
     } else {
@@ -136,7 +137,7 @@ export function StarLabStage({ starlab }: { starlab: StarLab }) {
             </div>
             <section className={styles.memoryBank} aria-labelledby="bank-title">
               <div className={styles.memoryHead}>
-                <ClayIcon index={coreSprites.memory} className={styles.clay} />
+                <ClayIcon index={sprites.memory} className={styles.clay} />
                 <h4 id="bank-title">My StarLab</h4>
               </div>
               <div className={styles.memoryStack}>
@@ -225,7 +226,13 @@ function Messages({
                     <span className={styles.groceries} />
                   ) : (
                     <ClayIcon
-                      index={moment === "brief" ? 8 : moment === "console" ? 6 : 9}
+                      index={
+                        moment === "brief"
+                          ? sprites.schedules
+                          : moment === "console"
+                            ? sprites.guardrails
+                            : sprites.evals
+                      }
                       className={styles.clay}
                     />
                   )}

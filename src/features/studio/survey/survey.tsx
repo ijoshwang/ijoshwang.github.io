@@ -8,7 +8,7 @@ import { Block } from "./block";
 import { picnic } from "./sample";
 import "./survey.css";
 
-function Editor() {
+function useSurveyEditor() {
   const [title, setTitle] = useState(picnic.title);
   const [blocks, setBlocks] = useState([{ id: 0, sample: true }]);
   const [message, announce] = useState("");
@@ -51,19 +51,43 @@ function Editor() {
     announce(`Moved question ${from + 1} to position ${to + 1}`);
   }
 
+  return {
+    title,
+    setTitle,
+    blocks,
+    message,
+    announce,
+    drag,
+    setDrag,
+    reset,
+    add,
+    move,
+    remove,
+    bindRow: (index: number, row: HTMLDivElement | null) => {
+      rows.current[index] = row;
+    },
+    rowAt: (index: number) => {
+      return rows.current[index];
+    },
+  };
+}
+
+function Editor() {
+  const editor = useSurveyEditor();
+  const { blocks, drag, setDrag, move } = editor;
   return (
     <div className="sv-editor">
       <div className="sv-header">
         <input
           aria-label="Survey title"
-          value={title}
-          onChange={(e) => setTitle(e.currentTarget.value)}
+          value={editor.title}
+          onChange={(e) => editor.setTitle(e.currentTarget.value)}
           placeholder="Untitled survey"
           maxLength={48}
         />
         <button
           type="button"
-          onClick={reset}
+          onClick={editor.reset}
           title="Reset sample survey"
           aria-label="Reset sample survey"
         >
@@ -74,9 +98,7 @@ function Editor() {
         {blocks.map(({ id, sample }, index) => (
           <div
             key={id}
-            ref={(node) => {
-              rows.current[index] = node;
-            }}
+            ref={(node) => editor.bindRow(index, node)}
             role="group"
             className="sv-block"
             aria-label={`Question ${index + 1}`}
@@ -102,7 +124,7 @@ function Editor() {
             <Block
               number={index + 1}
               sample={sample}
-              announce={announce}
+              announce={editor.announce}
               grip={
                 blocks.length > 1 && (
                   <span
@@ -111,7 +133,7 @@ function Editor() {
                     aria-hidden
                     title="Drag to move this question"
                     onDragStart={(event) => {
-                      const row = rows.current[index];
+                      const row = editor.rowAt(index);
                       if (!row) return;
                       event.dataTransfer.effectAllowed = "move";
                       event.dataTransfer.setData("text/plain", "");
@@ -151,7 +173,7 @@ function Editor() {
                       type="button"
                       className="sv-remove"
                       aria-label={`Delete question ${index + 1}`}
-                      onClick={() => remove(index)}
+                      onClick={() => editor.remove(index)}
                     >
                       <Trash2 size={18} aria-hidden />
                     </button>
@@ -161,12 +183,12 @@ function Editor() {
             />
           </div>
         ))}
-        <button type="button" className="sv-new" onClick={add}>
+        <button type="button" className="sv-new" onClick={editor.add}>
           <Plus size={18} aria-hidden /> Add question
         </button>
       </div>
       <span className="sr-only" role="status">
-        {message}
+        {editor.message}
       </span>
     </div>
   );

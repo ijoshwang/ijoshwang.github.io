@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, useState, type ComponentType, type KeyboardEvent } from "react";
+import { Activity, useState, type ComponentType } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, LayoutGrid, ZoomIn, ZoomOut } from "lucide-react";
 import type { Exhibit } from "@/domain/profile-schema";
 import { WORK_SECTION_LABEL } from "@/domain/site-config";
@@ -12,31 +12,6 @@ import { Annotation } from "./annotation/annotation";
 import { Survey } from "./survey/survey";
 import { SurveyPreview } from "./survey/preview";
 import "./work-gallery.css";
-
-// Native dialogs make the page inert but some browsers still tab into the
-// address bar at either end. Wrap those two exits without taking editing keys.
-function keepFocus(event: KeyboardEvent<HTMLDialogElement>) {
-  if (event.key !== "Tab" || event.defaultPrevented) return;
-  const targets = Array.from(
-    event.currentTarget.querySelectorAll<HTMLElement>(
-      "button, a[href], input, select, textarea, summary, [tabindex], [contenteditable]",
-    ),
-  ).filter(
-    (item) =>
-      item.tabIndex >= 0 &&
-      !item.matches(":disabled") &&
-      // Chrome can report layout boxes for links hidden by a closed disclosure.
-      (!item.closest("details:not([open])") || item.matches("summary")) &&
-      item.getClientRects().length,
-  );
-  const first = targets[0];
-  const last = targets.at(-1);
-  const exit = event.shiftKey ? first : last;
-  if (event.target === exit) {
-    event.preventDefault();
-    (event.shiftKey ? last : first)?.focus();
-  }
-}
 
 function Cover({ project }: { project: Exhibit }) {
   const [failed, setFailed] = useState(false);
@@ -107,7 +82,7 @@ const renderers: Record<Exhibit["slug"], { Preview: Renderer; Detail: Renderer }
 };
 
 export function WorkGallery({ projects }: { projects: readonly Exhibit[] }) {
-  const { dialog, content, current, visited, open, browse, dismiss } =
+  const { handlers, content, current, visited, open, browse, dismiss } =
     useExhibitNavigation(projects);
   const index = current ? projects.indexOf(current) : -1;
   const previous = projects[(index - 1 + projects.length) % projects.length];
@@ -130,7 +105,7 @@ export function WorkGallery({ projects }: { projects: readonly Exhibit[] }) {
                 aria-haspopup="dialog"
                 aria-labelledby={`title-${project.slug}`}
                 aria-describedby={`role-${project.slug}`}
-                onClick={(event) => open(event, project)}
+                onClick={open}
               >
                 <Preview project={project} />
                 <div className="work-caption">
@@ -145,14 +120,9 @@ export function WorkGallery({ projects }: { projects: readonly Exhibit[] }) {
       </div>
 
       <dialog
-        ref={dialog}
+        {...handlers}
         className="work-dialog"
         aria-labelledby={current && `exhibit-${current.slug}`}
-        onKeyDown={keepFocus}
-        onCancel={(event) => {
-          event.preventDefault();
-          dismiss();
-        }}
       >
         <div className="work-controls">
           <button type="button" onClick={dismiss} aria-label="All work, close project">

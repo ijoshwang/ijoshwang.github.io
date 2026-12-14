@@ -1,9 +1,11 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
+import { plainClick } from "../use-detail-hash";
 import type { Note } from "@/domain/profile-schema";
 import { notePath } from "@/domain/site-config";
-import { hasNotesIndex } from "./studio-view-model";
+import { SectionNavigation } from "./section-navigation";
+import { hasNotesIndex, notesFor } from "./studio-view-model";
 import chapter from "./chapter.module.css";
 import styles from "./notes.module.css";
 
@@ -21,7 +23,9 @@ export function ReadingLink({
   children: ReactNode;
 }) {
   const link = useRef<HTMLAnchorElement>(null);
+  const { search } = useContext(SectionNavigation);
   const key = origin + href;
+  const url = href.includes("#") ? href.replace("#", () => search + "#") : href + search;
 
   useEffect(() => {
     function restore() {
@@ -43,10 +47,9 @@ export function ReadingLink({
   return (
     <a
       ref={link}
-      href={href}
+      href={url}
       onClick={(event) => {
-        if (event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)
-          return;
+        if (!plainClick(event)) return;
         history.replaceState({ ...history.state, readingLink: key }, "");
       }}
     >
@@ -57,7 +60,7 @@ export function ReadingLink({
 
 export function RelatedNotes({ exhibit }: { exhibit?: string }) {
   const notes = useContext(PublishedNotes);
-  const related = notes.filter((note) => note.exhibit === exhibit);
+  const related = notesFor(notes, exhibit);
   if (!related.length) return null;
   return (
     <ul className={styles.related}>

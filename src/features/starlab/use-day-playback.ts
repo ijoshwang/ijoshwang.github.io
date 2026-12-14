@@ -1,3 +1,4 @@
+import { motionPreference } from "../motion";
 import { useEffect, useRef, type Dispatch, type RefObject } from "react";
 import type { MomentId } from "@/domain/profile-schema";
 import type { DayAction, DayState } from "./starlab-view-model";
@@ -33,7 +34,7 @@ export function useDayPlayback(
   useEffect(() => {
     const node = stage.current;
     if (!node || status === "still") return undefined;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const reduced = motionPreference();
     let frame = 0;
     let timer = 0;
     const stop = () => {

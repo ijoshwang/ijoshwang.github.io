@@ -31,3 +31,34 @@ export function changeType(question: Question, type: ChoiceType): Question {
 export function newQuestion(): Question {
   return { title: "", type: "radio", options: [{ id: 0, label: "" }], selected: [] };
 }
+
+export function pastedOptions(text: string) {
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.replace("☐", "").trim())
+    .filter(Boolean);
+}
+
+export function replaceOptions(
+  question: Question,
+  index: number,
+  remove: number,
+  lines: string[],
+  nextId: number,
+) {
+  const options = question.options.slice();
+  const inserted = lines
+    .slice(0, 1000 - options.length + remove)
+    .map((line, i) => ({ id: nextId + i, label: line.slice(0, 160) }));
+  if (lines.length && !inserted.length) return null;
+  const removed = options.splice(index, remove, ...inserted);
+  const selected = question.selected.filter((id) => !removed.some((option) => option.id === id));
+  const count = inserted.length;
+  return {
+    question: { ...question, options, selected },
+    nextId: nextId + count,
+    focus: Math.max(0, index + count - 1),
+    message:
+      count === 0 ? "Option removed" : count === 1 ? "Option added" : count + " options added",
+  };
+}

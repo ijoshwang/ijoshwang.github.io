@@ -32,6 +32,9 @@ export function About({ identity }: { identity: Profile["identity"] }) {
             loading="lazy"
             width="1536"
             height="1024"
+            ref={(image) => {
+              if (image?.complete && !image.naturalWidth) image.hidden = true;
+            }}
             onError={(event) => {
               event.currentTarget.hidden = true;
             }}

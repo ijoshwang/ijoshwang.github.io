@@ -1,10 +1,21 @@
 import type { ExampleKind, StarLabAgentId } from "@/domain/profile-schema";
 import styles from "./starlab-art.module.css";
 
-export const coreSprites = { memory: 4, skills: 5, guardrails: 6 } as const;
+// Positions in the four-column parts sheet, shared by the diagram and chat stickers.
+export const sprites = {
+  josh: 0,
+  memory: 4,
+  skills: 5,
+  guardrails: 6,
+  gears: 7,
+  schedules: 8,
+  evals: 9,
+  validation: 10,
+  star: 11,
+} as const;
 
 export function fileSprite(kind: ExampleKind) {
-  return kind === "Skills" ? coreSprites.skills : coreSprites.memory;
+  return kind === "Skills" ? sprites.skills : sprites.memory;
 }
 
 export function ClayIcon({ index, className = "" }: { index: number; className?: string }) {

@@ -121,7 +121,8 @@
   width: max(100cqw, calc(100cqh * 1860 / 846));
   left: 55%;
   top: 10%;
-  transform: translate(-55%, -10%);
+  /* A tall text block widens the cover crop. Keep the star and its focus ring in frame. */
+  transform: translate(min(-55%, calc(45cqw - 94% - 10px)), -10%);
 }
 .home[data-side="outside"] .intro {
   padding-bottom: 10%;

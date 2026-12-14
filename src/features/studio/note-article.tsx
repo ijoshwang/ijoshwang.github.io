@@ -1,14 +1,12 @@
 import type { Note, Profile } from "@/domain/profile-schema";
 import { notePath } from "@/domain/site-config";
+import { articleLinks } from "./studio-view-model";
 import { ReadingLink } from "./notes";
 import chapter from "./chapter.module.css";
 import styles from "./notes.module.css";
 
 export function NoteArticle({ note, profile }: { note: Note; profile: Profile }) {
-  const exhibit = profile.projects.find(({ slug }) => slug === note.exhibit);
-  const related = profile.notes.filter(
-    ({ slug, followUpTo }) => slug === note.followUpTo || followUpTo === note.slug,
-  );
+  const { exhibit, related } = articleLinks(profile, note);
 
   return (
     <article className={styles.article}>

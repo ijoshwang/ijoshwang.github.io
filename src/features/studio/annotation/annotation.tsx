@@ -7,8 +7,8 @@ import {
   type PointerEvent,
 } from "react";
 import { CircleDot, RotateCcw, SquareDashed, Trash2, Undo2 } from "lucide-react";
-import { annotationExercise, annotationPhotos, annotationLead } from "@/domain/annotation";
-import type { ProjectItem } from "@/domain/profile-schema";
+import { annotationExercise, annotationLead } from "@/domain/annotation";
+import { samplePhotos, type ProjectItem, type Photo } from "@/domain/profile-schema";
 import { ShowcaseFrame } from "../showcase-frame";
 import {
   adjust,
@@ -46,7 +46,7 @@ function point(event: PointerEvent<SVGSVGElement>, resizing = false): Point {
   return resizing ? { x, y } : { x: clamp(x, width), y: clamp(y, height) };
 }
 
-function Credits({ available }: { available: boolean }) {
+function Credits({ photos, available }: { photos: Photo[]; available: boolean }) {
   return (
     <>
       <p>{annotationExercise}</p>
@@ -58,7 +58,7 @@ function Credits({ available }: { available: boolean }) {
       )}
       <p className="draw-credits">
         Sample photos from Wikimedia Commons, resized for this exercise.{" "}
-        {annotationPhotos.map(({ id, source, credit, license }) => (
+        {photos.map(({ id, source, credit, license }) => (
           <span key={id}>
             <a href={source} target="_blank" rel="noreferrer">
               {credit}
@@ -72,17 +72,19 @@ function Credits({ available }: { available: boolean }) {
 }
 
 export function Annotation({ project }: { project: ProjectItem }) {
+  const photos = samplePhotos(project);
   const [failed, setFailed] = useState<number[]>([]);
-  const unavailable = failed.length === annotationPhotos.length;
+  const unavailable = failed.length === photos.length;
   return (
     <ShowcaseFrame
       project={unavailable ? { ...project, summary: annotationLead } : project}
       origin="Interactive recreation"
       storyTitle="How we unified the tools"
-      credits={<Credits available={!unavailable} />}
+      credits={<Credits photos={photos} available={!unavailable} />}
       unavailable={unavailable}
     >
       <Editor
+        photos={photos}
         failed={failed}
         onFailure={(i) => setFailed((prev) => (prev.includes(i) ? prev : [...prev, i]))}
       />
@@ -90,22 +92,26 @@ export function Annotation({ project }: { project: ProjectItem }) {
   );
 }
 
-function Editor({ failed, onFailure }: { failed: number[]; onFailure: (index: number) => void }) {
+interface EditorProps {
+  photos: Photo[];
+  failed: number[];
+  onFailure: (index: number) => void;
+}
+
+function usePhotoEditor({ photos, failed, onFailure }: EditorProps) {
   const canvas = useRef<SVGSVGElement>(null);
   const [choice, select] = useState(0);
-  const index = failed.includes(choice)
-    ? annotationPhotos.findIndex((_, i) => !failed.includes(i))
-    : choice;
+  const index = failed.includes(choice) ? photos.findIndex((_, i) => !failed.includes(i)) : choice;
   function failedPhoto(i: number) {
     if (i === index) reset();
     onFailure(i);
   }
-  const [sheets, save] = useState(() => annotationPhotos.map(startSheet));
+  const [sheets, save] = useState(() => photos.map(startSheet));
   const [drag, setDrag] = useState<Drag>();
   const [anchor, setAnchor] = useState<Point>();
   const [cursor, setCursor] = useState<Point>();
   const [message, notify] = useState("");
-  const photo = annotationPhotos[index]!;
+  const photo = photos[index]!;
   const { current, history } = sheets[index]!;
   const { vehicles, selected, tool } = current;
 
@@ -271,6 +277,56 @@ function Editor({ failed, onFailure }: { failed: number[]; onFailure: (index: nu
     if (anchor) return "Pick the opposite corner.";
     return vehicle ? "Drag any edge or corner to resize." : "Drag a box or pick two corners.";
   }
+  function undo() {
+    const previous = history.at(-1);
+    if (!previous) return;
+    if (history.length === 1) canvas.current?.focus();
+    update(previous, history.slice(0, -1));
+  }
+  function clear() {
+    canvas.current?.focus();
+    commit(blank);
+  }
+  function changePhoto(i: number) {
+    reset();
+    select(i);
+  }
+  return {
+    photo,
+    index,
+    failedPhoto,
+    changePhoto,
+    choose,
+    undo,
+    clear,
+    showExample,
+    canUndo: history.length > 0,
+    canClear: vehicles.length > 0,
+    tool,
+    phase,
+    reduced,
+    sample,
+    status: message || hint(),
+    canvas,
+    crosshair,
+    view,
+    vehicle: tool === "box" && !anchor && (!drag || drag.direction) ? vehicle : undefined,
+    gestures: {
+      onKeyDown: moveByKey,
+      onBlur: () => setCursor(anchor),
+      onPointerDown: begin,
+      onPointerMove: move,
+      onPointerUp: finish,
+      onLostPointerCapture: () => setDrag(undefined),
+      style: { cursor: drag?.direction && drag.direction + "-resize" },
+    },
+  };
+}
+
+function Editor(props: EditorProps) {
+  const { photos, failed } = props;
+  const editor = usePhotoEditor(props);
+  const { photo, index, phase, tool, view, vehicle, crosshair } = editor;
   return (
     <div className="draw-demo">
       <div className="draw-bar" role="group" aria-label="Drawing tools">
@@ -279,7 +335,7 @@ function Editor({ failed, onFailure }: { failed: number[]; onFailure: (index: nu
           data-tool="box"
           aria-pressed={(phase ?? tool) === "box"}
           aria-keyshortcuts="G"
-          onClick={() => choose("box")}
+          onClick={() => editor.choose("box")}
         >
           <SquareDashed size={20} aria-hidden /> Box <kbd aria-hidden>G</kbd>
         </button>
@@ -288,7 +344,7 @@ function Editor({ failed, onFailure }: { failed: number[]; onFailure: (index: nu
           data-tool="wheel"
           aria-pressed={(phase ?? tool) === "wheel"}
           aria-keyshortcuts="V"
-          onClick={() => choose("wheel")}
+          onClick={() => editor.choose("wheel")}
         >
           <CircleDot size={20} aria-hidden /> Wheel <kbd aria-hidden>V</kbd>
         </button>
@@ -297,11 +353,8 @@ function Editor({ failed, onFailure }: { failed: number[]; onFailure: (index: nu
           aria-label="Undo last edit"
           title="Undo last edit"
           data-undo
-          disabled={!history.length}
-          onClick={() => {
-            if (history.length === 1) canvas.current?.focus();
-            update(history.at(-1)!, history.slice(0, -1));
-          }}
+          disabled={!editor.canUndo}
+          onClick={editor.undo}
         >
           <Undo2 size={20} aria-hidden />
         </button>
@@ -309,40 +362,34 @@ function Editor({ failed, onFailure }: { failed: number[]; onFailure: (index: nu
           type="button"
           aria-label="Clear drawing"
           title="Clear drawing"
-          disabled={!vehicles.length}
-          onClick={() => {
-            canvas.current?.focus();
-            commit(blank);
-          }}
+          disabled={!editor.canClear}
+          onClick={editor.clear}
         >
           <Trash2 size={20} aria-hidden />
         </button>
       </div>
       <div className={`draw-sheet ${photo.id}`}>
-        <img key={photo.id} src={photo.src} alt={photo.name} onError={() => failedPhoto(index)} />
+        <img
+          key={photo.id}
+          src={photo.src}
+          alt={photo.name}
+          onError={() => editor.failedPhoto(index)}
+        />
         <svg
-          ref={canvas}
+          ref={editor.canvas}
           className="draw-photo"
           viewBox={viewBox}
           role="application"
           tabIndex={0}
           aria-label={`Draw on the vehicle photo. ${photo.name}. G for box, V for wheel. Arrow keys position the cursor. Enter places a corner or a wheel. In Box mode, Page Up and Page Down select a vehicle. Tab to an edge or corner to resize.`}
-          onKeyDown={moveByKey}
-          onBlur={() => setCursor(anchor)}
-          onPointerDown={begin}
-          onPointerMove={move}
-          onPointerUp={finish}
-          onLostPointerCapture={() => setDrag(undefined)}
-          style={{ cursor: drag?.direction && `${drag.direction}-resize` }}
+          {...editor.gestures}
         >
           {phase ? (
-            <Replay vehicle={sample} phase={phase} />
+            <Replay vehicle={editor.sample} phase={phase} />
           ) : (
             <>
               <Marks vehicles={view.vehicles} />
-              {vehicle && tool === "box" && !anchor && (!drag || drag.direction) && (
-                <Handles vehicle={vehicle} number={view.selected + 1} />
-              )}
+              {vehicle && <Handles vehicle={vehicle} number={view.selected + 1} />}
               {crosshair && <Crosshair point={crosshair} />}
             </>
           )}
@@ -350,7 +397,7 @@ function Editor({ failed, onFailure }: { failed: number[]; onFailure: (index: nu
       </div>
       <div className="draw-film">
         <div className="draw-switch" role="group" aria-label="Choose a photo">
-          {annotationPhotos.map(
+          {photos.map(
             ({ id, name, thumbnail }, i) =>
               !failed.includes(i) && (
                 <button
@@ -359,22 +406,20 @@ function Editor({ failed, onFailure }: { failed: number[]; onFailure: (index: nu
                   aria-label={name}
                   title={name}
                   aria-pressed={index === i}
-                  onClick={() => {
-                    reset();
-                    select(i);
-                  }}
+                  onClick={() => editor.changePhoto(i)}
                 >
-                  <img src={thumbnail} alt="" onError={() => failedPhoto(i)} />
+                  <img src={thumbnail} alt="" onError={() => editor.failedPhoto(i)} />
                 </button>
               ),
           )}
         </div>
-        <button type="button" data-replay onClick={showExample}>
-          <RotateCcw size={18} aria-hidden /> {reduced ? "Example" : phase ? "Stop" : "Replay"}
+        <button type="button" data-replay onClick={editor.showExample}>
+          <RotateCcw size={18} aria-hidden />{" "}
+          {editor.reduced ? "Example" : phase ? "Stop" : "Replay"}
         </button>
       </div>
       <div className="draw-foot">
-        <span role="status">{message || hint()}</span>
+        <span role="status">{editor.status}</span>
       </div>
     </div>
   );

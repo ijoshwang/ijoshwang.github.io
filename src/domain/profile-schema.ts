@@ -95,7 +95,7 @@ const GalleryImage = z.object({ name: z.string().min(1), src: WorkImage });
 const GalleryEntry = z.union([
   GalleryImage.extend({ note: z.string().min(1) }),
   GalleryImage.extend({
-    id: z.string().min(1),
+    id: z.enum(["coast", "hong-kong", "yellow", "parked"]),
     thumbnail: WorkImage,
     source: z.url(),
     credit: z.string().min(1),
@@ -103,7 +103,20 @@ const GalleryEntry = z.union([
   }),
 ]);
 
+export type Photo = Extract<z.infer<typeof GalleryEntry>, { thumbnail: string }>;
+export type LaunchPage = Extract<z.infer<typeof GalleryEntry>, { note: string }>;
+
 export const ProjectMediaSchema = z.object({
+  piano: z
+    .object({
+      credit: z.string().min(1),
+      name: z.string().min(1),
+      source: z.url(),
+      license: z.string().min(1),
+      licenseUrl: z.url(),
+      modifications: z.string().min(1),
+    })
+    .optional(),
   kind: z.enum(["image", "video"]),
   src: z.string().min(1),
   alt: z.string().min(1),
@@ -256,6 +269,14 @@ const ProfileFields = z.object({
   }),
 });
 
+export function samplePhotos(project: ProjectItem) {
+  return project.media?.gallery?.filter((entry): entry is Photo => "thumbnail" in entry) ?? [];
+}
+
+export function launchPages(project: ProjectItem) {
+  return project.media?.gallery?.filter((entry): entry is LaunchPage => "note" in entry) ?? [];
+}
+
 export const ProfileSchema = ProfileFields.refine(
   ({ projects, gallery }) => {
     const bySlug = new Map(projects.map((project) => [project.slug, project]));
@@ -266,24 +287,48 @@ export const ProfileSchema = ProfileFields.refine(
     );
   },
   { path: ["gallery"], message: "Each exhibit needs a unique project slug and a role." },
-).refine(
-  ({ notes, gallery }) => {
-    const bySlug = new Map(notes.map((note) => [note.slug, note]));
-    return (
-      bySlug.size === notes.length &&
-      notes.every(({ exhibit, followUpTo, publishedOn }) => {
-        if (exhibit && !gallery.includes(exhibit)) return false;
-        if (!followUpTo) return true;
-        const original = bySlug.get(followUpTo);
-        return original && original.publishedOn < publishedOn;
-      })
-    );
-  },
-  {
-    path: ["notes"],
-    message: "Notes require unique paths, selected exhibits and earlier originals.",
-  },
-);
+)
+  .refine(
+    ({ projects }) =>
+      projects.every((project) => {
+        if (project.slug === "phone-launch") {
+          return (
+            !!project.media?.piano &&
+            launchPages(project).length === 4 &&
+            project.media.gallery?.length === 4
+          );
+        }
+        if (project.slug === "ai-annotation") {
+          return (
+            new Set(samplePhotos(project).map(({ id }) => id)).size === 4 &&
+            project.media?.gallery?.length === 4
+          );
+        }
+        return true;
+      }),
+    {
+      path: ["projects"],
+      message: "Expected four launch captures with piano credits and four distinct sample photos.",
+    },
+  )
+  .refine(
+    ({ notes, gallery }) => {
+      const bySlug = new Map(notes.map((note) => [note.slug, note]));
+      return (
+        bySlug.size === notes.length &&
+        notes.every(({ exhibit, followUpTo, publishedOn }) => {
+          if (exhibit && !gallery.includes(exhibit)) return false;
+          if (!followUpTo) return true;
+          const original = bySlug.get(followUpTo);
+          return original && original.publishedOn < publishedOn;
+        })
+      );
+    },
+    {
+      path: ["notes"],
+      message: "Notes require unique paths, selected exhibits and earlier originals.",
+    },
+  );
 
 export type Profile = z.infer<typeof ProfileSchema>;
 

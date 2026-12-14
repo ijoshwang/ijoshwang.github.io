@@ -1,20 +1,11 @@
+import { useReducedMotion } from "../../motion";
 import { useEffect, useState } from "react";
 import { Marks } from "./marks";
 import type { Point, Tool, Vehicle } from "./drawing";
 
 export function useReplay(hasWheels: boolean) {
   const [phase, play] = useState<Tool>();
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const query = matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => {
-      setReduced(query.matches);
-      play(undefined);
-    };
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
+  const reduced = useReducedMotion(() => play(undefined));
   useEffect(() => {
     if (!phase) return undefined;
     const next = phase === "box" && hasWheels ? "wheel" : undefined;

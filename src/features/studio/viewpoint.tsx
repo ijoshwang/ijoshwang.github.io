@@ -1,22 +1,13 @@
-import { createContext, useContext, useRef, useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { crossWindow, prepareCrossing, motionQuery } from "./scene-crossing";
+import { crossWindow, prepareCrossing } from "./scene-crossing";
+import { useReducedMotion } from "../motion";
 import styles from "./viewpoint.module.css";
 
 export type Side = "inside" | "outside";
 
-function watchMotion(change: () => void) {
-  const preference = matchMedia(motionQuery);
-  preference.addEventListener("change", change);
-  return () => preference.removeEventListener("change", change);
-}
-
 export function useViewpoint(onPositionRestored: () => void) {
-  const reduced = useSyncExternalStore(
-    watchMotion,
-    () => matchMedia(motionQuery).matches,
-    () => true,
-  );
+  const reduced = useReducedMotion();
   const crossingClip = useRef<HTMLVideoElement>(null);
   const [crossing, setCrossing] = useState(false);
   const [paused, setPaused] = useState(false);

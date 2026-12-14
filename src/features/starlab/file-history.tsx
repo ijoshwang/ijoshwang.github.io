@@ -1,4 +1,5 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
+import { exampleFiles } from "./starlab-view-model";
 import { GitBranch, X } from "lucide-react";
 import { useDetailHash } from "../use-detail-hash";
 import type { Profile } from "@/domain/profile-schema";
@@ -6,73 +7,18 @@ import { ClayIcon, fileSprite } from "./starlab-art";
 import styles from "./file-history.module.css";
 
 type StarLab = Profile["starlab"];
-interface ReturnPoint {
-  top: number;
-  width: number;
-  height: number;
-}
 
 export function FileHistory({ starlab }: { starlab: StarLab }) {
-  const opener = useRef<HTMLButtonElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const origin = useRef<ReturnPoint | null>(null);
-  const examples = useMemo(
-    () =>
-      starlab.workspaces.flatMap((workspace) =>
-        workspace.examples.map((file) => ({
-          ...file,
-          hash: "#example-" + file.path.replace(".md", "").replace("/", "-"),
-        })),
-      ),
-    [starlab],
-  );
+  const examples = useMemo(() => exampleFiles(starlab), [starlab]);
   const [currentHash, select] = useState("");
   const file = examples.find((item) => item.hash === currentHash);
 
-  useDetailHash(select);
-
-  useLayoutEffect(() => {
-    const panel = dialog.current!;
-    if (file) {
-      if (!panel.open) {
-        origin.current = window.history.state?.exampleReturn ?? null;
-        if (!origin.current) {
-          document.getElementById("architecture")?.scrollIntoView({ behavior: "instant" });
-        }
-        panel.showModal();
-        panel.scrollTop = 0;
-      }
-      return undefined;
-    }
-    if (!panel.open) return undefined;
-    panel.close();
-    // Wait for native history restoration before returning to the exact control.
-    const frame = requestAnimationFrame(() => {
-      const point = origin.current;
-      if (point && innerWidth === point.width && innerHeight === point.height) {
-        window.scrollTo({ top: point.top, behavior: "instant" });
-      } else {
-        document.getElementById("architecture")?.scrollIntoView({ behavior: "instant" });
-      }
-      opener.current?.focus({ preventScroll: true });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [file]);
-
-  function inspect() {
-    const exampleReturn = { top: scrollY, width: innerWidth, height: innerHeight };
-    const first = examples[0]!;
-    window.history.pushState({ exampleReturn }, "", first.hash);
-    select(first.hash);
-  }
-  function dismiss() {
-    if (window.history.state?.exampleReturn) {
-      window.history.back();
-    } else {
-      window.history.replaceState(window.history.state, "", "#starlab");
-      select("");
-    }
-  }
+  const { open, browse, dismiss, handlers } = useDetailHash({
+    select,
+    opener: file && "inspect-files",
+    fallback: "#starlab",
+    anchor: "architecture",
+  });
 
   return (
     <>
@@ -80,9 +26,9 @@ export function FileHistory({ starlab }: { starlab: StarLab }) {
         <button
           type="button"
           className={styles.opener}
-          ref={opener}
+          id="inspect-files"
           aria-haspopup="dialog"
-          onClick={inspect}
+          onClick={(event) => open(examples[0]!.hash, event.currentTarget)}
         >
           {starlab.coreTitle}
           <small>
@@ -91,25 +37,10 @@ export function FileHistory({ starlab }: { starlab: StarLab }) {
         </button>
       </h4>
       <dialog
-        ref={dialog}
+        {...handlers}
         className={styles.history}
         aria-labelledby={file && "history-title"}
         aria-describedby={file && "history-label"}
-        onKeyDown={(event) => {
-          // Some browsers hand Tab to their toolbar at either end of a modal.
-          if (event.key !== "Tab") return;
-          const buttons = event.currentTarget.querySelectorAll("button");
-          const first = buttons[0],
-            last = buttons[buttons.length - 1];
-          if (event.target === (event.shiftKey ? first : last)) {
-            event.preventDefault();
-            (event.shiftKey ? last : first)?.focus();
-          }
-        }}
-        onCancel={(event) => {
-          event.preventDefault();
-          dismiss();
-        }}
         onClick={(event) => {
           if (event.target === event.currentTarget) dismiss();
         }}
@@ -132,10 +63,7 @@ export function FileHistory({ starlab }: { starlab: StarLab }) {
                     key={hash}
                     type="button"
                     aria-pressed={file.hash === hash}
-                    onClick={() => {
-                      window.history.replaceState(window.history.state, "", hash);
-                      select(hash);
-                    }}
+                    onClick={() => browse(hash)}
                   >
                     <ClayIcon index={fileSprite(kind)} className={styles.icon} />
                     <span>

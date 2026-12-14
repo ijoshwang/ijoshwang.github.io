@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { annotationPhotos } from "@/domain/annotation";
+import { samplePhotos, type ProjectItem } from "@/domain/profile-schema";
 import { grips, viewBox, labelOrigin, samples, type Vehicle } from "./drawing";
 import "./annotation.css";
 
@@ -45,12 +45,13 @@ export function Marks({ vehicles }: { vehicles: Vehicle[] }) {
   );
 }
 
-export function AnnotationPreview() {
+export function AnnotationPreview({ project }: { project: ProjectItem }) {
+  const photos = samplePhotos(project);
   const [failed, setFailed] = useState(false);
   if (failed) return <div className="work-art work-unavailable">Preview unavailable</div>;
   return (
     <div className="work-art draw-cover" aria-hidden="true">
-      {annotationPhotos.slice(0, 3).map(({ id, thumbnail }, index) => {
+      {photos.slice(0, 3).map(({ id, thumbnail }, index) => {
         const vehicle = samples[id];
         return (
           <div key={id}>

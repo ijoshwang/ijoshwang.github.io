@@ -9,6 +9,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { plainClick } from "../use-detail-hash";
+import { exampleFiles } from "../starlab/starlab-view-model";
+import type { Profile } from "@/domain/profile-schema";
 import {
   buildSectionHashUrl,
   findPortrait,
@@ -29,7 +32,7 @@ function replaceSection(section: SectionId) {
 export function useSectionNavigation(
   enabled: boolean,
   items: readonly NavItem[],
-  gallery: readonly string[],
+  profile: Profile,
 ) {
   const [active, setActive] = useState<SectionId>("top");
   const [scrolled, setScrolled] = useState(false);
@@ -79,14 +82,16 @@ export function useSectionNavigation(
   useEffect(() => {
     if (!enabled) return undefined;
 
+    const detailHashes = new Set([
+      ...profile.gallery.map((slug) => "#" + slug),
+      ...exampleFiles(profile.starlab).map(({ hash }) => hash),
+    ]);
+
     function followHash(event?: HashChangeEvent) {
       if (document.querySelector("dialog[open]")) return;
       const previous = event && new URL(event.oldURL).hash;
       const returningFromDialog =
-        previous &&
-        (findPortrait(previous) ||
-          gallery.includes(previous.slice(1)) ||
-          previous.startsWith("#example-"));
+        previous && (findPortrait(previous) || detailHashes.has(previous));
       // The diagram anchor moves during layout. Land on its final position and
       // keep the specific link until the reader scrolls on.
       if (location.hash === "#day" || location.hash === "#architecture") {
@@ -154,7 +159,7 @@ export function useSectionNavigation(
       cancelAnimationFrame(initialFrame);
       cancelAnimationFrame(frame);
     };
-  }, [enabled, items, gallery, navigateToSection, markLanding]);
+  }, [enabled, items, profile, navigateToSection, markLanding]);
 
   return {
     activeNav: enabled ? resolveNavForSection(active) : null,
@@ -185,8 +190,7 @@ export function SectionLink({ section, className, active, onSelect, children }: 
       className={className}
       aria-current={active ? "location" : undefined}
       onClick={(event) => {
-        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)
-          return;
+        if (!plainClick(event)) return;
         onSelect?.();
         if (navigate) {
           event.preventDefault();

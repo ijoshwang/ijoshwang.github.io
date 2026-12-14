@@ -1,16 +1,14 @@
 import { useRef, useState } from "react";
-import { launchCaptures as pages } from "@/domain/smartisan";
-
-export type LaunchPage = (typeof pages)[number];
-export const firstPage = pages[2];
+import type { LaunchPage } from "@/domain/profile-schema";
 
 interface CapturesProps {
+  pages: LaunchPage[];
   page: LaunchPage;
   change: (page: LaunchPage) => void;
   onError: () => void;
 }
 
-export function Captures({ page, change, onError }: CapturesProps) {
+export function Captures({ pages, page, change, onError }: CapturesProps) {
   const choices = useRef<HTMLDivElement>(null);
   const [missing, setMissing] = useState<LaunchPage[]>([]);
   const available = pages.filter((item) => !missing.includes(item));

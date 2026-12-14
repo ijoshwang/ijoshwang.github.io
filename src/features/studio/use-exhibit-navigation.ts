@@ -1,13 +1,7 @@
 import { useLayoutEffect, useRef, useReducer, type MouseEvent } from "react";
-import { useDetailHash } from "../use-detail-hash";
+import { plainClick, useDetailHash } from "../use-detail-hash";
 import type { Exhibit } from "@/domain/profile-schema";
 import { findExhibit } from "./studio-view-model";
-
-interface ReturnPoint {
-  slug: string;
-  top: number;
-  width: number;
-}
 
 interface GalleryVisit {
   current?: Exhibit;
@@ -21,74 +15,40 @@ function visit(state: GalleryVisit, current: Exhibit | undefined): GalleryVisit 
   return { current, visited };
 }
 
-// Only entering from a card pushes an entry. Browsing projects replaces it,
-// so Back and Forward always travel between the opener and the last exhibit.
 export function useExhibitNavigation(projects: readonly Exhibit[]) {
-  const dialog = useRef<HTMLDialogElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const [{ current, visited }, select] = useReducer(visit, { visited: [] });
-  const opener = useRef<ReturnPoint | null>(null);
-
-  useDetailHash((hash) => select(findExhibit(projects, hash)));
+  const detail = useDetailHash({
+    select: (hash) => select(findExhibit(projects, hash)),
+    opener: current && "card-" + current.slug,
+    fallback: "#work",
+  });
 
   useLayoutEffect(() => {
-    const panel = dialog.current;
-    if (!panel) return undefined;
-    if (current) {
-      if (!panel.open) {
-        opener.current = window.history.state?.galleryReturn ?? {
-          slug: current.slug,
-          top: 0,
-          width: 0,
-        };
-        panel.showModal();
-      }
-      content.current?.scrollTo({ top: 0, behavior: "instant" });
-      const oldTitle = document.title;
-      document.title = `${current.name} · Selected work · ${oldTitle}`;
-      return () => {
-        document.title = oldTitle;
-      };
-    }
-    if (!panel.open) return undefined;
-    panel.close();
-    const point = opener.current;
-    if (!point) return undefined;
-    // The browser can restore an anchor after popstate. Restore the exact
-    // offset on the next frame, or center the card after a viewport change.
-    const frame = requestAnimationFrame(() => {
-      const card = document.getElementById(`card-${point.slug}`);
-      if (point.width === window.innerWidth) {
-        window.scrollTo({ top: point.top, behavior: "instant" });
-      } else {
-        card?.scrollIntoView({ block: "center", behavior: "instant" });
-      }
-      card?.focus({ preventScroll: true });
-    });
-    return () => cancelAnimationFrame(frame);
+    if (!current) return undefined;
+    content.current?.scrollTo({ top: 0, behavior: "instant" });
+    const oldTitle = document.title;
+    document.title = `${current.name} · Selected work · ${oldTitle}`;
+    return () => {
+      document.title = oldTitle;
+    };
   }, [current]);
 
-  function open(event: MouseEvent<HTMLAnchorElement>, project: Exhibit) {
-    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  function open(event: MouseEvent<HTMLAnchorElement>) {
+    if (!plainClick(event)) return;
     event.preventDefault();
-    const galleryReturn = { slug: project.slug, top: window.scrollY, width: window.innerWidth };
-    window.history.pushState({ galleryReturn }, "", event.currentTarget.hash);
-    select(project);
+    detail.open(event.currentTarget.hash, event.currentTarget);
   }
-
   function browse(project: Exhibit) {
-    window.history.replaceState(window.history.state, "", `#${project.slug}`);
-    select(project);
+    detail.browse("#" + project.slug);
   }
-
-  function dismiss() {
-    if (window.history.state?.galleryReturn) {
-      window.history.back();
-    } else {
-      window.history.replaceState(null, "", "#work");
-      select(undefined);
-    }
-  }
-
-  return { dialog, content, current, visited, open, browse, dismiss };
+  return {
+    handlers: detail.handlers,
+    content,
+    current,
+    visited,
+    open,
+    browse,
+    dismiss: detail.dismiss,
+  };
 }

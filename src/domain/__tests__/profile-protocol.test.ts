@@ -276,6 +276,15 @@ describe("profile protocol and privacy boundaries", () => {
     for (const output of [llms, JSON.stringify(launch)]) {
       expect(output).toContain("I led the frontend team that made these launches interactive.");
       expect(output).toContain("The music never shipped.");
+      for (const credit of [
+        "Alexander Holm",
+        "Salamander Grand Piano",
+        "CC BY 3.0",
+        "https://github.com/Tonejs/audio/tree/master/salamander",
+        "https://creativecommons.org/licenses/by/3.0/",
+        "transposed, shaped and mixed in the browser",
+      ])
+        expect(output).toContain(credit);
       expect(output).not.toMatch(/https?:\/\/[^/]*smartisan\./i);
     }
   });
@@ -293,6 +302,18 @@ describe("profile protocol and privacy boundaries", () => {
       expect(output).toMatch(/four desktop captures/i);
       expect(output).toMatch(/controls (here )?are new/i);
     }
+  });
+
+  it("rejects missing piano credits and galleries with the wrong media type", () => {
+    const profile = structuredClone(PROFILE);
+    const phone = profile.projects.find(({ slug }) => slug === "phone-launch")!.media!;
+    const photos = profile.projects.find(({ slug }) => slug === "ai-annotation")!.media!;
+    const piano = phone.piano;
+    delete phone.piano;
+    expect(ProfileSchema.safeParse(profile).success).toBe(false);
+    phone.piano = piano;
+    [phone.gallery, photos.gallery] = [photos.gallery, phone.gallery];
+    expect(ProfileSchema.safeParse(profile).success).toBe(false);
   });
 
   it("publishes all four local Smartisan captures and four credited sample photos", () => {

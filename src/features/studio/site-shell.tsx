@@ -40,7 +40,7 @@ export function SiteShell({ profile, llmsTxt, profileJson, children }: SiteShell
   const { activeNav, scrolled, navigateToSection, markLanding } = useSectionNavigation(
     home,
     items,
-    profile.gallery,
+    profile,
   );
   // Read the query once in the hydrated shell, including on secondary pages.
   if (agent) params.delete("surface", "agent");

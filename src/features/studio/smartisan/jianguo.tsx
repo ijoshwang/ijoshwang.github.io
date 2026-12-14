@@ -7,6 +7,7 @@ import {
   type PointerEvent,
 } from "react";
 import { Play, Square, Volume2, VolumeX } from "lucide-react";
+import { crest, glideTo, startSweep } from "./wave";
 import { openPiano } from "./piano";
 import "./jianguo.css";
 
@@ -32,7 +33,7 @@ interface JianguoProps {
   onAudioError: () => void;
 }
 
-export function Jianguo({ onError, pianoUnavailable, onAudioError }: JianguoProps) {
+function useJianguo({ pianoUnavailable, onAudioError }: JianguoProps) {
   const [active, setActive] = useState<number | null>(null);
   const covers = useRef<(HTMLSpanElement | null)[]>([]);
   // One crest lifts the seven backs together. A camera near the pointer
@@ -40,15 +41,13 @@ export function Jianguo({ onError, pianoUnavailable, onAudioError }: JianguoProp
   function aim(x: number) {
     setActive(Math.floor(x));
     covers.current.forEach((back, i) => {
-      const distance = Math.min(1, Math.abs(i + 0.5 - x) / 5);
-      const rise = 6.58 + 30.08 * (1 - Math.cos(distance * Math.PI));
-      back?.style.setProperty("--crest", rise + "%");
+      back?.style.setProperty("--crest", crest(x, i) + "%");
     });
   }
   const piano = useRef<ReturnType<typeof openPiano> | null>(null);
   const [enabled, setEnabled] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const sweep = useRef({ previous: -1, direction: 0, at: 0 });
+  const sweep = useRef(startSweep(-1, 0));
   const touch = useRef<{ key: number; x: number; y: number } | null>(null);
   const release = useRef<number | undefined>(undefined);
   function releaseSoon() {
@@ -59,7 +58,7 @@ export function Jianguo({ onError, pianoUnavailable, onAudioError }: JianguoProp
   function rest() {
     clearTimeout(release.current);
     setActive(null);
-    sweep.current.previous = -1;
+    sweep.current = startSweep(-1, 0);
   }
   function finish() {
     setPlaying(false);
@@ -99,11 +98,7 @@ export function Jianguo({ onError, pianoUnavailable, onAudioError }: JianguoProp
   function press(i: number, at: number) {
     clearTimeout(release.current);
     if (playing) stop();
-    sweep.current = {
-      previous: i,
-      direction: i === 0 ? 1 : i === 6 ? -1 : 0,
-      at,
-    };
+    sweep.current = startSweep(i, at);
     aim(i + 0.5);
     activate()?.strike(i);
   }
@@ -125,25 +120,10 @@ export function Jianguo({ onError, pianoUnavailable, onAudioError }: JianguoProp
     const { left, width } = event.currentTarget.getBoundingClientRect();
     const x = Math.max(0, Math.min(6.9999, (7 * (event.clientX - left)) / width));
     aim(x);
-    const i = Math.floor(x);
-    const { previous, direction, at } = sweep.current;
-    if (i === previous) return;
-    const now = event.timeStamp;
-    const start = previous === -1 || now - at > 750;
-    const step = Math.sign(i - previous);
-    // Fast swipes can skip several keys between pointer events.
-    const count = start ? 1 : Math.abs(i - previous);
-    for (let j = 0; j < count; j++) {
-      const key = start ? i : previous + (j + 1) * step;
-      piano.current?.strike(key, j * 0.033, true);
-    }
-    const forward = !start && direction === step;
-    sweep.current = {
-      previous: i,
-      direction: i === 0 ? 1 : i === 6 ? -1 : forward ? step : 0,
-      at: now,
-    };
-    if (piano.current && forward && (i === 0 || i === 6)) melody(0.25 + count * 0.033);
+    const result = glideTo(sweep.current, Math.floor(x), event.timeStamp);
+    sweep.current = result.sweep;
+    result.keys.forEach((key, j) => piano.current?.strike(key, j * 0.033, true));
+    if (piano.current && result.complete) melody(0.25 + result.keys.length * 0.033);
   }
   const keyboard = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.repeat)
@@ -178,6 +158,68 @@ export function Jianguo({ onError, pianoUnavailable, onAudioError }: JianguoProp
       leave();
     };
   }, []);
+  function tap(i: number, time: number) {
+    press(i, time);
+    releaseSoon();
+  }
+  function startNote(event: PointerEvent<HTMLButtonElement>, i: number) {
+    if (event.button !== 0 || !event.isPrimary) return;
+    if (event.pointerType === "touch")
+      touch.current = { key: i, x: event.clientX, y: event.clientY };
+    else press(i, event.timeStamp);
+  }
+  function bindCover(i: number, back: HTMLSpanElement | null) {
+    covers.current[i] = back;
+  }
+  return {
+    active,
+    enabled,
+    playing,
+    bindCover,
+    startNote,
+    tap,
+    gestures: {
+      onPointerDown(event: PointerEvent<HTMLDivElement>) {
+        if (event.button === 0 && event.isPrimary)
+          event.currentTarget.setPointerCapture(event.pointerId);
+      },
+      onPointerMove: glide,
+      onPointerLeave(event: PointerEvent<HTMLDivElement>) {
+        if (!playing && event.pointerType === "mouse") rest();
+      },
+      onPointerUp(event: PointerEvent<HTMLDivElement>) {
+        if (!event.isPrimary) return;
+        const start = touch.current;
+        touch.current = null;
+        if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 8) {
+          tap(start.key, event.timeStamp);
+        } else if (!playing && event.pointerType !== "mouse") releaseSoon();
+      },
+      onPointerCancel(event: PointerEvent<HTMLDivElement>) {
+        if (!event.isPrimary) return;
+        touch.current = null;
+        if (!playing) rest();
+      },
+    },
+
+    togglePiano: () => (enabled ? mute() : activate()?.strike(1)),
+    toggleMelody: () => (playing ? stop() : melody()),
+  };
+}
+
+export function Jianguo(props: JianguoProps) {
+  const { pianoUnavailable, onError } = props;
+  const {
+    active,
+    enabled,
+    playing,
+    bindCover,
+    startNote,
+    tap,
+    gestures,
+    togglePiano,
+    toggleMelody,
+  } = useJianguo(props);
   return (
     <div className="jianguo">
       <div className="jg-stage">
@@ -193,52 +235,21 @@ export function Jianguo({ onError, pianoUnavailable, onAudioError }: JianguoProp
               : "Seven Jianguo phones. Play with 1 through 7 or A S D F G H J."
           }
           data-rest={active === null}
-          onPointerDown={(event) => {
-            if (event.button === 0 && event.isPrimary)
-              event.currentTarget.setPointerCapture(event.pointerId);
-          }}
-          onPointerMove={glide}
-          onPointerLeave={(event) => {
-            if (!playing && event.pointerType === "mouse") rest();
-          }}
-          onPointerUp={(event) => {
-            if (!event.isPrimary) return;
-            const tap = touch.current;
-            touch.current = null;
-            if (tap && Math.hypot(event.clientX - tap.x, event.clientY - tap.y) < 8) {
-              press(tap.key, event.timeStamp);
-              releaseSoon();
-            } else if (!playing && event.pointerType !== "mouse") releaseSoon();
-          }}
-          onPointerCancel={(event) => {
-            if (!event.isPrimary) return;
-            touch.current = null;
-            if (!playing) rest();
-          }}
+          {...gestures}
         >
           {phones.map((phone, i) => (
             <button
               key={phone.note}
               type="button"
-              onPointerDown={(event) => {
-                if (event.button !== 0 || !event.isPrimary) return;
-                if (event.pointerType === "touch") {
-                  touch.current = { key: i, x: event.clientX, y: event.clientY };
-                } else press(i, event.timeStamp);
-              }}
+              onPointerDown={(event) => startNote(event, i)}
               onClick={(event) => {
-                if (event.detail === 0) {
-                  press(i, event.timeStamp);
-                  releaseSoon();
-                }
+                if (event.detail === 0) tap(i, event.timeStamp);
               }}
               aria-label={phone.color + ", " + phone.note}
               aria-keyshortcuts={i + 1 + " " + "ASDFGHJ"[i]}
             >
               <span
-                ref={(back) => {
-                  covers.current[i] = back;
-                }}
+                ref={(back) => bindCover(i, back)}
                 className="jg-back"
                 data-active={active === i}
                 style={phoneStyle(phone)}
@@ -261,14 +272,7 @@ export function Jianguo({ onError, pianoUnavailable, onAudioError }: JianguoProp
         </p>
       ) : (
         <div className="jg-controls">
-          <button
-            type="button"
-            aria-pressed={enabled}
-            onClick={() => {
-              if (enabled) mute();
-              else activate()?.strike(1);
-            }}
-          >
+          <button type="button" aria-pressed={enabled} onClick={togglePiano}>
             {enabled ? <Volume2 size={18} aria-hidden /> : <VolumeX size={18} aria-hidden />} Piano{" "}
             {enabled ? "on" : "off"}
           </button>
@@ -277,7 +281,7 @@ export function Jianguo({ onError, pianoUnavailable, onAudioError }: JianguoProp
               <i key={phone.note} style={phoneStyle(phone)} data-active={active === i} />
             ))}
           </div>
-          <button type="button" onClick={() => (playing ? stop() : melody())}>
+          <button type="button" onClick={toggleMelody}>
             {playing ? <Square size={18} aria-hidden /> : <Play size={18} aria-hidden />}{" "}
             {playing ? "Stop" : "Play"} melody
           </button>

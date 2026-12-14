@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { galleryProjects, type Profile } from "@/domain/profile-schema";
 import { StarLabStage } from "@/features/starlab/starlab-stage";
+import { newestFirst } from "./studio-view-model";
 import { StudioScene } from "./studio-scene";
 import { WorkGallery } from "./work-gallery";
 import { SectionLink } from "./section-navigation";
@@ -18,10 +19,7 @@ interface OverviewViewProps {
 export function OverviewView({ profile }: OverviewViewProps) {
   const { selected } = useMemo(() => galleryProjects(profile), [profile]);
 
-  const notes = useMemo(
-    () => profile.notes.toSorted((a, b) => b.publishedOn.localeCompare(a.publishedOn)),
-    [profile.notes],
-  );
+  const notes = useMemo(() => newestFirst(profile.notes), [profile.notes]);
   return (
     <>
       <StudioScene identity={profile.identity} agents={profile.starlab.agentChips} />

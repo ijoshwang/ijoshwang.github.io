@@ -15,7 +15,7 @@ Use a real capture for a shipped interface. When a design decision is easier to 
 
 Run `pnpm test:browser` after `pnpm check`. The browser checks use installed Chrome and a temporary Python 3 server for `out/`. To use an existing local static server, set `BASE_URL` to its origin. For a Playwright-managed Chromium installation, set `PLAYWRIGHT_CHANNEL=chromium`.
 
-The checks include touch emulation, reduced motion, double text size, delayed and blocked artwork, and the two public profile formats. They run separately from the Pages build.
+The checks include touch emulation, reduced motion, double text size, delayed and blocked artwork, and the two public profile formats. They run separately from the Pages build. The Notes tests build separate copies under Playwright’s output directory with one, two and three sample articles. The browser loads those copies only during the corresponding tests. The public export stays unchanged.
 
 ## Shared artwork
 

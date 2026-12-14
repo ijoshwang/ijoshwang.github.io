@@ -1,5 +1,13 @@
-import { galleryProjects, type Profile } from "./profile-schema";
+import { galleryProjects, type Profile, type ProjectMedia } from "./profile-schema";
 import { notePath, WORK_SECTION_LABEL } from "./site-config";
+
+function pianoCredit(piano: ProjectMedia["piano"]) {
+  if (!piano) return [];
+  const { credit, name, source, license, licenseUrl, modifications } = piano;
+  return [
+    `- Piano samples by ${credit}, [${name}](${source}) ([${license}](${licenseUrl})), ${modifications}.`,
+  ];
+}
 
 export function formatLlmsTxt(profile: Profile): string {
   const { identity, starlab, designNotes } = profile;
@@ -79,6 +87,7 @@ export function formatLlmsTxt(profile: Profile): string {
         ? `${project.metricCaption} · ${project.metricBadge}`
         : project.metricBadge,
       ...(project.highlights ?? []).map((highlight) => `- ${highlight}`),
+      ...pianoCredit(project.media?.piano),
       ...project.links.map((link) => `- [${link.label}](${link.href})`),
       "",
     ]),

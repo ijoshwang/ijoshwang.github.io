@@ -14,7 +14,7 @@ The visit opens with Josh, his role, location and current experiment. Inside and
 
 Inside opens in a warm clay studio with rounded Fraunces lettering. From the agents’ perspective, Josh helps build their shared workspace. Outside uses a painted landscape, blue tones and Outfit. From Josh’s perspective, the same agents help him search, remember and spot ideas. The Work grid stays in the studio style.
 
-Visitors can use the header, window or outdoor star to change views in place. Keep the text selectable above the artwork and allow a natural scroll to StarLab. Each character opens a comparison of both portraits. The green sphere builds steps and looks for clues, the purple cube sorts files and carries notes, and the orange triangle connects the sun and the star. These roles are illustrative.
+Visitors can use the header, window, outdoor star or small arch in either scene to change views in place. Keep the text selectable above the artwork and allow a natural scroll to StarLab. Each character opens a comparison of both portraits. The green sphere builds steps and looks for clues, the purple cube sorts files and carries notes, and the orange triangle connects the sun and the star. These roles are illustrative.
 
 Use responsive stills independently of video. Keep the working image if the other fails. If both fail, show the introduction on its own. Omit controls that depend on a missing image.
 

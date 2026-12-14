@@ -1,8 +1,8 @@
 import { scenes } from "./scene-art";
 import type { Side } from "./viewpoint";
+import { ease, motionPreference } from "../motion";
 import styles from "./studio-scene.module.css";
 
-export const motionQuery = "(prefers-reduced-motion: reduce)";
 const phoneQuery = "(max-width: 760px)";
 
 export function prepareCrossing(clip: HTMLVideoElement, side: Side) {
@@ -17,11 +17,6 @@ export function prepareCrossing(clip: HTMLVideoElement, side: Side) {
 
 function mix(a: number, b: number, t: number) {
   return a + (b - a) * t;
-}
-
-function ease(start: number, end: number, time: number) {
-  const t = Math.max(0, Math.min(1, (time - start) / (end - start)));
-  return t * t * (3 - 2 * t);
 }
 
 // Register the two end poses against the full artwork, including the part
@@ -59,21 +54,21 @@ function camera(home: HTMLElement, clip: HTMLVideoElement, side: Side) {
   home.dataset.side = side;
 
   function move(t: number) {
-    const h = mix(room.height, sky.height, ease(0.17, 0.81, t));
+    const h = mix(room.height, sky.height, ease(t, 0.17, 0.81));
     const wide = Math.max(width / (mobile ? 900 : 1860), h / height);
-    const travel = ease(0.04, 0.365, t);
-    const approach = ease(0.645, 0.887, t);
+    const travel = ease(t, 0.04, 0.365);
+    const approach = ease(t, 0.645, 0.887);
     const position = (key: "x" | "y" | "zoom", middle: number) =>
       mix(mix(room[key], middle, travel), sky[key], approach);
     const x = position("x", width / 2 - (mobile ? 750 : 930) * wide);
     const y = position("y", (h - height * wide) * 0.52);
     clip.style.transform = `translate3d(${x}px,${y}px,0) scale(${position("zoom", wide)})`;
     home.style.height = `${h + 1}px`;
-    intro.style.opacity = String(1 - ease(0.052, 0.218, t) + ease(0.796, 0.96, t));
-    header.style.opacity = String(1 - ease(0.112, 0.252, t) + ease(0.77, 0.948, t));
-    const blend = ease(0.325, 0.55, t);
+    intro.style.opacity = String(1 - ease(t, 0.052, 0.218) + ease(t, 0.796, 0.96));
+    header.style.opacity = String(1 - ease(t, 0.112, 0.252) + ease(t, 0.77, 0.948));
+    const blend = ease(t, 0.325, 0.55);
     home.style.background = `rgb(${mix(255, 179, blend)} ${mix(223, 218, blend)} ${mix(131, 255, blend)})`;
-    const alpha = ease(0.001, 0.039, t) * (1 - ease(0.972, 1, t));
+    const alpha = ease(t, 0.001, 0.039) * (1 - ease(t, 0.972, 1));
     clip.style.opacity = String(alpha);
     frame.style.opacity = alpha > 0.998 ? "0" : "";
   }
@@ -131,7 +126,7 @@ export function crossWindow(
   document.addEventListener("visibilitychange", complete, options);
   window.addEventListener("resize", complete, options);
   window.addEventListener("scroll", complete, options);
-  matchMedia(motionQuery).addEventListener("change", complete, options);
+  motionPreference().addEventListener("change", complete, options);
   window.addEventListener(
     "keydown",
     (event) => {

@@ -19,6 +19,17 @@ export const scenes = {
   },
 } as const;
 
+export function sceneImage(side: Side) {
+  const { width, height, sizes } = scenes[side];
+  return {
+    width,
+    height,
+    sizes,
+    src: `/scene/${side}.webp`,
+    srcSet: `/scene/${side}-small.webp ${width / 2}w, /scene/${side}.webp ${width}w`,
+  };
+}
+
 export type Spot = readonly [x: number, y: number, diameter: number];
 
 export function spot(side: Side, [x, y, diameter]: Spot) {

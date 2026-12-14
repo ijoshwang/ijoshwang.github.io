@@ -1,4 +1,4 @@
-import type { ProjectItem } from "@/domain/profile-schema";
+import type { ProjectItem, Profile, Note } from "@/domain/profile-schema";
 
 export type SurfaceMode = "human" | "agent";
 export type NavSectionId = "starlab" | "work" | "notes" | "about";
@@ -126,4 +126,20 @@ export function isChristmasVisit(arrival: Date): boolean {
   const month = Number(calendar.find((part) => part.type === "month")?.value);
   const day = Number(calendar.find((part) => part.type === "day")?.value);
   return month === 12 && day >= 18 && day <= 26;
+}
+
+export function newestFirst(notes: readonly Note[]) {
+  return notes.toSorted((a, b) => b.publishedOn.localeCompare(a.publishedOn));
+}
+
+export function notesFor(notes: readonly Note[], exhibit?: string) {
+  return notes.filter((note) => note.exhibit === exhibit);
+}
+
+export function articleLinks(profile: Profile, note: Note) {
+  const exhibit = profile.projects.find(({ slug }) => slug === note.exhibit);
+  const related = profile.notes.filter(
+    ({ slug, followUpTo }) => slug === note.followUpTo || followUpTo === note.slug,
+  );
+  return { exhibit, related };
 }

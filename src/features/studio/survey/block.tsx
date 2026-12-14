@@ -1,7 +1,14 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Plus, X } from "lucide-react";
-import { answer, changeType, newQuestion, sampleQuestion } from "./question";
+import {
+  pastedOptions,
+  replaceOptions,
+  answer,
+  changeType,
+  newQuestion,
+  sampleQuestion,
+} from "./question";
 
 function plainKey(event: KeyboardEvent<HTMLInputElement>) {
   return (
@@ -30,22 +37,12 @@ export function Block({ number, sample, grip, controls, announce }: BlockProps) 
   const { options } = question;
 
   function editOptions(index: number, remove: number, lines: string[]) {
-    const inserted = lines
-      .slice(0, 1000 - options.length + remove)
-      .map((line) => ({ id: nextId.current++, label: line.slice(0, 160) }));
-    if (lines.length && !inserted.length) return announce("The question is full");
-    const updated = options.slice();
-    const removed = updated.splice(index, remove, ...inserted);
-    const selected = question.selected.filter((id) => !removed.some((option) => option.id === id));
-    flushSync(() => setQuestion({ ...question, options: updated, selected }));
-    fields.current[Math.max(0, index + inserted.length - 1)]?.focus();
-    announce(
-      inserted.length === 0
-        ? "Option removed"
-        : inserted.length === 1
-          ? "Option added"
-          : `${inserted.length} options added`,
-    );
+    const result = replaceOptions(question, index, remove, lines, nextId.current);
+    if (!result) return announce("The question is full");
+    nextId.current = result.nextId;
+    flushSync(() => setQuestion(result.question));
+    fields.current[result.focus]?.focus();
+    announce(result.message);
   }
 
   return (
@@ -111,11 +108,7 @@ export function Block({ number, sample, grip, controls, announce }: BlockProps) 
               })
             }
             onPaste={(event) => {
-              const lines = event.clipboardData
-                .getData("text/plain")
-                .split(/\r?\n/)
-                .map((line) => line.replace("☐", "").trim())
-                .filter(Boolean);
+              const lines = pastedOptions(event.clipboardData.getData("text/plain"));
               if (lines.length < 2) return;
               event.preventDefault();
               if (option.label.trim()) editOptions(index + 1, 0, lines);

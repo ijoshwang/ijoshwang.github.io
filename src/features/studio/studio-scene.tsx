@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import type { Profile } from "@/domain/profile-schema";
-import { scenes, spot } from "./scene-art";
-import { Portraits } from "./portraits";
+import { sceneImage, scenes, spot } from "./scene-art";
+import { usePortraits } from "./portraits";
 import { useStudioView, type Side } from "./viewpoint";
 import styles from "./studio-scene.module.css";
 
@@ -76,6 +76,7 @@ export function StudioScene({
     side,
     !reduced && !paused && !crossing && !failed[side],
   );
+  const { targets, comparison } = usePortraits(agents);
   const motionLabel = paused ? "Resume scene animation" : "Pause scene animation";
   const [opening, subject] = identity.heroHeadlineLines;
   return (
@@ -92,7 +93,7 @@ export function StudioScene({
           <div className={styles.role}>
             <span>{identity.role}</span> / <span>{identity.location.split(" / ")[0]}</span>
           </div>
-          <h1 id="opening-title" className={styles.title}>
+          <h1 tabIndex={-1} id="opening-title" className={styles.title}>
             <span>{opening}</span>{" "}
             {subject.endsWith(".") ? (
               <>
@@ -110,17 +111,12 @@ export function StudioScene({
             <div className={styles.art}>
               {(["inside", "outside"] as const).map((view) => {
                 if (failed[view]) return null;
-                const { width, height, alt, sizes } = scenes[view];
                 return (
                   <img
                     key={view}
                     hidden={side !== view}
-                    src={`/scene/${view}.webp`}
-                    srcSet={`/scene/${view}-small.webp ${width / 2}w, /scene/${view}.webp ${width}w`}
-                    sizes={sizes}
-                    alt={alt}
-                    width={width}
-                    height={height}
+                    {...sceneImage(view)}
+                    alt={scenes[view].alt}
                     fetchPriority={view === "inside" ? "high" : "low"}
                     ref={(image) => {
                       if (image?.complete && !image.naturalWidth) fail(view);
@@ -167,13 +163,14 @@ export function StudioScene({
                     aria-label={`${label} through the arch`}
                     {...controls}
                   />
-                  <Portraits side={side} agents={agents} />
+                  {targets}
                 </>
               )}
             </div>
           </div>
         )}
       </div>
+      {comparison}
       <video
         ref={crossingClip}
         className={styles.passage}

@@ -1,42 +1,46 @@
 import { useRef, useState } from "react";
-import type { ProjectItem } from "@/domain/profile-schema";
+import { launchPages, type ProjectItem, type ProjectMedia } from "@/domain/profile-schema";
 import { ShowcaseFrame } from "../showcase-frame";
 import { launchNotes } from "@/domain/smartisan";
-import { Captures, firstPage, type LaunchPage } from "./captures";
-import { M1, lidOn } from "./m1";
+import { Captures } from "./captures";
+import { M1 } from "./m1";
+import { lidOn } from "./box";
 import { T2, leftGrille } from "./t2";
 import { Jianguo } from "./jianguo";
 import "./launch.css";
 
-function PianoCredits({ playable }: { playable: boolean }) {
+function PianoCredits({
+  playable,
+  piano,
+}: {
+  playable: boolean;
+  piano: NonNullable<ProjectMedia["piano"]>;
+}) {
   return (
     <p className="jg-credits">
-      {playable && "Play with keys 1–7 or A S D F G H J. "}Piano samples by Alexander Holm,{" "}
-      <a
-        href="https://github.com/Tonejs/audio/tree/master/salamander"
-        target="_blank"
-        rel="noreferrer"
-      >
-        Salamander Grand Piano
+      {playable && "Play with keys 1–7 or A S D F G H J. "}Piano samples by {piano.credit},{" "}
+      <a href={piano.source} target="_blank" rel="noreferrer">
+        {piano.name}
       </a>{" "}
       (
-      <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">
-        CC BY 3.0
+      <a href={piano.licenseUrl} target="_blank" rel="noreferrer">
+        {piano.license}
       </a>
-      ), transposed, shaped and mixed in the browser.
+      ), {piano.modifications}.
     </p>
   );
 }
 
 const studies = ["Jianguo", "M1", "T2", "Captures"] as const;
-export function Smartisan({ project }: { project: ProjectItem }) {
+function useLaunchGallery(project: ProjectItem) {
   const choices = useRef<(HTMLButtonElement | null)[]>([]);
   const [study, select] = useState<(typeof studies)[number]>("Jianguo");
   const [unavailable, setUnavailable] = useState(false);
   const [noAudio, setNoAudio] = useState(false);
   const [box, setBox] = useState(lidOn);
   const [lens, setLens] = useState(leftGrille);
-  const [page, setPage] = useState<LaunchPage>(firstPage);
+  const pages = launchPages(project);
+  const [page, setPage] = useState(pages[2]!);
   const current = {
     Jianguo: {
       name: "Jianguo",
@@ -94,26 +98,48 @@ export function Smartisan({ project }: { project: ProjectItem }) {
       select(name);
     }
   }
-  return (
-    <ShowcaseFrame
-      project={{
+  function audioFailed() {
+    restoreFocus();
+    setNoAudio(true);
+  }
+  return {
+    study,
+    choose,
+    bindChoice: (index: number, element: HTMLButtonElement | null) => {
+      choices.current[index] = element;
+    },
+    frame: {
+      project: {
         ...project,
         name: current.name,
         summary: unavailable ? current.fallback : current.guide,
         craftNote: current.craftNote,
         metricBadge: current.metricBadge,
-      }}
-      origin={current.origin}
-      unavailable={unavailable}
-      credits={study === "Jianguo" && <PianoCredits playable={!unavailable && !noAudio} />}
+      },
+      origin: current.origin,
+      unavailable,
+    },
+    credits: { piano: project.media!.piano!, playable: !unavailable && !noAudio },
+    jianguo: { pianoUnavailable: noAudio, onAudioError: audioFailed, onError: failed },
+    m1: { box, change: setBox, onError: failed },
+    t2: { position: lens, change: setLens, onError: failed },
+    captures: { pages, page, change: setPage, onError: failed },
+  };
+}
+
+export function Smartisan({ project }: { project: ProjectItem }) {
+  const { study, choose, bindChoice, frame, credits, jianguo, m1, t2, captures } =
+    useLaunchGallery(project);
+  return (
+    <ShowcaseFrame
+      {...frame}
+      credits={study === "Jianguo" && <PianoCredits {...credits} />}
       choices={
         <div className="launch-studies" role="group" aria-label="Smartisan launches">
           {studies.map((name, index) => (
             <button
               key={name}
-              ref={(element) => {
-                choices.current[index] = element;
-              }}
+              ref={(element) => bindChoice(index, element)}
               type="button"
               aria-pressed={name === study}
               onClick={() => choose(index)}
@@ -131,19 +157,10 @@ export function Smartisan({ project }: { project: ProjectItem }) {
         </div>
       }
     >
-      {study === "Jianguo" && (
-        <Jianguo
-          pianoUnavailable={noAudio}
-          onAudioError={() => {
-            restoreFocus();
-            setNoAudio(true);
-          }}
-          onError={failed}
-        />
-      )}
-      {study === "M1" && <M1 box={box} change={setBox} onError={failed} />}
-      {study === "T2" && <T2 position={lens} change={setLens} onError={failed} />}
-      {study === "Captures" && <Captures page={page} change={setPage} onError={failed} />}
+      {study === "Jianguo" && <Jianguo {...jianguo} />}
+      {study === "M1" && <M1 {...m1} />}
+      {study === "T2" && <T2 {...t2} />}
+      {study === "Captures" && <Captures {...captures} />}
     </ShowcaseFrame>
   );
 }

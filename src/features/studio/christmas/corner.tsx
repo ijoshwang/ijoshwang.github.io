@@ -43,74 +43,92 @@ function useHint(enabled: boolean) {
   return enabled && show;
 }
 
-type Stage = "waiting" | "playing" | "still" | "done";
-
-// The host can suspend the corner for its menu or future film playback.
+// Remember mute and the first activation for this visit. Interrupting a show
+// unmounts the performance, cancelling its sound and timers before it can resume.
 export default function ChristmasCorner({ suspended }: { suspended: boolean }) {
   const { crossing, paused, reduced } = useStudioView();
   const page = useSyncExternalStore(observeReading, reading);
-  const hidden = suspended || crossing || page === "hidden";
-  const quiet = paused || reduced;
-  const [stage, setStage] = useState<Stage>("waiting");
   const [muted, setMuted] = useState(false);
+  const [seen, setSeen] = useState(false);
+  if (suspended || crossing || page === "hidden") return null;
+  const quiet = paused || reduced;
+  return (
+    <Performance
+      key={quiet ? "still" : "motion"}
+      quiet={quiet}
+      muted={muted}
+      toggleMute={() => setMuted(!muted)}
+      onStart={() => setSeen(true)}
+      allowHint={!seen && !quiet && page === "idle"}
+    />
+  );
+}
+
+interface PerformanceProps {
+  quiet: boolean;
+  muted: boolean;
+  allowHint: boolean;
+  toggleMute: () => void;
+  onStart: () => void;
+}
+
+function usePerformance({ quiet, muted, allowHint, onStart }: PerformanceProps) {
+  const [lit, setLit] = useState(false);
   const [hover, setHover] = useState(false);
   const [focus, setFocus] = useState(false);
-  const lit = stage === "playing" || stage === "still";
+  const playing = lit && !quiet;
   const held = hover || focus;
-  const hint = useHint(stage === "waiting" && !held && !quiet && !hidden && page === "idle");
+  const hint = useHint(allowHint && !held);
   const button = useRef<HTMLButtonElement>(null);
   const stopSound = useRef<(() => void) | undefined>(undefined);
   const fromFlat = useRef(false);
 
   function activate() {
-    if (lit) return setStage("done");
-    if (hidden) return;
-    if (quiet) return setStage("still");
-    if (!muted) stopSound.current = playChime();
+    if (lit) return setLit(false);
+    onStart();
+    if (!quiet && !muted) stopSound.current = playChime();
     fromFlat.current = !held && !hint;
-    setStage("playing");
+    setLit(true);
   }
 
-  // Interrupted performances never resume by themselves.
-  if (hidden) {
-    if (hover) setHover(false);
-    if (focus) setFocus(false);
-    if (lit) setStage("done");
-  } else if (quiet && stage === "playing") setStage("still");
-
   useLayoutEffect(() => {
-    if (stage !== "playing" || muted) return undefined;
+    if (!playing || muted) return undefined;
     return () => {
       stopSound.current?.();
       stopSound.current = undefined;
     };
-  }, [stage, muted]);
+  }, [playing, muted]);
 
   useLayoutEffect(() => {
     const root = button.current;
     if (!root) return undefined;
     if (hint) return liftFold(root);
-    if (stage !== "playing") return undefined;
+    if (!playing) return undefined;
     const cancel = lightTree(root, fromFlat.current);
-    const timer = window.setTimeout(() => setStage("done"), duration);
+    const timer = window.setTimeout(() => setLit(false), duration);
     return () => {
       cancel();
       clearTimeout(timer);
     };
-  }, [stage, hint]);
+  }, [playing, hint]);
 
   useEffect(() => {
     if (!lit) return undefined;
     const dismiss = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setStage("done");
+      if (event.key === "Escape") setLit(false);
     };
     document.addEventListener("keydown", dismiss);
     return () => document.removeEventListener("keydown", dismiss);
   }, [lit]);
 
+  return { lit, held, hint, setHover, setFocus, activate, button };
+}
+
+function Performance(props: PerformanceProps) {
+  const { quiet, muted, toggleMute } = props;
+  const { lit, held, hint, setHover, setFocus, activate, button } = usePerformance(props);
   return (
     <div
-      hidden={hidden}
       className={styles.corner}
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") setHover(true);
@@ -142,7 +160,7 @@ export default function ChristmasCorner({ suspended }: { suspended: boolean }) {
           aria-label="Mute Christmas bells"
           aria-pressed={muted}
           title={muted ? "Unmute Christmas bells" : "Mute Christmas bells"}
-          onClick={() => setMuted(!muted)}
+          onClick={toggleMute}
         >
           {muted ? <VolumeX size={14} aria-hidden /> : <Volume2 size={14} aria-hidden />}
         </button>

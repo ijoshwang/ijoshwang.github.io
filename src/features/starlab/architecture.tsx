@@ -1,12 +1,13 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
+import { plainClick } from "../use-detail-hash";
 import type {
   Profile,
   StarLabAgentChip,
   StarLabAgentId,
   StarLabMoment,
 } from "@/domain/profile-schema";
-import { AgentArt, ClayIcon, coreSprites, fileSprite } from "./starlab-art";
+import { AgentArt, ClayIcon, sprites, fileSprite } from "./starlab-art";
 import { useArchitectureMotion } from "./use-architecture-motion";
 import { FileHistory } from "./file-history";
 import styles from "./architecture.module.css";
@@ -50,7 +51,7 @@ export function Architecture({ starlab, moment, initial, choose, watch }: Archit
           <p>{starlab.beforeSubtitle}</p>
           <div className={styles.questions}>
             <span>{starlab.beforeHumanSummary}</span>
-            <ClayIcon index={0} className={styles.josh} />
+            <ClayIcon index={sprites.josh} className={styles.josh} />
             <span>{starlab.beforeLoadLabel}</span>
           </div>
         </div>
@@ -98,7 +99,7 @@ export function Architecture({ starlab, moment, initial, choose, watch }: Archit
           <div className={styles.machine} data-paused={paused}>
             <div className={styles.rim}>
               <h4>
-                <ClayIcon index={11} className={styles.star} />
+                <ClayIcon index={sprites.star} className={styles.star} />
                 {starlab.osTitle}
               </h4>
               <button
@@ -120,7 +121,7 @@ export function Architecture({ starlab, moment, initial, choose, watch }: Archit
               <div className={styles.plate}>
                 <FileHistory starlab={starlab} />
                 {starlab.corePillars.map(({ id, name, short }) => (
-                  <Part key={id} icon={coreSprites[id]} name={name} short={short} />
+                  <Part key={id} icon={sprites[id]} name={name} short={short} />
                 ))}
               </div>
               <div className={styles.bridge}>
@@ -131,7 +132,7 @@ export function Architecture({ starlab, moment, initial, choose, watch }: Archit
                     <circle r="5" cx="6" cy="8" />
                   </svg>
                 </span>
-                <ClayIcon index={7} className={styles.gears} />
+                <ClayIcon index={sprites.gears} className={styles.gears} />
                 <span>
                   Approved
                   <svg viewBox="0 0 94 16" aria-hidden="true">
@@ -146,12 +147,7 @@ export function Architecture({ starlab, moment, initial, choose, watch }: Archit
                   <small>{starlab.loopSubtitle}</small>
                 </h4>
                 {starlab.loopStages.map(({ id, name, short }) => (
-                  <Part
-                    key={id}
-                    icon={{ schedules: 8, evals: 9, validation: 10 }[id]}
-                    name={name}
-                    short={short}
-                  />
+                  <Part key={id} icon={sprites[id]} name={name} short={short} />
                 ))}
               </div>
             </div>
@@ -162,8 +158,7 @@ export function Architecture({ starlab, moment, initial, choose, watch }: Archit
           <a
             href="#day"
             onClick={(event) => {
-              if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-                return;
+              if (!plainClick(event)) return;
               event.preventDefault();
               watch();
             }}
