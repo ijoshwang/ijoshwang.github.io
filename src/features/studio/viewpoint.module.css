@@ -1,0 +1,36 @@
+.switcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font: 650 0.875rem/1.15 var(--sans);
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+  border-radius: 30px;
+}
+.switcher svg {
+  width: 48px;
+  height: auto;
+  border-radius: 100px;
+  box-shadow:
+    0 0 0 1px rgb(24 32 53 / 19%),
+    0 2px 4px rgb(19 46 67 / 9%);
+  transition: transform 220ms ease;
+}
+.switcher:is(:hover, :focus-visible) svg {
+  transform: translateY(-2px) rotate(-5deg);
+}
+@container (width <= max(760px, 40rem)) {
+  .switcher {
+    gap: 5px;
+    font-size: 0.8125rem;
+  }
+  .switcher svg {
+    width: 44px;
+  }
+}
+@container (width <= 29.0625rem) {
+  .switcher span {
+    display: none;
+  }
+}

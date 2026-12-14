@@ -1,0 +1,165 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Profile } from "@/domain/profile-schema";
+import { detectImageError } from "../dom";
+import { sceneImage, scenes, spot } from "./scene-art";
+import { usePortraits } from "./portraits";
+import { useStudioView, type Side } from "./use-viewpoint";
+import styles from "./studio-scene.module.css";
+
+// The still remains underneath the clip, including while loading or when autoplay fails.
+function useSceneLoop(side: Side, play: boolean) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [ready, setReady] = useState(false);
+  const attach = useCallback((element: HTMLVideoElement | null) => {
+    video.current = element;
+    setReady(false);
+  }, []);
+  useEffect(() => {
+    const clip = video.current;
+    if (!play || !clip) return undefined;
+    let visible = false;
+    let disposed = false;
+    const update = () => {
+      if (!visible || document.hidden) {
+        clip.pause();
+        return;
+      }
+      if (!clip.src) {
+        const image = clip.parentElement?.querySelector<HTMLImageElement>(
+          ":scope > img:not([hidden])",
+        );
+        if (side === "inside" && image)
+          clip.style.maskImage = `url("${image.currentSrc || image.src}")`;
+        clip.src = `/scene/${side}.mp4`;
+      }
+      clip.play().catch(() => {
+        if (!disposed && visible && !document.hidden) setReady(false);
+      });
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = !!entry?.isIntersecting;
+      update();
+    });
+    observer.observe(clip);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", update);
+      clip.pause();
+    };
+  }, [side, play]);
+  return { video: attach, ready, setReady };
+}
+
+export function StudioScene({
+  identity,
+  agents,
+}: {
+  identity: Profile["identity"];
+  agents: Profile["starlab"]["agentChips"];
+}) {
+  const { side, label, controls, crossing, crossingClip, unavailable, failed, fail, reduced } =
+    useStudioView();
+  const { video, ready, setReady } = useSceneLoop(side, !reduced && !crossing && !failed[side]);
+  const { targets, comparison } = usePortraits(agents);
+  const [opening, subject] = identity.heroHeadlineLines;
+  return (
+    <section
+      id="home"
+      className={styles.home}
+      data-side={side}
+      data-crossing={crossing}
+      data-unavailable={failed[side]}
+      aria-labelledby="opening-title"
+    >
+      <div className={styles.cover}>
+        <div className={styles.intro}>
+          <h1 tabIndex={-1} id="opening-title" className={styles.title}>
+            <span>{opening}</span>{" "}
+            {subject.endsWith(".") ? (
+              <>
+                {subject.slice(0, -1)}
+                <span className={styles.dot}>.</span>
+              </>
+            ) : (
+              subject
+            )}
+          </h1>
+          <p>{identity.heroSubheadline}</p>
+        </div>
+        {!failed[side] && (
+          <div className={styles.frame}>
+            <div className={styles.art}>
+              {(["inside", "outside"] as const).map((view) => {
+                if (failed[view]) return null;
+                return (
+                  <img
+                    key={view}
+                    hidden={side !== view}
+                    {...sceneImage(view)}
+                    alt={scenes[view].alt}
+                    fetchPriority={view === "inside" ? "high" : "low"}
+                    ref={detectImageError(() => fail(view))}
+                    onError={() => fail(view)}
+                  />
+                );
+              })}
+              {!reduced && (
+                <video
+                  key={side + "-motion"}
+                  ref={video}
+                  className={styles.loop}
+                  data-ready={ready}
+                  muted
+                  loop
+                  playsInline
+                  preload="none"
+                  disablePictureInPicture
+                  aria-hidden="true"
+                  onPlaying={() => setReady(true)}
+                  onError={() => setReady(false)}
+                />
+              )}
+              {!unavailable && (
+                <>
+                  <button
+                    className={styles.window}
+                    style={spot(side, scenes[side].sun)}
+                    type="button"
+                    aria-label={
+                      side === "inside"
+                        ? "Follow the agents through the window"
+                        : "Follow the agents back through the star"
+                    }
+                    {...controls}
+                  >
+                    <span>{label}</span>
+                  </button>
+                  <button
+                    className={styles.arch}
+                    style={spot(side, scenes[side].arch)}
+                    type="button"
+                    aria-label={`${label} through the arch`}
+                    {...controls}
+                  />
+                  {targets}
+                </>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+      {comparison}
+      <video
+        ref={crossingClip}
+        className={styles.passage}
+        preload="auto"
+        muted
+        playsInline
+        disablePictureInPicture
+        aria-hidden="true"
+      />
+    </section>
+  );
+}

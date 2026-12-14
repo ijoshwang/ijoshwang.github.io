@@ -1,0 +1,231 @@
+.opener {
+  font: inherit;
+  letter-spacing: inherit;
+}
+.opener small {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.opener:hover {
+  color: var(--accent);
+}
+:global(html):has(.history[open]) {
+  overflow: hidden;
+}
+.history {
+  position: fixed;
+  margin: auto;
+  background: var(--bg);
+  color: var(--ink);
+  border: 0;
+  box-shadow: 0 22px 90px #2f101347;
+  border-radius: 28px;
+  width: min(94vw, 812px);
+  max-height: 90svh;
+  overscroll-behavior: contain;
+  font-size: 1.125rem;
+  scrollbar-width: none;
+  user-select: text;
+}
+.history::backdrop {
+  background: rgb(40 16 37 / 0.459);
+  backdrop-filter: blur(6px);
+}
+.history > div {
+  padding: 0 clamp(21px, 4vw, 36px) clamp(21px, 4vw, 36px);
+}
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 12px;
+  font-size: 1rem;
+  font-weight: 730;
+  letter-spacing: 0.015em;
+  color: var(--accent);
+  background: var(--bg);
+}
+.header span,
+.history code {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.header button {
+  color: var(--ink);
+}
+.header button:hover {
+  background: var(--cover);
+}
+.history h3 {
+  font: 700 2.125rem/1.15 var(--display);
+  text-align: left;
+  letter-spacing: -0.04em;
+  margin-block: 10px;
+}
+.history small,
+.history li p {
+  color: var(--dim);
+}
+.history li p {
+  margin-top: 4px;
+  font-size: 1.0625rem;
+  line-height: 1.38;
+}
+.history small {
+  display: block;
+  font-size: 0.875rem;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: minmax(174px, 36%) minmax(0, 1fr);
+  gap: clamp(14px, 3vw, 30px);
+  margin-block: 16px 13px;
+}
+.index {
+  display: grid;
+  gap: 4px;
+}
+.index button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 5px 9px;
+  text-align: left;
+  font-weight: 690;
+  letter-spacing: -0.02em;
+  font-size: 0.9375rem;
+  border-radius: 12px;
+  line-height: 1.18;
+  background: color-mix(in srgb, var(--nav) 67%, white);
+  border: 1px solid var(--line);
+}
+.history .index button {
+  scroll-margin-top: 62px;
+}
+.icon {
+  width: 34px;
+}
+.index button[aria-pressed="true"] {
+  background: var(--nav);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.index button:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+.index small {
+  font-size: 0.75rem;
+  font-weight: 550;
+  margin-top: 2px;
+}
+.revisions {
+  padding: clamp(16px, 2.4vw, 30px);
+  border-radius: 17px;
+  background: color-mix(in srgb, var(--bg) 30%, white);
+  border: 1px solid var(--line);
+}
+.revisions strong {
+  display: block;
+  color: var(--accent);
+  font-size: 0.875rem;
+  margin-bottom: 5px;
+}
+.revisions h5 {
+  font: 700 1.6875rem/1.2 var(--display);
+  letter-spacing: -0.04em;
+  margin-bottom: 7px;
+}
+.revisions code {
+  color: var(--accent);
+  font: 600 clamp(0.8125rem, 3.4vw, 1rem)/1.5 var(--mono);
+  margin-bottom: 25px;
+  overflow-wrap: anywhere;
+}
+.revisions ol {
+  padding-left: 26px;
+  position: relative;
+}
+.revisions li {
+  position: relative;
+}
+.revisions li:first-child {
+  padding-bottom: 18px;
+}
+.revisions li:first-child::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: -8px;
+  width: 2px;
+  background: var(--line);
+  left: -20px;
+}
+.revisions li::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--dim);
+  left: -25px;
+  top: 8px;
+}
+.revisions li:first-child::after {
+  background: #338058;
+}
+@media (max-width: 630px) {
+  .history > div {
+    padding: 0 17px 17px;
+  }
+  .history,
+  .history li p {
+    font-size: 0.9375rem;
+  }
+  .header {
+    padding-top: 5px;
+    font-size: 0.875rem;
+  }
+  .history h3 {
+    font-size: 1.625rem;
+    margin: 2px 0;
+  }
+  .shelf {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-block: 14px;
+  }
+  .index {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .index button {
+    font-size: clamp(0.6875rem, 3vw, 0.875rem);
+    text-align: center;
+    padding: 5px 2px;
+    justify-content: center;
+  }
+  .index .icon,
+  .index small {
+    display: none;
+  }
+  .revisions {
+    padding: 13px;
+  }
+  .revisions h5 {
+    font-size: 1.3125rem;
+  }
+  .history code {
+    margin-bottom: 12px;
+  }
+  .history small {
+    font-size: 0.75rem;
+  }
+  .revisions li:first-child {
+    padding-bottom: 12px;
+  }
+}

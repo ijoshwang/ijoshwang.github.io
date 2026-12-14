@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useCopyText } from "./use-copy-text";
 import { Check, Copy, FileCode2, FileText } from "lucide-react";
 import { SITE_URL } from "@/domain/site-config";
 
@@ -18,25 +19,19 @@ export function AgentSurface({
   onReturnToHuman,
 }: AgentSurfaceProps) {
   const [format, setFormat] = useState<"llms" | "json">(initialFormat);
-  const [copied, setCopied] = useState(false);
+  const payload = useRef<HTMLElement>(null);
+  const { copy, status, reset } = useCopyText();
 
   const activeContent = format === "llms" ? llmsTxt : profileJson;
   const activeEndpoint = format === "llms" ? "/llms.txt" : "/profile.json";
 
-  const handleCopy = () => {
-    void navigator.clipboard.writeText(activeContent).then(() => {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    });
-  };
-
   return (
     <section
       aria-label="Agent protocol view"
-      className="mx-auto max-w-5xl px-4 pt-10 pb-28 sm:px-8 sm:pt-14"
+      className="mx-auto max-w-5xl pt-10 pb-28 sm:px-8 sm:pt-14"
     >
       <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] pb-8 sm:flex-row sm:items-end">
-        <div className="max-w-[60ch]">
+        <div className="max-w-[60ch] min-w-0 [overflow-wrap:anywhere]">
           <h1 className="font-display text-[clamp(2.25rem,4.5vw,3.5rem)] leading-[1.06] font-semibold tracking-[-0.035em] text-[var(--ink-primary)]">
             Machine-readable profile
           </h1>
@@ -60,13 +55,16 @@ export function AgentSurface({
           <div
             role="tablist"
             aria-label="Protocol format"
-            className="inline-flex items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-0.5"
+            className="inline-flex flex-wrap items-center rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-elevated)] p-0.5"
           >
             <button
               type="button"
               role="tab"
               aria-selected={format === "llms"}
-              onClick={() => setFormat("llms")}
+              onClick={() => {
+                reset();
+                setFormat("llms");
+              }}
               className={`craft-color inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1 font-mono text-sm ${
                 format === "llms"
                   ? "bg-[var(--ink-primary)] font-medium text-[var(--bg-canvas)]"
@@ -80,7 +78,10 @@ export function AgentSurface({
               type="button"
               role="tab"
               aria-selected={format === "json"}
-              onClick={() => setFormat("json")}
+              onClick={() => {
+                reset();
+                setFormat("json");
+              }}
               className={`craft-color inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1 font-mono text-sm ${
                 format === "json"
                   ? "bg-[var(--ink-primary)] font-medium text-[var(--bg-canvas)]"
@@ -99,12 +100,12 @@ export function AgentSurface({
             </code>
             <button
               type="button"
-              onClick={handleCopy}
+              onClick={() => void copy(payload.current)}
               className="craft-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-3.5 py-1.5 text-sm font-medium text-[var(--ink-primary)] hover:-translate-y-0.5 hover:bg-[var(--surface-hover)] active:translate-y-0"
             >
-              {copied ? (
+              {status === "copied" ? (
                 <>
-                  <Check className="h-4 w-4 text-[var(--accent-shared)]" />
+                  <Check className="h-4 w-4 text-[var(--accent)]" />
                   Copied
                 </>
               ) : (
@@ -117,8 +118,11 @@ export function AgentSurface({
           </div>
         </div>
 
-        <pre className="max-h-[65vh] overflow-auto whitespace-pre-wrap break-words p-5 font-mono text-sm leading-6 text-[var(--ink-primary)] sm:p-6">
-          <code>{activeContent}</code>
+        <div role="status" className="px-4 text-sm">
+          {status === "manual" && "Text selected. Use Copy or press ⌘C or Ctrl+C."}
+        </div>
+        <pre className="max-h-[65vh] overflow-auto whitespace-pre-wrap [overflow-wrap:anywhere] p-5 font-mono text-sm leading-6 text-[var(--ink-primary)] sm:p-6">
+          <code ref={payload}>{activeContent}</code>
         </pre>
       </div>
     </section>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { PROFILE } from "@/domain/profile-data";
 import { formatLlmsTxt, formatProfileJson } from "@/domain/protocol-export";
@@ -7,16 +7,23 @@ import { GA_MEASUREMENT_ID, SITE_URL } from "@/domain/site-config";
 import { SiteShell } from "@/features/studio/site-shell";
 import "./globals.css";
 
-const geist = Geist({
-  subsets: ["latin"],
-  variable: "--font-geist",
-  display: "swap",
+const dmSans = localFont({
+  src: "./fonts/dm-sans.woff2",
+  weight: "100 1000",
+  variable: "--dm-sans",
 });
 
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
-  display: "swap",
+const fraunces = localFont({
+  src: "./fonts/fraunces.woff2",
+  weight: "100 900",
+  variable: "--fraunces",
+});
+
+const outfit = localFont({
+  src: "./fonts/outfit.woff2",
+  weight: "100 900",
+  variable: "--outfit",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -47,7 +54,7 @@ export default function RootLayout({
   const profileJson = formatProfileJson(PROFILE);
 
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${dmSans.variable} ${fraunces.variable} ${outfit.variable}`}>
       <body>
         <SiteShell profile={PROFILE} llmsTxt={llmsTxt} profileJson={profileJson}>
           {children}

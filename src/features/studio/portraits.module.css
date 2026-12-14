@@ -1,0 +1,132 @@
+.target {
+  position: absolute;
+  z-index: 1;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+}
+.target::before {
+  pointer-events: none;
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 2px solid white;
+  border-radius: inherit;
+  opacity: 0;
+  box-shadow:
+    0 0 0 1px rgb(36 33 62 / 38%),
+    0 2px 8px rgb(36 33 62 / 15%);
+  transition: opacity 160ms;
+}
+.target:is(:focus-visible, [aria-expanded="true"])::before {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .target:hover::before {
+    opacity: 1;
+  }
+}
+@media (hover: none) {
+  .target::before {
+    opacity: 0.54;
+    border-width: 1px;
+  }
+}
+.pair {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(306px, 100% - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px 12px 18px;
+  border-radius: 24px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid #fff;
+  box-shadow:
+    0 0 0 1px rgb(24 32 53 / 8%),
+    0 3px 8px rgb(24 32 53 / 8%),
+    0 14px 42px rgb(36 30 57 / 32%);
+  text-align: center;
+  user-select: text;
+}
+.pair::backdrop {
+  background: rgb(36 30 57 / 7%);
+}
+.pair h2 {
+  padding-inline: 32px;
+  font: 700 1.25rem/1.2 var(--display);
+  letter-spacing: -0.036em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.pair h2::before {
+  content: "";
+  display: inline-block;
+  margin-right: 8px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 22%, #dceea0, #92b751 65%, #7b8a46);
+}
+.pair[data-shape="purple-cube"] h2::before {
+  border-radius: 4px;
+  background: linear-gradient(135deg, #edbee2, #b0669f);
+}
+.pair[data-shape="orange-triangle"] h2::before {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: linear-gradient(#ffb126, #f45e12);
+}
+.pair button {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  color: var(--dim);
+}
+.pair button:is(:hover, :focus-visible) {
+  color: var(--ink);
+  background: var(--panel);
+}
+.portraits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 15px;
+  overflow-wrap: anywhere;
+}
+.crop {
+  position: relative;
+  overflow: hidden;
+  width: 84%;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  box-shadow:
+    0 0 0 3px white,
+    0 2px 7px rgb(24 32 53 / 17%);
+  background: #ffdf83;
+}
+.portraits figure + figure .crop {
+  background: #b6dcff;
+}
+.crop img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+}
+.portraits figcaption {
+  font: 700 0.9375rem/1.35 var(--sans);
+}
+.portraits p {
+  font: 480 0.875rem/1.35 var(--sans);
+  color: var(--dim);
+}
+
+.pair[data-shape="orange-triangle"] h2 span {
+  display: block;
+  font-size: 0;
+}

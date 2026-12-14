@@ -1,0 +1,101 @@
+.survey-preview {
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle, #b4523633 1px, transparent 1.4px) 0 0 / 18px 18px,
+    linear-gradient(145deg, #ffdb9e, #ffa379);
+}
+[data-viewpoint="outside"] .survey-preview {
+  background:
+    radial-gradient(circle, #bc783834 1px, transparent 1.4px) 0 0 / 18px 18px,
+    linear-gradient(145deg, #fff0b6, #ffc677);
+}
+.survey-stack {
+  width: 74%;
+  display: grid;
+  gap: 1.9cqw;
+}
+.survey-stack > div {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 10.6cqw;
+  gap: 2.2cqw;
+  padding-inline: 3.4cqw;
+  background: #fffaf1;
+  color: #675249;
+  border-radius: 2.15cqw;
+  box-shadow:
+    0 0.45cqw 0 #d87d573b,
+    0 1.4cqw 2.7cqw #b8521a18;
+  font: 650 3.55cqw/1.15 var(--sans);
+  letter-spacing: -0.035em;
+}
+.survey-stack > div::before {
+  content: "";
+  width: 2cqw;
+  height: 3cqw;
+  background: radial-gradient(circle, currentColor 24%, transparent 29%) 0 0 / 50% 33.333%;
+  opacity: 0.6;
+}
+.survey-stack > div:nth-child(2) {
+  height: 18.8cqw;
+  transform: translateX(4%) rotate(2deg);
+  z-index: 2;
+  color: #163355;
+  background: white;
+  box-shadow:
+    0 0.55cqw 0 #e8d9ca,
+    0 2cqw 4cqw rgb(128 65 41 / 26%);
+  font-size: 4cqw;
+  font-weight: 720;
+}
+.survey-stack > div:nth-child(2)::before {
+  color: #145ee1;
+  opacity: 1;
+}
+.survey-options,
+.survey-options span {
+  display: flex;
+  align-items: center;
+  gap: 0.94cqw;
+}
+.survey-options {
+  gap: 3.1cqw;
+  margin-top: 1.55cqw;
+  font: 550 2.8cqw/1.2 var(--sans);
+  letter-spacing: -0.02em;
+}
+.survey-options span::before {
+  content: "";
+  width: 3.1cqw;
+  height: 3.1cqw;
+  border: 0.32cqw solid #4268cf;
+  border-radius: 0.8cqw;
+}
+.survey-options span:first-child::before {
+  background: #235eeb
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m4 10 4 4 8-8' fill='none' stroke='white' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  border-color: #235eeb;
+}
+.survey-stack svg {
+  position: absolute;
+  width: 8cqw;
+  left: -3.8%;
+  top: 51%;
+  scale: -1 1;
+  filter: drop-shadow(0 0.6cqw 0.6cqw #14337d4d);
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .survey-stack > div {
+    transition: transform 0.5s cubic-bezier(0.22, 0.79, 0.25, 1);
+  }
+  .work-card:is(:hover, :focus-visible) .survey-stack > div:first-child {
+    transform: translateY(20.7cqw);
+  }
+  .work-card:is(:hover, :focus-visible) .survey-stack > div:nth-child(2) {
+    transform: translate(1%, -12.5cqw) rotate(-2deg);
+  }
+}

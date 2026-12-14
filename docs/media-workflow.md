@@ -1,47 +1,40 @@
-# Showcase Media Workflow (Aesthetic & Zero-Privacy)
+# Showcase media workflow
 
-A repeatable, low-friction workflow for adding visual proof or interactive previews whenever a new or historical project is brought onto `ijoshwang.github.io`.
+## Choose the lightest useful evidence
 
-## Pick the Lightest Tier That Proves the Work
+Use a real capture for a shipped interface. When a design decision is easier to understand by trying it, provide a small, clearly labelled recreation with sample content. Distinguish the original work, the team’s results and any additions made for the gallery.
 
-Every project exhibit renders inside the shared `ShowcaseFrame` gallery wrapper (`src/features/studio/showcase-frame.tsx`), which supplies consistent framing, subtle elevation, border radius, and light/dark backdrop harmony automatically. You never need manual Photoshop mockups.
+1. Prepare a clean desktop with notifications off, private tabs closed and no identifying menu bars or bookmarks. Use public or illustrative inputs.
+2. Prefer a still image in WebP or PNG. Capture the full relevant interface at a readable size and keep each image at or below 400 KB. A brief interaction may use a silent MP4 or WebM up to 3 MB. Check every frame.
+3. Place project media under `public/work/<slug>/` and add the relevant paths, roles, links and descriptions to the public profile. Keep a shared frame for presenting and closing projects. Load heavy media on demand.
+4. Check keyboard and touch input, reduced motion, image and video failures and readable selectable copy. Keep the written explanation available even when a preview fails. Remove unusable controls.
+5. Record sources, licenses, credits and modifications for third-party material. Check filenames, metadata, text and images for private paths, links, secrets, phone numbers and contact information beyond the public address.
+6. Run `pnpm check` and verify the exported site on desktop and phone layouts.
 
-### Tier 1: Clean-Desk 10-Second Capture (Screenshots & Silent Loops)
+## Check the exported visit
 
-Best for native apps (`Snap`, `COMET`) and shipped web products (`WebPilot`).
+Run `pnpm test:browser` after `pnpm check`. The browser checks use installed Chrome and a temporary `sirv` server for `out/`. To use another static server, set `BASE_URL` to its origin. Check that it honors HTTP byte ranges so viewers can seek in the film. For a Playwright-managed Chromium installation, set `PLAYWRIGHT_CHANNEL=chromium`.
 
-1. **Zero-privacy stage setup (no fake business scenarios needed):**
-   - Switch to a plain solid or calm system wallpaper and hide desktop icons/notifications (Do Not Disturb on).
-   - For browser/reading utilities (`COMET`, `WebPilot`), open a public English essay or documentation page (for example, a public blog post or open-source README) with no logged-in private tabs visible.
-   - For `Snap`, capture and annotate that same public page or a clean code sample.
-2. **Capture rules:**
-   - **Static screenshot:** 2x Retina PNG/WebP at a clean `16:10` or `16:9` window proportion (`<= 2400px` wide).
-   - **Short motion clip:** 6 to 10 seconds, silent, looping MP4 (H.264, `<= 3 MB`) or WebM showing one unmistakable interaction from start to finish.
-   - For live web apps, prefer deterministic Playwright captures at fixed `1440x900` (`deviceScaleFactor: 2`) so retakes stay pixel-consistent.
-3. **Drop into the repo:**
-   - Save assets under `public/work/<slug>/` (for example `public/work/webpilot/cover.webp` or `public/work/snap/demo.mp4`).
-   - Reference the relative asset path in `src/domain/profile-data.ts` under the project's `media` field; `ShowcaseFrame` handles presentation automatically.
+The checks include touch emulation, reduced motion, double text size, delayed and blocked artwork, and the two public profile formats. They run separately from the Pages build. The Notes tests build separate copies under Playwright’s output directory with one, two and three sample articles. The browser loads those copies only during the corresponding tests. The public export stays unchanged.
 
-### Tier 2: Honest Architectural Placeholder Plate (Before Real Captures)
+## About film
 
-Never fabricate fake UI screenshots that could mislead visitors about what a product actually looks like. While real captures or clips are still in progress, render `kind: "placeholder"` inside `ShowcaseFrame` (`src/features/studio/work-placeholder.tsx`):
+_The Joy of Building_ uses its own lazy 16∶9 player in both viewpoints. The V2.1 web edition runs for 60 seconds at 1920 × 1080 and 24 fps. Its 24.21 MB H.264 MP4 includes stereo AAC audio. The size and sound allowances apply only to this film. Keep the poster and Play button available without requesting the MP4. Leave the review timestamp out of the embed URL.
 
-1. Displays subtle architectural registration marks, a minimal abstract geometric motif, and an honest status note (for example, `Visual showcase coming soon`).
-2. Derives all strokes and typography strictly from CSS theme tokens in `src/app/globals.css` so light and dark themes stay harmonious automatically.
-3. Replaces cleanly with `kind: "image"` or `kind: "video"` the moment real assets land under `public/work/<slug>/`.
+Replace all seven files in `public/film/` together. Keep `index.html`, `film.js`, `film.css`, `captions.css`, `poster.webp`, `film.en.vtt` and `film.mp4` side by side with relative links. Use the clean web video with switchable captions. Keep production files and other editions out of the export. Prettier skips the bundle to preserve its formatting. Oxlint checks the script.
 
-### Tier 3: Playable Interactive Walkthrough (Flagship Only)
+When replacing the bundle, carry forward four local changes unless the incoming player already handles them. Hide full screen when the browser disables or rejects it and keep playback inline. If the video fails, remove playback controls and shortcuts, keep the recovery links usable and retain Exit while in full screen. Post a same-origin `{ type: "film-playback", playing }` message when embedded so the seasonal corner stays hidden while the film plays. In `film.css`, hide `.by` when embedded (`body.embed .by`) because the About heading already displays Josh Wang. Run the film browser tests after each replacement.
 
-Best for flagship systems whose core value is how pieces connect (for example, the `StarLab` signal-architecture walkthrough).
+The film uses illustrative product screens, a synthesized score and Kokoro US English narration. The white SUV in the annotation example comes from [Public Domain Images, _Parked cars on street_](https://commons.wikimedia.org/wiki/File:Parked_cars_on_street.jpg) (public domain).
 
-1. Limit to 2 to 4 real, sanitized scenarios selectable in a single click (zero steep learning curve).
-2. Keep every headline, summary, and caption selectable (`select-text`) for copy-paste and inspection.
+Before publishing an edition, review every frame, narration, captions and metadata for accuracy and privacy. Verify rights and credits for artwork, voices and sound. Check both `/#about` and `/film/index.html` in the export.
 
-## Pre-Commit Privacy & Quality Checklist
+- Watch with sound off. All 30 English cues should stay in sync. The padded text sits 3% above the bottom of the visible picture, including in full screen.
+- Confirm the MP4 loads only on Play. Test seeking, replay, mute, caption controls and keyboard focus. Block the poster, player, captions and video separately. Check that the bio, Notes and contact still work.
+- Verify playback, rotation, full screen where available and contact recovery in Safari and on physical iPhone and Android devices. Record device results separately from emulation. Get Josh’s approval before release.
 
-Before committing any new visual asset or diorama:
+## Studio artwork and fonts
 
-- [ ] No real email addresses (other than public `ijoshwang@gmail.com`), phone numbers, API keys, bank/account numbers, or private Notion/local filesystem paths appear in any frame or SVG text.
-- [ ] No private bookmarks bar, Slack/mail badges, or macOS menu-bar personal identifiers appear in screenshots or clips.
-- [ ] Asset file sizes stay lean for static GitHub Pages delivery (images `<= 400 KB` WebP/PNG, loops `<= 3 MB` MP4).
-- [ ] `pnpm check` passes cleanly (including privacy boundary tests in `src/domain/__tests__/profile-protocol.test.ts`).
+Keep the silent scene clips in `public/scene/`. The Inside and Outside loops share the dimensions of their stills. Prepare one crossing on hover, focus or activation. Each direction uses a three-second, 60 fps clip with 180 frames. The desktop frame is 1860 × 900. The phone frame is encoded at 1008 × 1152 from a 1260 × 1440 canvas. Keep the crop and endpoint positions in `scene-crossing.ts` aligned with the stills when replacing these clips.
+
+DM Sans, Fraunces and Outfit are local variable fonts bundled with the site. Their SIL Open Font License notices ship in `public/fonts/`. Preserve the corresponding notices whenever changing font assets.

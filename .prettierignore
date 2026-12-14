@@ -4,3 +4,7 @@ out/
 pnpm-lock.yaml
 next-env.d.ts
 *.tsbuildinfo
+test-results/
+
+# Preserve the standalone player's formatting.
+public/film/

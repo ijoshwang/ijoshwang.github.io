@@ -1,0 +1,73 @@
+.about {
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  padding-block: clamp(55px, 6vw, 100px);
+  user-select: text;
+}
+
+.bio {
+  width: min(90%, 1320px);
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  align-items: center;
+  gap: 7%;
+}
+
+.copy {
+  max-width: 29em;
+  font-size: clamp(1.0625rem, 1.38vw, 1.375rem);
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+  margin-top: 1em;
+  text-wrap: pretty;
+}
+
+.copy + .copy {
+  margin-top: 0.75em;
+}
+
+.contact {
+  display: inline-flex;
+  gap: 0.8em;
+  align-items: center;
+  font-weight: 620;
+  margin-top: 1.35em;
+}
+
+.contact span {
+  color: var(--accent);
+}
+.contact:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Keep the grid row in place when full screen takes the iframe out of flow. */
+.film {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--cover);
+  border-radius: 22px;
+}
+
+.film iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
+}
+
+@media (max-width: 47.5em) {
+  .about {
+    padding-block: 44px;
+  }
+  .bio {
+    grid-template-columns: 100%;
+    gap: 26px;
+  }
+  .film {
+    border-radius: 15px;
+  }
+}

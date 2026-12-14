@@ -1,18 +1,23 @@
+import { annotationExercise, annotationLead, annotationPhotos } from "./annotation";
 import { ProfileSchema, type Profile } from "./profile-schema";
+import { launchCaptures, launchNotes } from "./smartisan";
 import { SITE_URL } from "./site-config";
 
 const rawProfile: Profile = {
-  version: "3.2.0-starlab",
-  updatedAt: "2026-12-08",
+  version: "4.0.0",
+  updatedAt: "2026-12-14",
   identity: {
     name: "Josh Wang",
     fullName: "Huijun (Josh) Wang",
     role: "AI Builder",
     location: "Hong Kong / Worldwide Remote",
     availability: "Open to Senior & Staff AI, Agent, or Full-Stack Roles",
+    bio: [
+      "I turn complex workflows into simple tools people enjoy using.",
+      "From industrial design and engineering leadership to building with AI agents, I care most about simplicity, craftsmanship, and making hard work feel effortless.",
+    ],
     heroHeadlineLines: ["Building my", "Personal Agent OS."],
     heroSubheadline: "Evolving together with agents in the Agentic Era.",
-    heroCtaLabel: "Explore StarLab",
     contact: {
       email: "ijoshwang@gmail.com",
       github: "https://github.com/ijoshwang",
@@ -22,40 +27,114 @@ const rawProfile: Profile = {
   },
   starlab: {
     id: "starlab",
-    eyebrow: "Operating foundation",
+    eyebrow: "Current experiment",
     name: "StarLab",
     period: "2026 to present",
-    tagline: "StarLab is a personal agent OS that evolves with you.",
-    summary:
-      "The shared memory, skills, schedules, and guardrails are yours.\nYou can work across devices and switch AI models freely.",
+    tagline: "A personal agent OS that keeps working between sessions.",
+    summary: "I can switch models and agents while keeping my knowledge, skills and rules.",
     beforeTitle: "Before StarLab",
-    beforeSubtitle: "Each agent has its own sessions, memory, and roles.",
-    beforeHumanLabel: "You coordinate the agents",
-    beforeHumanSummary:
-      "You copy and paste context between tools, remember where each agent left off, and decide what each one does next.",
-    beforeLoadLabel: "98% cognitive overload",
-    beforeSilos: [
+    beforeSubtitle: "My memory, skills and project notes were scattered across tools.",
+    beforeHumanLabel: "I had to keep multiple agents in sync.",
+    beforeHumanSummary: "Which project do I open for this session?",
+    beforeLoadLabel: "Did I sync the latest changes everywhere?",
+    exampleLabel: "Example projects and Git history. These revisions are illustrative.",
+    workspaces: [
       {
-        id: "chat-silo",
-        name: "Desktop app",
-        layers: ["Model", "Harness", "Separate context"],
+        agentId: "codex",
+        examples: [
+          {
+            project: "COMET",
+            topic: "Local translation",
+            path: "comet/context.md",
+            earlier: "Translate a selection from the current page.",
+            current: "Use the local model to translate selected text without leaving the page.",
+            kind: "Context",
+          },
+          {
+            project: "Survey editor",
+            topic: "Question blocks",
+            path: "survey/memory.md",
+            earlier: "Use a fixed sequence of questions.",
+            current: "Let authors reorder question blocks without losing their branching rules.",
+            kind: "Memory",
+          },
+          {
+            project: "Snap",
+            topic: "Screenshot text",
+            path: "snap/check.md",
+            earlier: "Find the text in a selected area.",
+            current: "Let me correct the captured text before sending it to COMET.",
+            kind: "Skills",
+          },
+        ],
       },
       {
-        id: "ide-silo",
-        name: "CLI",
-        layers: ["Model", "Harness", "Separate context"],
+        agentId: "gemini",
+        examples: [
+          {
+            project: "Portfolio site",
+            topic: "Mobile navigation",
+            path: "site/context.md",
+            earlier: "Keep the phone menu compact.",
+            current: "Put the menu on the left and keep GitHub visible.",
+            kind: "Context",
+          },
+          {
+            project: "Annotation Tools",
+            topic: "Label shortcuts",
+            path: "labels/memory.md",
+            earlier: "Switch between labeling tools with the toolbar.",
+            current: "Keep the current selection when I switch from a box to a mask.",
+            kind: "Memory",
+          },
+          {
+            project: "Launch site",
+            topic: "Motion tests",
+            path: "launch/check.md",
+            earlier: "Check the phone animation on a desktop.",
+            current:
+              "Check the scroll sequence on small screens and offer a still version for reduced motion.",
+            kind: "Skills",
+          },
+        ],
       },
       {
-        id: "mobile-silo",
-        name: "Remote control",
-        layers: ["Model", "Harness", "Separate context"],
+        agentId: "shopping-agent",
+        examples: [
+          {
+            project: "News reader",
+            topic: "Delivery checks",
+            path: "reader/check.md",
+            earlier: "Check if the reading app is online.",
+            current: "Check when the last edition arrived, even if the app is online.",
+            kind: "Skills",
+          },
+          {
+            project: "Inbox agent",
+            topic: "Meeting conflicts",
+            path: "inbox/context.md",
+            earlier: "Draft a reply to invitations.",
+            current:
+              "Check my calendar before suggesting a time. Leave replies in drafts for approval.",
+            kind: "Context",
+          },
+          {
+            project: "Cart monitor",
+            topic: "Price limits",
+            path: "cart/memory.md",
+            earlier: "Ask for approval before payment.",
+            current: "Ask me again if the final price changes after approval.",
+            kind: "Memory",
+          },
+        ],
       },
     ],
-    bridgeRulesLabel: "Surface hidden rules from different harnesses",
-    bridgeLabel: "Externalize your brain into StarLab OS",
+    bridgeRulesLabel:
+      "My projects stay in place. Their context and reusable skills move into StarLab.",
+    bridgeLabel: "I brought my project history together.",
     externalLayerLabel: "Active agents",
     osTitle: "StarLab OS",
-    osSubtitle: "Shared OS Core + deterministic evolution loop underneath vendor harnesses.",
+    osSubtitle: "My agents use the same files. I can see every change and choose what to share.",
     agentChips: [
       {
         id: "chatgpt-dot",
@@ -79,27 +158,27 @@ const rawProfile: Profile = {
         accent: "indigo",
       },
       {
-        id: "antigravity",
-        name: "Antigravity",
+        id: "gemini",
+        name: "Gemini",
         roleGroup: "specialists",
         short: "Coding & research",
         accent: "teal",
       },
       {
-        id: "claude-code",
-        name: "Claude Code",
+        id: "shopping-agent",
+        name: "Hermes",
         roleGroup: "specialists",
-        short: "Coding agent",
-        accent: "indigo",
+        short: "Workflow agent",
+        accent: "amber",
       },
     ],
     coreTitle: "Shared OS Core",
-    coreSubtitle: "Externalized brain you own",
+    coreSubtitle: "One Git repository I control.",
     corePillars: [
       {
         id: "memory",
-        name: "Memory",
-        short: "Profile, glossary, ADRs & daily logs",
+        name: "Memory & context",
+        short: "My preferences, decisions and project notes",
         detail:
           "Two-tier Git-native memory keeps curated preferences compact and chronological logs on demand across every agent.",
         accent: "indigo",
@@ -107,7 +186,7 @@ const rawProfile: Profile = {
       {
         id: "skills",
         name: "Skills",
-        short: "Reusable workflows, standards & taste",
+        short: "Workflows you can reuse across agents",
         detail:
           "Repo-tracked skills, coding standards, and explicit veto lessons load progressively on trigger.",
         accent: "teal",
@@ -115,19 +194,19 @@ const rawProfile: Profile = {
       {
         id: "guardrails",
         name: "Guardrails",
-        short: "Authority A0-A4, worktrees & boundaries",
+        short: "What agents can do on their own",
         detail:
           "Scoped autonomy tiers, isolated git worktrees, and strict trust boundaries govern what agents may touch.",
         accent: "amber",
       },
     ],
     loopTitle: "Evolution Loop",
-    loopSubtitle: "Deterministic runtime",
+    loopSubtitle: "I review each change",
     loopStages: [
       {
         id: "schedules",
-        name: "OS Schedules & Distill",
-        short: "Native cron jobs, zero LLM polling",
+        name: "Schedules & distillation",
+        short: "Find recurring patterns in the logs",
         detail:
           "Deterministic schedules skip idle days at zero token cost, running recurring checks and distilling daily sessions.",
         accent: "teal",
@@ -135,7 +214,7 @@ const rawProfile: Profile = {
       {
         id: "evals",
         name: "Verification & Evals",
-        short: "Fast checks + fresh-context Judge",
+        short: "Test a proposed change",
         detail:
           "Deterministic checks verify technical correctness while an independent fresh-context Judge grades subjective outputs on Pass/Fail rubrics.",
         accent: "indigo",
@@ -143,107 +222,125 @@ const rawProfile: Profile = {
       {
         id: "validation",
         name: "Human Sign-Off",
-        short: "Approval & PR gate before Core updates",
+        short: "I decide what enters the core",
         detail:
           "External side effects pause for your approval, and durable OS upgrades only land via reviewable PRs.",
         accent: "amber",
       },
     ],
-    scenarios: [
+    dayTitle: "A day with StarLab",
+    dayDescription: "Scripted chats and sample notes. No live actions.",
+    moments: [
       {
-        id: "swap-agents",
-        shortLabel: "Swap Agents",
-        headline: "Hot-swap coding agents mid-task on the exact same Shared OS Core.",
-        summary:
-          "Specialist coding agents switch seamlessly on an isolated feature worktree without re-briefing rules, memory, or architecture decisions.",
-        accent: "indigo",
-        activeAgentIds: ["codex", "antigravity", "claude-code"],
-        activePillarIds: ["memory", "skills", "guardrails"],
-        activeLoopStageIds: ["evals"],
-        requiresApproval: false,
-      },
-      {
-        id: "daily-ops",
-        shortLabel: "Daily Ops",
-        headline: "Scheduled daily run triages work and pushes an approval queue to Orchestrator.",
-        summary:
-          "An OS schedule runs automatically, compiles routine context under A0-A3 autonomy, and pushes only external A4 actions up to your Orchestrator for one-click approval.",
-        accent: "amber",
-        activeAgentIds: ["chatgpt-dot", "grok-bot"],
-        activePillarIds: ["memory", "guardrails"],
-        activeLoopStageIds: ["schedules", "validation"],
-        orchestratorPushLabel: "Push: 2 actions to approve",
-        approvalItems: [
-          { id: "reply", label: "Send follow-up email", scopeBadge: "A4 External" },
-          { id: "release", label: "Publish public site update", scopeBadge: "A4 Public" },
-        ],
-        requiresApproval: true,
-        approveActionLabel: "Approve list",
-        approvedNote: "Approved. Orchestrator released both A4 actions cleanly.",
-      },
-      {
-        id: "proactive-shopping",
-        shortLabel: "Proactive Shopping",
-        headline:
-          "Scheduled restock checks household rules, prepares one cart, and evolves prices.",
-        summary:
-          "Zero manual prompting: a scheduled cooldown check verifies unit-price history, vouchers, and free delivery with no filler, then pushes a ready cart to Orchestrator and saves verified prices back to Memory.",
-        accent: "teal",
-        activeAgentIds: ["chatgpt-dot"],
-        activePillarIds: ["memory", "skills", "guardrails"],
-        activeLoopStageIds: ["schedules", "validation"],
-        checkedRules: [
-          "7-day cooldown elapsed",
-          "Unit-price history matched",
-          "Best voucher + free delivery",
-          "Zero filler items",
-        ],
-        orchestratorPushLabel: "Push: Cart ready",
-        approvalItems: [
+        id: "brief",
+        time: "07:30",
+        title: "Morning brief",
+        tab: "Brief",
+        agentId: "chatgpt-dot",
+        action: "brings me my reading and what needs my attention.",
+        note: "Keep translations offline",
+        reads: [],
+        chats: [
           {
-            id: "cart",
-            label: "4 weekly staples · Best voucher applied",
-            scopeBadge: "A4 Checkout",
+            agentId: "chatgpt-dot",
+            greeting: "Morning, Josh. I picked 3 stories. You have 2 requests.",
+            prompt: "Keep today’s translations offline.",
+            reply: "I’ll save that in StarLab.",
           },
         ],
-        requiresApproval: true,
-        approveActionLabel: "Approve cart",
-        approvedNote: "Order confirmed. Verified unit prices written back to Memory.",
-        updatesCoreOnApprove: true,
       },
       {
-        id: "self-evolution",
-        shortLabel: "Self-Evolution Loop",
-        headline: "Core and Evolution Loop interlock automatically to draft, verify, and PR fixes.",
-        summary:
-          "Deterministic schedules spot recurring friction, draft a targeted rule fix, verify it through a fresh-context Judge rubric, and open a reviewable PR that upgrades Shared OS Core only after your sign-off.",
-        accent: "indigo",
-        activeAgentIds: ["chatgpt-dot", "codex", "antigravity"],
-        activePillarIds: ["memory", "skills", "guardrails"],
-        activeLoopStageIds: ["schedules", "evals", "validation"],
-        approvalItems: [
+        id: "console",
+        time: "08:15",
+        title: "System check",
+        tab: "Review",
+        agentId: "grok-bot",
+        action: "checks system health and flags decisions for me.",
+        note: "Ask before paying",
+        reads: ["brief"],
+        chats: [
           {
-            id: "pr-fix",
-            label: "PR: Codify repeated UI taste rule (Judge 3/3 Pass)",
-            scopeBadge: "PR Gate",
+            agentId: "grok-bot",
+            greeting: "All systems healthy. Start both builds?",
+            prompt: "Yes. Ask me before any release or payment.",
+            reply: "On it. Translation stays on your Mac.",
           },
         ],
-        requiresApproval: true,
-        approveActionLabel: "Approve PR",
-        approvedNote: "PR merged. Shared OS Core upgraded for every plugged-in agent.",
-        updatesCoreOnApprove: true,
+      },
+      {
+        id: "coding",
+        time: "10:00",
+        title: "Parallel builds",
+        tab: "Build",
+        agentId: "codex",
+        action:
+          "works on Snap in one chat. Gemini works on COMET in another. Both read my offline preference.",
+        note: "Two builds to review",
+        reads: ["brief"],
+        chats: [
+          {
+            agentId: "codex",
+            project: "Snap",
+            prompt: "Add text capture to Snap.",
+            reply: "Ready to test. The text stays on your Mac.",
+          },
+          {
+            agentId: "gemini",
+            project: "COMET",
+            prompt: "Add phrase translation.",
+            reply: "COMET now translates offline.",
+          },
+        ],
+      },
+      {
+        id: "cart",
+        time: "17:30",
+        title: "Weekly shop",
+        tab: "Shop",
+        agentId: "shopping-agent",
+        action: "prepares the weekly cart and waits for my approval.",
+        note: "Cart awaiting approval",
+        reads: ["console"],
+        chats: [
+          {
+            agentId: "shopping-agent",
+            greeting: "Your weekly cart is ready. Coffee, oats and towels for HK$180.",
+            prompt: "Did you check out?",
+            reply: "No. I’m waiting for your OK.",
+          },
+        ],
+      },
+      {
+        id: "journal",
+        time: "22:00",
+        title: "Daily journal",
+        tab: "Journal",
+        agentId: "gemini",
+        action: "turns the day’s notes into a journal and suggests what to keep.",
+        note: "Journal drafted",
+        reads: ["brief", "console", "coding", "cart"],
+        chats: [
+          {
+            agentId: "gemini",
+            prompt: "How did today go?",
+            reply: "Two builds ready. Cart on hold. I drafted your journal for review.",
+            followUp: "Keep translations offline tomorrow, too?",
+          },
+        ],
       },
     ],
   },
+  gallery: ["webpilot", "survey-editor", "ai-annotation", "phone-launch"],
   projects: [
     {
       id: "webpilot",
       slug: "webpilot",
       tier: "flagship",
       name: "WebPilot",
-      tagline: "0-to-1 AI search workspace and Chrome Web Store featured extension",
+      role: "I built the AI research workspace and its Chrome extension.",
+      tagline: "Search the web with AI and summarize pages in Chrome.",
       period: "2023–2024",
-      metricBadge: "50k users · 4.6 rating · 1.9k GitHub stars",
+      metricBadge: "The Chrome Web Store featured the extension, which reached 50,000 users.",
       summary:
         "WebPilot paired an AI research and writing workspace with a Chrome extension for asking questions about web pages.",
       highlights: [
@@ -252,7 +349,7 @@ const rawProfile: Profile = {
         "The workspace let you edit your draft in blocks and export it as a PDF.",
       ],
       craftNote:
-        "Fast streaming typography and block-level editing kept long AI research sessions calm and readable.",
+        "Readers could check the sources beside an answer. In Chrome, they could ask questions without leaving the page they were reading.",
       stack: [
         "Next.js",
         "Node.js",
@@ -279,6 +376,84 @@ const rawProfile: Profile = {
       ],
     },
     {
+      id: "survey-editor",
+      slug: "survey-editor",
+      tier: "flagship",
+      name: "Survey Platform",
+      role: "I designed the editor and led the team that built it.",
+      tagline: "Build surveys by editing and rearranging questions in place.",
+      period: "2021–2022",
+      metricBadge: "3 min → 30 sec",
+      metricCaption: "Time to create a survey at Kuaishou",
+      summary:
+        "I made the survey itself the editor. Each question is a block you can edit, answer and move in place.",
+      craftNote:
+        "Adding a question meant finding a hidden menu, filling out a form and confirming it. We took a cue from Notion. You could type, press Enter for the next option and change a whole block without starting over.",
+      highlights: [
+        "Only this demo lets you answer while you edit. The original editor had a separate preview.",
+        "I’ve illustrated the purchased form from memory.",
+      ],
+      stack: ["TypeScript", "React"],
+      links: [],
+    },
+    {
+      id: "ai-annotation",
+      slug: "ai-annotation",
+      tier: "flagship",
+      name: "Annotation Tools",
+      role: "I led the redesign and brought separate labeling tools into one workspace.",
+      tagline: "Label images, 3D point clouds and audio recordings.",
+      period: "2019–2020",
+      summary: `${annotationLead} Try the box and keypoint tools on a car and its wheels.`,
+      craftNote:
+        "Each task used to have its own panel of tools. I designed the APIs and helped unify the data model. A vehicle could own both a box and a set of wheel points. We kept those links intact when people changed the box.",
+      metricBadge: "Over 30%",
+      metricCaption: "Reported productivity gain across the broader redesign",
+      highlights: [
+        annotationExercise,
+        ...annotationPhotos.map(({ name, credit, license }) => `${name} · ${credit} (${license})`),
+      ],
+      stack: ["TypeScript"],
+      media: {
+        kind: "image",
+        src: annotationPhotos[0].src,
+        alt: "Blue sports car parked beside the road",
+        gallery: annotationPhotos,
+      },
+      links: [],
+    },
+    {
+      id: "phone-launch",
+      slug: "phone-launch",
+      tier: "flagship",
+      name: "Phone Launch Sites",
+      role: "I led the frontend team that made these launches interactive.",
+      tagline: "Compare colours, unbox a Smartisan phone and inspect the details.",
+      period: "2016–2018",
+      highlights: Object.values(launchNotes),
+      summary: "Tap a phone to turn on the piano. Then sweep across all seven colours.",
+      craftNote:
+        "On the Jianguo launch page, every phone followed the same wave. We wanted the colours to play like piano keys. The music never shipped. Here’s how it could have sounded.",
+      metricBadge:
+        "The seven backs come from the original desktop page. The motion is recreated. The piano, melody and touch controls are new.",
+      stack: ["JavaScript", "CSS"],
+      media: {
+        kind: "image",
+        src: "/work/phone-launch/jianguo-motion.webp",
+        alt: "Seven colourful phones on the Jianguo overview page",
+        gallery: launchCaptures,
+        piano: {
+          credit: "Alexander Holm",
+          name: "Salamander Grand Piano",
+          source: "https://github.com/Tonejs/audio/tree/master/salamander",
+          license: "CC BY 3.0",
+          licenseUrl: "https://creativecommons.org/licenses/by/3.0/",
+          modifications: "transposed, shaped and mixed in the browser",
+        },
+      },
+      links: [],
+    },
+    {
       id: "comet",
       slug: "comet",
       tier: "tool",
@@ -291,13 +466,6 @@ const rawProfile: Profile = {
       craftNote:
         "Built with coding agents as a personal daily utility with deterministic routing rules and regression checks.",
       stack: ["TypeScript", "Chrome Extension", "macOS", "Context Routing"],
-      media: {
-        kind: "placeholder",
-        alt: "COMET product preview coming soon",
-        placeholderLabel: "Showcase in progress",
-        placeholderDetail: "Clean-desk demo capture coming soon",
-        motif: "lens",
-      },
       links: [],
     },
     {
@@ -313,16 +481,10 @@ const rawProfile: Profile = {
       craftNote:
         "Compiled straight with swiftc and make, keeping memory footprint tiny and capture latency instant.",
       stack: ["Swift", "AppKit", "ScreenCaptureKit", "Vision OCR", "SSH"],
-      media: {
-        kind: "placeholder",
-        alt: "Snap workflow preview coming soon",
-        placeholderLabel: "Showcase in progress",
-        placeholderDetail: "Capture & SSH clip coming soon",
-        motif: "capture",
-      },
       links: [],
     },
   ],
+  notes: [],
   designNotes: [
     {
       id: "context-outlives-models",
