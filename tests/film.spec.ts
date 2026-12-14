@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { reachContactFromAbout } from "./about";
 
 const title = "The Joy of Building by Josh Wang";
 
@@ -135,6 +136,43 @@ test("keyboard playback, captions, full screen and replay stay in About", async 
 test.describe("phone playback", () => {
   test.use({ viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true });
 
+  test("rotation follows a film started at the footer without changing the address", async ({
+    page,
+  }) => {
+    const portrait = { width: 390, height: 844 };
+    const landscape = { width: 844, height: 390 };
+    await page.setViewportSize(portrait);
+    await page.goto("/?ref=watch#about");
+    await expect(page.locator("#about")).toBeFocused();
+    const frame = page.getByTitle(title, { exact: true });
+    const film = frame.contentFrame();
+    const play = film.getByRole("button", { name: "Play " + title });
+    await expect(play).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect(page).toHaveURL("/?ref=watch#contact");
+
+    await play.tap();
+    await expect(film.getByText("I studied industrial design,")).toBeVisible();
+    await page.setViewportSize(landscape);
+    await expect(frame).toBeInViewport({ ratio: 1 });
+    await expect(page).toHaveURL("/?ref=watch#contact");
+
+    await film.getByRole("button", { name: "Enter full screen" }).tap();
+    const exit = film.getByRole("button", { name: "Exit full screen" });
+    await expect(exit).toBeVisible();
+    await page.setViewportSize(portrait);
+    await exit.tap();
+    await expect(film.getByRole("button", { name: "Enter full screen" })).toBeVisible();
+    await expect(frame).toBeInViewport({ ratio: 1 });
+    await expect(page).toHaveURL("/?ref=watch#contact");
+
+    await reachContactFromAbout(page);
+    await page.setViewportSize(landscape);
+    await expect(page.locator("#contact")).toBeFocused();
+    await expect(page.getByRole("link", { name: "ijoshwang@gmail.com" })).toBeInViewport();
+  });
+
   test("leaving full screen after a turn restores About instead of the footer", async ({
     page,
   }) => {
@@ -191,6 +229,59 @@ test.describe("phone playback", () => {
   });
 });
 
+for (const mode of ["disabled", "rejected"] as const) {
+  test("inline playback works when full screen is " + mode, async ({ page }) => {
+    await page.addInitScript((availability) => {
+      if (availability === "disabled") {
+        Object.defineProperty(document, "fullscreenEnabled", { value: false });
+      } else {
+        Element.prototype.requestFullscreen = async () => {
+          throw new TypeError("Full screen denied");
+        };
+      }
+    }, mode);
+    await page.goto("/#about");
+    const film = page.getByTitle(title, { exact: true }).contentFrame();
+    await film.getByRole("button", { name: "Play " + title }).click();
+    await expect(film.getByText("I studied industrial design,")).toBeVisible();
+    if (mode === "rejected") {
+      await film.getByRole("button", { name: "Enter full screen" }).click();
+    }
+    const fullScreen = film.getByRole("button", { name: /full screen/ });
+    await expect(fullScreen).toBeHidden();
+    await page.keyboard.press("f");
+    await film.getByRole("button", { name: "Pause" }).click();
+    await expect(film.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+    await expect(fullScreen).toBeHidden();
+    await expect(page).toHaveURL("/#about");
+  });
+}
+
+test("a playback failure in full screen leaves the exit and recovery links available", async ({
+  page,
+}) => {
+  const interrupt = Promise.withResolvers<void>();
+  await page.route("**/film/film.mp4", async (route) => {
+    await interrupt.promise;
+    await route.abort();
+  });
+  await page.goto("/#about");
+  const film = page.getByTitle(title, { exact: true }).contentFrame();
+  await film.getByRole("button", { name: "Play " + title }).click();
+  await film.getByRole("button", { name: "Enter full screen" }).click();
+  const exit = film.getByRole("button", { name: "Exit full screen" });
+  await expect(exit).toBeVisible();
+  interrupt.resolve();
+  await expect(film.getByRole("status")).toContainText("Playback interrupted");
+  await expect(exit).toBeVisible();
+  await expect(film.getByRole("button")).toHaveCount(1);
+  await expect(film.getByRole("slider")).toHaveCount(0);
+  await exit.click();
+  await expect(film.getByRole("button")).toHaveCount(0);
+  await expect(film.getByRole("link", { name: "read the captions" })).toBeVisible();
+  await expect(page).toHaveURL("/#about");
+});
+
 for (const file of ["film.mp4", "film.en.vtt", "index.html"]) {
   test("losing " + file + " keeps the biography and contact available", async ({ page }) => {
     await page.route("**/film/" + file, (route) => route.abort());
@@ -203,6 +294,8 @@ for (const file of ["film.mp4", "film.en.vtt", "index.html"]) {
     await failed;
     if (file === "film.mp4") {
       await expect(film.getByRole("status")).toContainText("Playback interrupted");
+      await expect(film.getByRole("button")).toHaveCount(0);
+      await expect(film.getByRole("slider")).toHaveCount(0);
       await expect(film.getByRole("link", { name: "Open the film" })).toHaveAttribute(
         "href",
         "film.mp4",
@@ -216,9 +309,6 @@ for (const file of ["film.mp4", "film.en.vtt", "index.html"]) {
       await expect(film.getByRole("button", { name: "English captions" })).toBeHidden();
       await film.getByRole("button", { name: "Pause" }).click();
     }
-    await expect(page.getByText(/^I studied industrial design and/)).toBeVisible();
-    await page.getByRole("link", { name: "Get in touch" }).click();
-    await expect(page.locator("#contact")).toBeFocused();
-    await expect(page.getByRole("link", { name: "ijoshwang@gmail.com" })).toBeInViewport();
+    await reachContactFromAbout(page);
   });
 }

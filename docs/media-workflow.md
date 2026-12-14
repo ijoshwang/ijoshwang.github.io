@@ -21,7 +21,9 @@ The checks include touch emulation, reduced motion, double text size, delayed an
 
 _The Joy of Building_ uses its own lazy 16∶9 player in both viewpoints. The V2.1 web edition runs for 60 seconds at 1920 × 1080 and 24 fps. Its 24.21 MB H.264 MP4 includes stereo AAC audio. The size and sound allowances apply only to this film. Keep the poster and Play button available without requesting the MP4. Leave the review timestamp out of the embed URL.
 
-Replace all seven files in `public/film/` together. Keep `index.html`, `film.js`, `film.css`, `captions.css`, `poster.webp`, `film.en.vtt` and `film.mp4` side by side with relative links. Use the clean web video with switchable captions. Keep production files and other editions out of the export. Prettier skips this bundle and Oxlint skips its supplied script to preserve the reviewed files.
+Replace all seven files in `public/film/` together. Keep `index.html`, `film.js`, `film.css`, `captions.css`, `poster.webp`, `film.en.vtt` and `film.mp4` side by side with relative links. Use the clean web video with switchable captions. Keep production files and other editions out of the export. Prettier skips the bundle to preserve its formatting. Oxlint checks the script.
+
+When replacing the bundle, carry forward two local changes in `film.js` unless the incoming player already handles them. Hide full screen when the browser disables or rejects it and keep playback inline. If the video fails, remove playback controls and shortcuts, keep the recovery links usable and retain Exit while in full screen. Run the film browser tests after each replacement.
 
 The film uses illustrative product screens, a synthesized score and Kokoro US English narration. The white SUV in the annotation example comes from [Public Domain Images, _Parked cars on street_](https://commons.wikimedia.org/wiki/File:Parked_cars_on_street.jpg) (public domain).
 

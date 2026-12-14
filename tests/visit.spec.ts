@@ -1,5 +1,6 @@
 import type { Profile } from "../src/domain/profile-schema";
 import { expect, test, type Locator } from "@playwright/test";
+import { reachContactFromAbout } from "./about";
 
 for (const entry of ["day", "architecture", "missing"]) {
   test(`scrolling from #${entry} keeps Work shareable`, async ({ page }) => {
@@ -228,10 +229,7 @@ test("without images the stories stay readable and the survey still works", asyn
     .getByRole("navigation", { name: "Primary" })
     .getByRole("link", { name: "About" })
     .click();
-  await expect(page.getByText(/^I studied industrial design and/)).toBeVisible();
-  await page.getByRole("link", { name: "Get in touch" }).click();
-  await expect(page.locator("#contact")).toBeFocused();
-  await expect(page.getByRole("link", { name: "ijoshwang@gmail.com" })).toBeInViewport();
+  await reachContactFromAbout(page);
 });
 
 test("all eight supporting images open from the exported profile and gallery", async ({

@@ -30,7 +30,7 @@ function replaceSection(section: SectionId) {
 }
 
 // Rotation can clamp the old scroll position to the footer before scroll tracking
-// runs. Only follow the player if the viewer was still looking at it.
+// runs. A focused player can still be visible when the footer owns the hash.
 function keepFilmInView(markLanding: () => void) {
   const film = document.querySelector("#about iframe");
   if (!film) return undefined;
@@ -47,13 +47,13 @@ function keepFilmInView(markLanding: () => void) {
   let restoreFrame = 0;
   const align = () => {
     if (beforeFullScreen) return;
-    if (visible && document.activeElement === film && location.hash === "#about") {
+    if (visible && document.activeElement === film) {
       film.scrollIntoView({ block: "center", behavior: "instant" });
       markLanding();
     }
   };
   function fullScreenChanged() {
-    if (document.fullscreenElement === film && location.hash === "#about") {
+    if (document.fullscreenElement === film) {
       beforeFullScreen = { landscape: orientation.matches, top: window.scrollY };
     } else if (beforeFullScreen) {
       const previous = beforeFullScreen;

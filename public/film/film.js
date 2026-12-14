@@ -1,7 +1,9 @@
-(() => {
-  'use strict'
-  const el = id => document.getElementById(id)
-  const stage = el('stage'), film = el('film'), video = el('video')
+'use strict'
+const el = id => document.getElementById(id)
+const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2,'0')
+
+;(() => {
+  const stage = el('stage'), video = el('video')
   const cover = el('cover'), controls = el('controls'), play = el('play')
   const label = el('cue').firstElementChild, track = el('english').track, cc = el('cc')
   const seek = el('seek'), volume = el('volume'), mute = el('mute'), expand = el('expand')
@@ -23,9 +25,8 @@
   track.addEventListener('cuechange', paint)
   el('english').addEventListener('load', paint)
   el('english').addEventListener('error', () => { cc.hidden = true })
-  cc.onclick = () => { enabled = !enabled; captionMode() }
+  cc.addEventListener('click', () => { enabled = !enabled; captionMode() })
 
-  const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2,'0')
   const length = () => Number.isFinite(video.duration) ? video.duration : 60
   function update() {
     const t = video.currentTime
@@ -39,7 +40,7 @@
   function wake() {
     clearTimeout(timer)
     stage.classList.remove('idle')
-    if (video.paused || video.ended) return
+    if (video.error || video.paused || video.ended) return
     timer = setTimeout(() => {
       if (!video.paused && !controls.matches(':has(:focus-visible)') &&
           (phone.matches || !controls.matches(':hover'))) stage.classList.add('idle')
@@ -70,26 +71,34 @@
     }
     if (run) requestPlay()
   }
-  cover.onclick = e => {
+  cover.addEventListener('click', e => {
     begin(0,true)
     if (!e.detail) play.focus({preventScroll:true})
-  }
+  })
   function toggle() {
+    if (video.error) return
     if (!started) begin(0,true)
     else if (video.paused) requestPlay()
     else video.pause()
   }
-  play.onclick = toggle
+  play.addEventListener('click',toggle)
   video.addEventListener('click', () => {
     if (phone.matches && stage.classList.contains('idle')) wake()
     else toggle()
   })
-  video.addEventListener('error', () => { el('failure').hidden = false; wake() })
+  video.addEventListener('error', () => {
+    for (const control of controls.children) control.hidden = control !== expand
+    expand.style.marginInlineStart = 'auto'
+    el('failure').hidden = false
+    enabled = false
+    captionMode()
+    size()
+  })
   for (const event of ['play','pause','ended']) video.addEventListener(event,playState)
   for (const event of ['timeupdate','seeking','seeked']) video.addEventListener(event,update)
   for (const event of ['pointermove','pointerleave','focusin','focusout','keydown']) stage.addEventListener(event,wake)
   controls.addEventListener('pointerdown',wake)
-  seek.oninput = () => { video.currentTime = Number(seek.value); update(); wake() }
+  seek.addEventListener('input', () => { video.currentTime = Number(seek.value); update(); wake() })
 
   function audioState() {
     const silent = video.muted || video.volume === 0
@@ -98,41 +107,44 @@
     volume.value = silent ? 0 : video.volume
     volume.style.setProperty('--p',volume.value * 100 + '%')
   }
-  mute.onclick = () => {
+  mute.addEventListener('click', () => {
     if (video.volume === 0) { video.volume = 1; video.muted = false }
     else video.muted = !video.muted
-  }
-  volume.oninput = () => { video.muted = false; video.volume = Number(volume.value) }
+  })
+  volume.addEventListener('input', () => { video.muted = false; video.volume = Number(volume.value) })
   video.addEventListener('volumechange', audioState)
   audioState()
 
+  expand.hidden = !document.fullscreenEnabled || !stage.requestFullscreen || !document.exitFullscreen
   function size() {
-    const big = !!document.fullscreenElement || stage.classList.contains('expanded')
+    const big = !!document.fullscreenElement
+    if (video.error) controls.hidden = !big
     expand.setAttribute('aria-label', big ? 'Exit full screen' : 'Enter full screen')
     el('expandPath').setAttribute('d', big ? 'M4 10h6V4m4 0v6h6m0 4h-6v6m-4 0v-6H4' : 'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6')
     wake()
   }
   async function fullscreen() {
-    if (document.fullscreenElement) { await document.exitFullscreen(); return }
-    if (!stage.classList.contains('expanded') && stage.requestFullscreen) {
-      try { await stage.requestFullscreen(); return } catch {}
+    if (expand.hidden) return
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else if (!video.error) await stage.requestFullscreen()
+    } catch {
+      if (!document.fullscreenElement) expand.hidden = true
     }
-    stage.classList.toggle('expanded')
-    size()
   }
   document.addEventListener('fullscreenchange',size)
-  expand.onclick = fullscreen
-  video.ondblclick = fullscreen
+  expand.addEventListener('click',fullscreen)
+  video.addEventListener('dblclick',fullscreen)
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.defaultPrevented) return
-    if (e.key === 'Escape' && stage.classList.contains('expanded')) fullscreen()
     if (!e.repeat && e.code === 'Space' && !e.target.closest('button,a')) {
       e.preventDefault()
       toggle()
     }
     if (!started) return
+    if (!e.repeat && e.code === 'KeyF') void fullscreen()
+    if (video.error) return
     if (!e.repeat && e.code === 'KeyC') cc.click()
-    if (!e.repeat && e.code === 'KeyF') fullscreen()
     if (!e.repeat && e.code === 'KeyM') mute.click()
     if (['ArrowLeft','ArrowRight'].includes(e.key) && e.target !== volume) {
       e.preventDefault()
