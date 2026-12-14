@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { GoogleAnalytics } from "@next/third-parties/google";
 import { PROFILE } from "@/domain/profile-data";
 import { formatLlmsTxt, formatProfileJson } from "@/domain/protocol-export";
-import { SITE_URL } from "@/domain/site-config";
+import { GA_MEASUREMENT_ID, SITE_URL } from "@/domain/site-config";
 import { SiteShell } from "@/features/studio/site-shell";
 import "./globals.css";
 
@@ -59,6 +60,7 @@ export default function RootLayout({
           {children}
         </SiteShell>
       </body>
+      {process.env.NODE_ENV === "production" ? <GoogleAnalytics gaId={GA_MEASUREMENT_ID} /> : null}
     </html>
   );
 }

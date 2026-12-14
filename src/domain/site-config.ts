@@ -5,3 +5,5 @@ export function notePath(slug: string) {
 }
 
 export const WORK_SECTION_LABEL = "Selected work";
+
+export const GA_MEASUREMENT_ID = "G-ZMRVGPYHV3" as const;
