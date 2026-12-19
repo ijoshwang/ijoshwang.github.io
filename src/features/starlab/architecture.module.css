@@ -486,6 +486,15 @@
     gap: 9px;
     margin: 6px -1vw 0;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Leave a lane on each side for the characters moving into the cards. */
+    .before :is(h3, p) {
+      padding-inline: max(3vw, 14px);
+    }
+    .questions {
+      margin-inline: max(3vw, 14px);
+    }
+  }
   .josh {
     width: clamp(58px, 17vw, 80px);
   }

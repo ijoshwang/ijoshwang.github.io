@@ -1,0 +1,125 @@
+import { expect, test } from "@playwright/test";
+
+// Check the painted characters, so an empty or frozen overlay cannot pass.
+function characterRows(canvas: HTMLCanvasElement) {
+  const { width, height } = canvas;
+  const pixels = canvas.getContext("2d")!.getImageData(0, 0, width, height).data;
+  const green: number[] = [],
+    purple: number[] = [],
+    orange: number[] = [];
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (pixels[i + 3]! < 200) continue;
+    const r = pixels[i]!,
+      g = pixels[i + 1]!,
+      b = pixels[i + 2]!;
+    const y = Math.floor(i / 4 / width);
+    if (g > r + 10 && g > b + 10) green.push(y);
+    if (r > g + 10 && b > g + 10) purple.push(y);
+    if (r > g + 40 && g > b + 30) orange.push(y);
+  }
+  return [green, purple, orange].map((ys) => ys.reduce((sum, y) => sum + y, 0) / ys.length);
+}
+
+for (const [width, height] of [
+  [1440, 900],
+  [390, 844],
+] as const) {
+  test.describe(`studio scroll at ${width}px`, () => {
+    test.use({
+      viewport: { width, height },
+      reducedMotion: "no-preference",
+      isMobile: width < 760,
+    });
+
+    for (const side of ["inside", "outside"]) {
+      test(`three agents travel from ${side} to their workspaces and back`, async ({ page }) => {
+        await page.goto("/");
+        const home = page.locator("#home");
+        if (side === "outside") {
+          await page
+            .getByRole("banner")
+            .getByRole("button", { name: "Step outside", exact: true })
+            .click();
+          await expect(home).toHaveAttribute("data-side", "outside");
+          await expect(home).toHaveAttribute("data-crossing", "false");
+        }
+        const journey = page.locator("canvas[data-journey]");
+        const portraits = page.locator("[data-landing]:visible");
+        const scroll = (fraction: number) =>
+          home.evaluate(
+            (el, f) =>
+              scrollTo({ top: el.getBoundingClientRect().height * f, behavior: "instant" }),
+            fraction,
+          );
+        await expect(journey).toBeHidden();
+        await scroll(0.22);
+        await expect(journey).toBeVisible();
+        await expect(portraits).toHaveCount(0);
+        const early = await journey.evaluate(characterRows);
+        await scroll(0.66);
+        await expect
+          .poll(async () => {
+            const late = await journey.evaluate(characterRows);
+            return late.every((y, i) => y > early[i]! + 10);
+          })
+          .toBe(true);
+        await scroll(1);
+        await expect(journey).toBeHidden();
+        await expect(portraits).toHaveCount(3);
+        await scroll(0.22);
+        await expect(journey).toBeVisible();
+        await expect.poll(() => journey.evaluate(characterRows)).toEqual(early);
+        await scroll(0);
+        await expect(home).not.toHaveAttribute("data-departed");
+        await expect(journey).toBeHidden();
+
+        await scroll(0.5);
+        await expect(journey).toBeVisible();
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await expect(journey).toBeHidden();
+        await expect(portraits).toHaveCount(3);
+      });
+    }
+  });
+}
+
+test.describe("studio controls during the journey", () => {
+  test.use({
+    viewport: { width: 320, height: 568 },
+    isMobile: true,
+    hasTouch: true,
+    reducedMotion: "no-preference",
+  });
+
+  test("returning to a portrait after rotation keeps the opener in focus", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("canvas[data-journey]")).toHaveAttribute("data-awaiting");
+    const target = page.getByRole("button", { name: /purple cube/ });
+    await target.press("Enter");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.setViewportSize({ width: 568, height: 320 });
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(target).toBeInViewport();
+    await expect(target).toBeFocused();
+    await expect(page.locator("canvas[data-journey]")).toBeHidden();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: /orange triangle/ })).toBeFocused();
+  });
+
+  test("a missing sprite leaves the studio and all three workspace portraits intact", async ({
+    page,
+  }) => {
+    await page.route("**/scene/green-journey.webp", (route) => route.abort());
+    const failed = page.waitForEvent("requestfailed", (request) =>
+      request.url().endsWith("green-journey.webp"),
+    );
+    await page.goto("/");
+    await failed;
+    await page.mouse.wheel(0, 220);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
+    await expect(page.getByRole("button", { name: /green sphere/ })).toBeVisible();
+    await expect(page.locator("[data-landing]:visible")).toHaveCount(3);
+    await expect(page.locator("canvas[data-journey]")).toBeHidden();
+  });
+});

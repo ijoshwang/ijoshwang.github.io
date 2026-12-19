@@ -5,6 +5,7 @@ import { galleryProjects, type Profile } from "@/domain/profile-schema";
 import { StarLabStage } from "@/features/starlab/starlab-stage";
 import { newestFirst } from "./studio-view-model";
 import { StudioScene } from "./studio-scene";
+import { AgentJourney } from "./agent-journey";
 import { WorkGallery } from "./work-gallery";
 import { NotesIndex, PublishedNotes } from "./notes";
 import { About } from "./about";
@@ -22,6 +23,7 @@ export function OverviewView({ profile }: OverviewViewProps) {
   return (
     <>
       <StudioScene identity={profile.identity} agents={profile.starlab.agentChips} />
+      <AgentJourney />
 
       <section
         id="starlab"

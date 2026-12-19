@@ -181,7 +181,7 @@ function Workspaces({ starlab }: { starlab: StarLab }) {
           <div key={agentId} className={desk.workspace} data-agent={agentId}>
             <div className={desk.tray} />
             <div className={desk.label}>
-              <AgentArt id={agentId} className={desk.figure} />
+              <AgentArt id={agentId} className={desk.figure} landing />
               <div>
                 <b>{agent.name}</b>
                 <small>{agent.short}</small>

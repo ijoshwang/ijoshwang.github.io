@@ -18,6 +18,8 @@ Visitors can use the header, window, outdoor star or small arch in either scene 
 
 Use responsive stills independently of video. Keep the working image if the other fails. If both fail, show the introduction on its own. Omit controls that depend on a missing image.
 
+Scrolling from either opening illustration carries the green sphere to Codex, the purple cube to Gemini and the orange triangle to Hermes. Each lands on its own workspace card before the three move into the shared diagram. Both steps reverse with the scroll. Check the first step from the top of the page, since a direct link to StarLab skips it. Keep the characters in place when reduced motion is on or the artwork for the journey cannot load.
+
 ## Navigation
 
 Josh Wang links home. The primary links are StarLab, Work and About. Once the first Note is available, Notes appears between Work and About. GitHub stays on the right. On phones the left menu button reveals the same links in the same order. Escape closes the menu and restores focus to the button. Selecting a section moves focus to the destination.
