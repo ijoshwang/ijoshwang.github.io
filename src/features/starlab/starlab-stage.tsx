@@ -11,6 +11,7 @@ import type {
 } from "@/domain/profile-schema";
 import { createDay, dayView, reduceDay } from "./starlab-view-model";
 import { AgentArt, ClayIcon, sprites } from "./starlab-art";
+import { AgentTrio } from "./agent-trio";
 import { useDayPlayback } from "./use-day-playback";
 import { useDayMotion } from "./use-day-motion";
 import { Architecture } from "./architecture";
@@ -118,6 +119,7 @@ export function StarLabStage({ starlab }: { starlab: StarLab }) {
               )}
             </div>
             <section className={styles.memoryBank} aria-labelledby="bank-title">
+              <AgentTrio stop="bank" />
               <div className={styles.memoryHead}>
                 <ClayIcon index={sprites.memory} className={styles.clay} />
                 <h4 id="bank-title">My StarLab</h4>
@@ -134,11 +136,6 @@ export function StarLabStage({ starlab }: { starlab: StarLab }) {
                 ))}
                 {notes.length < 3 && (
                   <div className={styles.bankHint}>
-                    <div>
-                      <AgentArt id="codex" className={styles.companion} />
-                      <AgentArt id="gemini" className={styles.companion} />
-                      <AgentArt id="shopping-agent" className={styles.companion} />
-                    </div>
                     <p>My notes stay here when I switch agents.</p>
                   </div>
                 )}

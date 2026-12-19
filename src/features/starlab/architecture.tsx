@@ -67,7 +67,12 @@ export function Architecture({ starlab, moment, initial, choose }: ArchitectureP
           </p>
         </div>
         <div className={styles.assembly}>
-          <div className={styles.rack} role="group" aria-label={starlab.externalLayerLabel}>
+          <div
+            className={styles.rack}
+            role="group"
+            aria-label={starlab.externalLayerLabel}
+            data-stop="rack"
+          >
             <div>Orchestrators</div>
             <div>Specialist agents</div>
             {starlab.agentChips.map(({ id, name, short }) => (
@@ -174,14 +179,14 @@ export function Architecture({ starlab, moment, initial, choose }: ArchitectureP
 
 function Workspaces({ starlab }: { starlab: StarLab }) {
   return (
-    <div className={desk.table} aria-label="Example workspaces" role="group">
+    <div className={desk.table} aria-label="Example workspaces" role="group" data-stop="desk">
       {starlab.workspaces.map(({ agentId, examples }) => {
         const agent = starlab.agentChips.find(({ id }) => id === agentId)!;
         return (
           <div key={agentId} className={desk.workspace} data-agent={agentId}>
             <div className={desk.tray} />
             <div className={desk.label}>
-              <AgentArt id={agentId} className={desk.figure} />
+              <AgentArt id={agentId} className={desk.figure} landing />
               <div>
                 <b>{agent.name}</b>
                 <small>{agent.short}</small>

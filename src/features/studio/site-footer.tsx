@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { Check, Copy } from "lucide-react";
 import type { Profile } from "@/domain/profile-schema";
+import { AgentTrio } from "../starlab/agent-trio";
 import { GitHubIcon, LinkedInIcon } from "./brand-mark";
 import { SectionLink } from "./section-navigation";
 import { useCopyText } from "./use-copy-text";
@@ -69,6 +70,7 @@ export function SiteFooter({ identity }: { identity: Profile["identity"] }) {
           </div>
         </div>
         <div className={styles.base}>
+          <AgentTrio stop="footer" />
           <span>© 2026 {identity.name} · Crafted with AI agents.</span>
           <SectionLink section="top">
             Back to top <span aria-hidden="true">↑</span>

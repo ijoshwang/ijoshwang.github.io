@@ -30,7 +30,15 @@ export function ClayIcon({ index, className = "" }: { index: number; className?:
   );
 }
 
-export function AgentArt({ id, className = "" }: { id: StarLabAgentId; className?: string }) {
+export function AgentArt({
+  id,
+  className = "",
+  landing,
+}: {
+  id: StarLabAgentId;
+  className?: string;
+  landing?: boolean;
+}) {
   if (id === "chatgpt-dot") {
     return (
       <svg className={className} viewBox="0 0 24 24" fill="none" aria-hidden="true" color="#157667">
@@ -75,5 +83,12 @@ export function AgentArt({ id, className = "" }: { id: StarLabAgentId; className
       </svg>
     );
   }
-  return <i aria-hidden="true" className={`${styles.character} ${className}`} data-agent={id} />;
+  return (
+    <i
+      aria-hidden="true"
+      className={`${styles.character} ${className}`}
+      data-agent={id}
+      data-landing={landing}
+    />
+  );
 }

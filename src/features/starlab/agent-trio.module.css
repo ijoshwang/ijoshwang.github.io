@@ -1,0 +1,14 @@
+.trio {
+  display: flex;
+  justify-content: space-evenly;
+  pointer-events: none;
+  user-select: none;
+}
+
+.trio > i {
+  width: 30%;
+}
+
+.trio[data-away] {
+  visibility: hidden;
+}

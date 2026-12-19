@@ -68,6 +68,7 @@
 .art {
   container-type: inline-size;
   position: relative;
+  isolation: isolate;
   aspect-ratio: 1536 / 1024;
   user-select: none;
 }
@@ -314,6 +315,48 @@
 }
 .loop[data-ready="true"] {
   opacity: 1;
+}
+
+/* The characters leave the illustration and reappear on the workspace cards. */
+.empty {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  visibility: hidden;
+}
+.home[data-departed] .empty {
+  visibility: visible;
+}
+.home[data-departed] .art > img:not(.empty),
+.home[data-departed] .loop[data-ready="true"] {
+  opacity: calc(1 - var(--lift));
+  transition: none;
+}
+.home[data-departed] .art > [aria-haspopup="dialog"] {
+  /* Keep the portrait controls in the keyboard order during a flight. */
+  opacity: 0;
+  pointer-events: none;
+}
+.journey[data-awaiting] ~ section [data-landing] {
+  visibility: hidden;
+}
+.journey {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .journey[data-airborne] {
+    transition: opacity 200ms ease-out;
+  }
+  [data-agents-idle] .journey[data-airborne] {
+    opacity: 0;
+    transition-duration: 380ms;
+  }
 }
 
 .passage {

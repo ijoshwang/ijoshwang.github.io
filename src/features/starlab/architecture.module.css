@@ -486,6 +486,15 @@
     gap: 9px;
     margin: 6px -1vw 0;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Leave a lane on each side for the characters moving into the cards. */
+    .before :is(h3, p) {
+      padding-inline: max(3vw, 14px);
+    }
+    .questions {
+      margin-inline: max(3vw, 14px);
+    }
+  }
   .josh {
     width: clamp(58px, 17vw, 80px);
   }
@@ -709,6 +718,19 @@
 .agent[aria-pressed="true"] .actor {
   filter: drop-shadow(0 2px 2px rgb(35 7 7 / 0.4)) brightness(1.12);
 }
+/* Leave an imprint on each key as the three characters take off. */
+.rack[data-away] i.actor::before {
+  inset: 16%;
+  background: currentColor;
+  opacity: 0.16;
+  border-radius: 20%;
+}
+.rack[data-away] i.actor[data-agent="codex"]::before {
+  border-radius: 50%;
+}
+.rack[data-away] i.actor[data-agent="shopping-agent"]::before {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
 .anchor {
   position: absolute;
   top: var(--static-top, 50%);
@@ -723,7 +745,8 @@
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 616px) {
   .story {
-    --travel: clamp(640px, 109svh, 1160px);
+    /* The first tenth holds the workspace cards before the assembly starts. */
+    --travel: clamp(712px, 121svh, 1290px);
     --rail: clamp(76px, 7vw, 110px);
     width: min(100% - 2 * var(--rail), 1190px);
   }
@@ -775,6 +798,14 @@
   }
   .rack i.actor {
     opacity: var(--handover, 0);
+  }
+  /* Preserve the scrubbed opacity of the portrait's parent during handover. */
+  .stage [data-airborne]::before {
+    transition: opacity 200ms ease-out;
+  }
+  [data-agents-idle] .stage [data-airborne]::before {
+    opacity: 0;
+    transition-duration: 380ms;
   }
   .cables {
     opacity: var(--connect, 0);

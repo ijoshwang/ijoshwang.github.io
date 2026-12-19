@@ -105,6 +105,7 @@ export function StudioScene({
                   />
                 );
               })}
+              <img className={styles.empty} alt="" fetchPriority="low" />
               {!reduced && (
                 <video
                   key={side + "-motion"}

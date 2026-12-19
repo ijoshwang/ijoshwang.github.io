@@ -41,11 +41,6 @@
   --border-subtle: #e2e7f0;
   --border-strong: #cbd4e3;
   --accent-coding: #4f46e5;
-  --trio-art:
-    url("/scene/green-012.webp") -7% 50% / 47% auto no-repeat,
-    url("/scene/purple-016.webp") 55% 50% / 47% auto no-repeat,
-    url("/scene/orange-020.webp") 110% 50% / 47% auto no-repeat;
-  --trio-shadow: drop-shadow(0 2px 1px rgb(57 18 37 / 0.145));
 }
 
 @media (max-width: 47.5em) {
