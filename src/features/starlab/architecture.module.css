@@ -745,7 +745,8 @@
 }
 @media (prefers-reduced-motion: no-preference) and (min-height: 616px) {
   .story {
-    --travel: clamp(640px, 109svh, 1160px);
+    /* The first tenth holds the workspace cards before the assembly starts. */
+    --travel: clamp(712px, 121svh, 1290px);
     --rail: clamp(76px, 7vw, 110px);
     width: min(100% - 2 * var(--rail), 1190px);
   }

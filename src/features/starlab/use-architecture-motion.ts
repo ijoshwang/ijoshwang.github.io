@@ -105,7 +105,12 @@ export function useArchitectureMotion() {
 
     function position() {
       frame = 0;
-      const progress = distance ? clamp((top - root.getBoundingClientRect().top) / distance) : 1;
+      // Hold the entire scene together. Keep the handle tracking the actual
+      // scroll position even before the first file or character moves.
+      const fraction = distance ? clamp((top - root.getBoundingClientRect().top) / distance) : 1;
+      const pct = Math.round(fraction * 100);
+      if (distance && range.valueAsNumber !== pct) range.valueAsNumber = pct;
+      const progress = clamp((fraction - 0.1) / 0.9);
       if (last === progress && !keyboardJump) return;
       const ready = progress >= 0.875;
       const phase = ready
@@ -134,8 +139,6 @@ export function useArchitectureMotion() {
           assembly.style.setProperty("--loop", String(ease(progress, 0.659, 0.785)));
           assembly.style.setProperty("--arrows", String(ease(progress, 0.735, 0.865)));
         }
-        const pct = Math.round(progress * 100);
-        if (range.valueAsNumber !== pct) range.valueAsNumber = pct;
       }
       last = progress;
       if (keyboardJump && progress >= 0.99) {

@@ -79,10 +79,18 @@ function paintAgent(
       const a = fraction(t, start, edge);
       return {
         x: curve(x, x + lane * unit * 0.3, wall, wall, a),
+        // The delayed launch puts the triangle close to the header. Let
+        // it drop immediately and send the sphere below the desktop copy.
         y:
-          side === "outside" && left && width > 760
+          left && width > 760
             ? curve(y, exit - unit * 0.65, exit - unit * 0.4, exit, a)
-            : curve(y, y - unit * 0.32, exit - unit * 1.35, exit, a),
+            : curve(
+                y,
+                y + unit * (agent === "shopping-agent" ? 0.9 : -0.32),
+                exit - unit * 1.35,
+                exit,
+                a,
+              ),
       };
     }
     if (t <= turn) {
@@ -177,7 +185,7 @@ export function AgentJourney() {
     }));
 
     let frame = 0;
-    let start = 10;
+    let start = 0;
     let end = 0;
     function stop() {
       canvas.hidden = true;
@@ -216,9 +224,10 @@ export function AgentJourney() {
       // Landscape phones have to scroll to reveal the illustration itself.
       // Keep both the departure and the landing inside the viewport.
       const short = innerHeight < 616;
+      const hold = Math.min(innerHeight * 0.12, home.offsetHeight * 0.14);
       start = short
-        ? Math.max(10, ...travelers.map(({ origin }) => center(origin) - innerHeight * 0.8))
-        : 10;
+        ? Math.max(hold, ...travelers.map(({ origin }) => center(origin) - innerHeight * 0.8))
+        : hold;
       end = Math.max(
         start + 1,
         home.offsetHeight - header.offsetHeight - 22,

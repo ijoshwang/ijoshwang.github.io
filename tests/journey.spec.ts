@@ -81,6 +81,54 @@ for (const [width, height] of [
       });
     }
 
+    test("the trio stays put through small scrolls at each stop in both directions", async ({
+      page,
+    }) => {
+      await page.goto("/");
+      const opening = page.locator("canvas[data-journey]");
+      const tour = page.locator("canvas[data-tour]");
+      await expect(opening).toHaveAttribute("data-awaiting");
+      const positions = await page.evaluate(() => {
+        const header = document.querySelector("header")!.offsetHeight;
+        const link = (node: Element) => scrollY + node.getBoundingClientRect().top - header;
+        const diagram = document.getElementById("architecture")!;
+        const start = link(diagram.parentElement!) - 12;
+        const rack = link(diagram) - 12;
+        const bank = document.querySelector('[data-stop="bank"]')!.getBoundingClientRect();
+        return {
+          hero: document.getElementById("home")!.offsetHeight * 0.1,
+          desk: start + (rack - start) * 0.15,
+          rack: rack + 85,
+          bank:
+            scrollY + bank.top + (bank.height - innerHeight) / 2 + (innerWidth > 760 ? 115 : 42),
+          work: link(document.getElementById("work")!) + (innerWidth > 760 ? 55 : 22),
+          footer: document.documentElement.scrollHeight - innerHeight - 60,
+        };
+      });
+      const stops = Object.entries(positions);
+      for (const [name, target] of [...stops, ...stops.slice(0, -1).toReversed()]) {
+        await page.evaluate(async (y) => {
+          scrollTo({ top: y, behavior: "instant" });
+          await new Promise(requestAnimationFrame);
+          await new Promise(requestAnimationFrame);
+        }, target);
+        await expect(opening, name).toBeHidden();
+        await expect(tour, name).toBeHidden();
+        if (name === "desk") {
+          const shifts = await page
+            .locator("[data-landing]")
+            .evaluateAll((nodes) =>
+              nodes.map((node) => new DOMMatrix(getComputedStyle(node).transform).m41),
+            );
+          expect(shifts).toEqual([0, 0, 0]);
+        } else if (name !== "hero") {
+          const group = page.locator(`[data-stop="${name}"]`);
+          await expect(group).not.toHaveAttribute("data-away");
+          await expect(group.locator("i[data-agent]").first()).toBeInViewport();
+        }
+      }
+    });
+
     test("a direct link to the morning drawer continues through Work to the footer", async ({
       page,
     }) => {
@@ -92,7 +140,7 @@ for (const [width, height] of [
       await page.locator("#work").evaluate((node) => node.scrollIntoView());
       await expect(page.locator('[data-stop="work"] i:visible')).toHaveCount(3);
       await page.evaluate(() =>
-        scrollTo(0, document.documentElement.scrollHeight - innerHeight - 90),
+        scrollTo(0, document.documentElement.scrollHeight - innerHeight - 160),
       );
       await expect(tour).toBeVisible();
       expect((await tour.evaluate(characterRows)).every(Number.isFinite)).toBe(true);

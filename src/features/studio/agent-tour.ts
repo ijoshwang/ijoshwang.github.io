@@ -29,30 +29,49 @@ function fly(
   const lane = index - 1;
   const long = to.group.dataset.stop === "footer";
   const distance = end - start;
-  const takeoff = Math.min(long ? 0.17 : 0.32, 210 / distance);
-  // Wait to turn until the destination has room for all three sprites.
-  const below = innerHeight - (b.y - (end - scrollY));
-  const turn = Math.min(takeoff, Math.max(1, below * 0.58) / distance);
+  const takeoff = Math.min(0.48, (long ? 220 : 330) / distance);
+  const turn = Math.min(0.42, (long ? 86 : 210) / distance);
   const lift = Math.min(unit, innerHeight * 0.065);
+  const nearby = from.group.dataset.stop === "bank" && width <= 760;
 
   // The triangle leads out. Fan into single file along the margin, then
   // turn back in with the sphere first. Vertical travel follows the page
   // linearly so no character can outrun the viewport on a long gallery.
   function path(t: number) {
+    // The mobile drawer and gallery are only a few characters apart.
+    // Slide straight between them with a small stagger.
+    if (nearby) {
+      const slide = ease(t, (2 - index) * 0.035, 1 - index * 0.035);
+      const arc = Math.sin(slide * Math.PI);
+      return {
+        x: mix(a.x, b.x, slide) + unit * arc * 0.27,
+        y: mix(a.y, b.y, slide),
+        size: mix(a.size, b.size, slide),
+        angle: arc * 0.12,
+        cruise: arc * 0.45,
+      };
+    }
     const out = ease(t, takeoff * (2 - index) * 0.09, takeoff);
     const into = ease(t, 1 - turn, 1 - turn * (2 - index) * 0.09);
     const cruise = out * (1 - into);
     const wave = Math.sin(t * Math.PI * (long ? 6 : 2) - lane * 0.85);
     const jump = Math.sin(out * Math.PI);
     const land = Math.sin(into * Math.PI);
-    const bounce = Math.sin(Math.PI * fraction(into, 0.82, 1));
-    // Round the last corner below the notes and the footer's social links.
-    const y = mix(mix(a.y, b.y, t), b.y, ease(t, 1 - turn * 1.65, 1 - turn * 0.45));
+    // Match the motion of the page at each end instead of snapping from
+    // upward scrolling to downward flight. Keep the long middle linear.
+    const edge = Math.min(0.16, 48 / (b.y - a.y));
+    const glide = mix(mix(a.y, b.y, t * ease(t, 0, edge)), b.y, ease(t, 1 - edge, 1));
+    // Leave the gallery below the header and gather below the footer links
+    // before turning in. The social links sit on the left on phones.
+    const drop = long ? 1 - ease(t, 0, 0.48) : 0;
+    const gather = long && width > 760 ? ease(t, 1 - turn * 2.2, 1 - turn * 0.4) : 0;
+    const y = mix(glide, Math.min(b.y, innerHeight - unit * 1.1), gather);
+    const spacing = mix(unit * 1.18, b.size * 0.72, gather);
     const flip = long ? ease(t + lane * 0.05, 0.47, 0.68) * Math.PI * 2 : 0;
     return {
       x: mix(mix(a.x, wall, out), b.x, into) + wave * cruise * unit * 0.085,
-      y: y + lane * unit * cruise * 1.18 - lift * (jump * 0.62 + land * 0.5 + bounce * 0.17),
-      size: mix(mix(a.size, unit * 1.5, out), b.size, into),
+      y: y + (lane + drop * 0.78) * spacing * cruise - lift * (jump * 0.4 + land * 0.32),
+      size: mix(mix(a.size, unit * 1.5, out), b.size, Math.max(gather, into)),
       angle: (jump - land) * 0.45 + wave * cruise * 0.22 + flip,
       cruise,
     };
@@ -116,22 +135,41 @@ export function mountTour(canvas: HTMLCanvasElement, sprites: Sprite[], header: 
     // Keep each landing through both its section link and a centered view.
     // The drawer moves the trio up beside its title when the third note arrives.
     const inset = header.offsetHeight;
-    const bottom = document.documentElement.scrollHeight - innerHeight - 24;
-    const start = Math.min(top(diagram) - inset, bottom * 0.8);
+    const bottom =
+      document.documentElement.scrollHeight - innerHeight - Math.min(80, innerHeight * 0.1);
+    const start = Math.min(top(diagram) - inset + Math.min(112, innerHeight * 0.14), bottom * 0.8);
     const dayLink = top(day) - inset - 16;
     const drawer = centered(bank.group);
     const title = centered(work.group);
-    const pause = Math.min(innerHeight * 0.075, (title - drawer) * 0.15);
+    const gap = title - drawer;
+    const pause = Math.min(innerHeight * 0.15, gap * 0.2);
     // A landscape phone may need to scroll beyond #day to see the drawer.
     // On tall screens reserve enough scroll distance for each flight.
-    const travel = Math.min(160, (bottom - start) / 5, (title - drawer) * 0.6);
+    const travel = Math.min(310, (bottom - start) / 6, gap * 0.53);
     const arrive = Math.min(
       bottom - 4 * travel,
-      Math.max(start + travel, drawer - innerHeight * 0.25, Math.min(dayLink - 8, drawer - pause)),
+      Math.max(
+        start + travel,
+        drawer - innerHeight * 0.27,
+        Math.min(dayLink - innerHeight * 0.12, drawer - innerHeight * 0.14),
+      ),
     );
-    const leave = Math.min(bottom - 3 * travel, Math.max(arrive, dayLink + 32, drawer + pause));
+    // Wait for the trio to approach the header. Reserve travel first when
+    // both stops fit on screen together.
+    const nearHeader = (group: HTMLElement, clearance: number) => top(group) - inset - clearance;
+    const leave = Math.min(
+      bottom - 3 * travel,
+      Math.max(
+        arrive,
+        dayLink + 56,
+        Math.min(nearHeader(bank.group, bank.group.offsetHeight), title - pause - travel),
+      ),
+    );
     const land = Math.min(bottom - 2 * travel, Math.max(leave + travel, title - pause));
-    const depart = Math.min(bottom - travel, Math.max(land + pause, top(gallery) - inset + 10));
+    const depart = Math.min(
+      bottom - travel,
+      Math.max(land + pause, nearHeader(work.group, work.group.offsetHeight * 0.42)),
+    );
     flights = [
       { from: rack, to: bank, start, end: arrive },
       { from: bank, to: work, start: leave, end: land },
@@ -143,8 +181,8 @@ export function mountTour(canvas: HTMLCanvasElement, sprites: Sprite[], header: 
       flights.unshift({
         from: desk,
         to: rack,
-        start: centered(desk.actors[0]!),
-        end: Math.min(start - 22, centered(rack.actors[0]!)),
+        start: nearHeader(desk.actors[0]!, 48),
+        end: Math.min(start - 64, centered(rack.actors[0]!) - innerHeight * 0.1),
       });
     }
     queue();
