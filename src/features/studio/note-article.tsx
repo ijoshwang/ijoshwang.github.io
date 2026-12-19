@@ -1,18 +1,22 @@
 import type { Note, Profile } from "@/domain/profile-schema";
+import { starlabNote } from "@/domain/starlab-note";
+import { StarlabEssay } from "./essay/starlab-essay";
 import { notePath } from "@/domain/site-config";
 import { articleLinks } from "./studio-view-model";
+import { NoteMeta } from "./note-meta";
 import { ReadingLink } from "./notes";
 import chapter from "./chapter.module.css";
 import styles from "./notes.module.css";
 
 export function NoteArticle({ note, profile }: { note: Note; profile: Profile }) {
+  if (note.slug === starlabNote.slug) return <StarlabEssay note={note} />;
   const { exhibit, related } = articleLinks(profile, note);
 
   return (
     <article className={styles.article}>
-      <time className={chapter.chapter} dateTime={note.publishedOn}>
-        {note.publishedOn}
-      </time>
+      <div className={chapter.chapter}>
+        <NoteMeta note={note} />
+      </div>
       <h1 className={chapter.heading}>{note.title}</h1>
       {note.paragraphs.map((text, index) => (
         <p key={index}>{text}</p>

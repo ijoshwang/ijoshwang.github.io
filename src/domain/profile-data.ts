@@ -2,10 +2,11 @@ import { annotationExercise, annotationLead, annotationPhotos } from "./annotati
 import { ProfileSchema, type Profile } from "./profile-schema";
 import { launchCaptures, launchNotes } from "./smartisan";
 import { SITE_URL } from "./site-config";
+import { starlabNote } from "./starlab-note";
 
 const rawProfile: Profile = {
   version: "4.0.0",
-  updatedAt: "2026-12-14",
+  updatedAt: "2026-12-19",
   identity: {
     name: "Josh Wang",
     fullName: "Huijun (Josh) Wang",
@@ -484,7 +485,7 @@ const rawProfile: Profile = {
       links: [],
     },
   ],
-  notes: [],
+  notes: [starlabNote],
   designNotes: [
     {
       id: "context-outlives-models",

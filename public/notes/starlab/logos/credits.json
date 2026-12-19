@@ -1,0 +1,53 @@
+{
+  "source": "Lobe Icons, @lobehub/icons-static-svg 1.107.0, https://github.com/lobehub/lobe-icons",
+  "license": "license.txt",
+  "note": "The three-dot badge in dots.svg is an original illustration paired with the ChatGPT mark from Lobe Icons. All trademarks belong to their respective owners.",
+  "timeline": [
+    {
+      "period": "Late 2025",
+      "products": [
+        {
+          "name": "Cursor",
+          "icons": ["cursor.svg"]
+        },
+        {
+          "name": "Claude Code CLI",
+          "icons": ["claude.svg"]
+        }
+      ]
+    },
+    {
+      "period": "2026",
+      "products": [
+        {
+          "name": "OpenClaw",
+          "icons": ["openclaw.svg"]
+        },
+        {
+          "name": "Hermes Agent",
+          "icons": ["hermes.svg"]
+        },
+        {
+          "name": "ChatGPT",
+          "icons": ["chatgpt.svg"]
+        },
+        {
+          "name": "Codex",
+          "icons": ["codex.svg"]
+        },
+        {
+          "name": "Grok Bot",
+          "icons": ["grok.svg"]
+        },
+        {
+          "name": "ChatGPT dots",
+          "icons": ["chatgpt.svg", "dots.svg"]
+        },
+        {
+          "name": "Google Antigravity with Gemini",
+          "icons": ["antigravity.svg", "gemini.svg"]
+        }
+      ]
+    }
+  ]
+}

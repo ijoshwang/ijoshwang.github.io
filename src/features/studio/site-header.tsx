@@ -99,6 +99,7 @@ export function SiteHeader({
             <SectionLink
               key={item.id}
               section={item.id}
+              path={item.path}
               active={item.id === activeNav}
               onSelect={() => setOpen(false)}
             >

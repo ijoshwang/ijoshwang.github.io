@@ -113,8 +113,13 @@ export function useSectionNavigation(
         }
         return;
       }
+      // The browser can land on a fragment before hydration. If the reader
+      // already tabbed into the section, keep their link or player focused.
+      const target = document.getElementById(section);
+      const alreadyReading =
+        !event && target !== document.activeElement && target?.contains(document.activeElement);
       // A detail view owns Back, including restoring the exact opener and offset.
-      if (returningFromDialog) {
+      if (returningFromDialog || alreadyReading) {
         setActive(section);
       } else if (event || location.hash) {
         navigateToSection(section);
@@ -172,29 +177,40 @@ export function useSectionNavigation(
 
 export const SectionNavigation = createContext<{
   navigate: ((section: SectionId) => void) | null;
+  pathname: string;
   search: string;
   markLanding: () => void;
-}>({ navigate: null, search: "", markLanding: () => {} });
+}>({ navigate: null, pathname: "/", search: "", markLanding: () => {} });
 
 interface SectionLinkProps {
   section: SectionId;
+  path?: string;
   className?: string;
   active?: boolean;
   onSelect?: () => void;
   children: ReactNode;
 }
 
-export function SectionLink({ section, className, active, onSelect, children }: SectionLinkProps) {
-  const { navigate, search } = useContext(SectionNavigation);
+export function SectionLink({
+  section,
+  path,
+  className,
+  active,
+  onSelect,
+  children,
+}: SectionLinkProps) {
+  const { navigate, pathname, search } = useContext(SectionNavigation);
   return (
     <a
-      href={buildSectionHashUrl("/", section, search)}
+      href={
+        path ? buildSectionHashUrl(path, "top", search) : buildSectionHashUrl("/", section, search)
+      }
       className={className}
-      aria-current={active ? "location" : undefined}
+      aria-current={active ? (path === pathname ? "page" : "location") : undefined}
       onClick={(event) => {
         if (!plainClick(event)) return;
         onSelect?.();
-        if (navigate) {
+        if (navigate && !path) {
           event.preventDefault();
           navigate(section);
         }

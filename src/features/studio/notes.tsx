@@ -16,10 +16,12 @@ export const PublishedNotes = createContext<readonly Note[]>([]);
 export function ReadingLink({
   href,
   origin,
+  labelledBy,
   children,
 }: {
   href: string;
   origin: string;
+  labelledBy?: string;
   children: ReactNode;
 }) {
   const link = useRef<HTMLAnchorElement>(null);
@@ -32,7 +34,10 @@ export function ReadingLink({
       if (history.state?.readingLink !== key) return;
       const target = link.current;
       if (!target?.getClientRects().length) return;
-      history.replaceState({ ...history.state, readingLink: null }, "");
+      // A new document can treat programmatic focus as keyboard input even
+      // when a pointer opened the article. Keep the reader's place in both cases.
+      target.toggleAttribute("data-pointer-return", history.state.readingPointer === true);
+      history.replaceState({ ...history.state, readingLink: null, readingPointer: null }, "");
       target.focus({ preventScroll: true });
       target.scrollIntoView({ block: "nearest", behavior: "instant" });
     }
@@ -48,9 +53,15 @@ export function ReadingLink({
     <a
       ref={link}
       href={url}
+      aria-labelledby={labelledBy}
+      onBlur={(event) => event.currentTarget.removeAttribute("data-pointer-return")}
+      onKeyDown={(event) => event.currentTarget.removeAttribute("data-pointer-return")}
       onClick={(event) => {
         if (!plainClick(event)) return;
-        history.replaceState({ ...history.state, readingLink: key }, "");
+        history.replaceState(
+          { ...history.state, readingLink: key, readingPointer: event.detail > 0 },
+          "",
+        );
       }}
     >
       {children}

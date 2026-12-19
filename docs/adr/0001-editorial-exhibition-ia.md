@@ -20,14 +20,14 @@ Use responsive stills independently of video. Keep the working image if the othe
 
 ## Navigation
 
-Josh Wang links home. The primary links are StarLab, Work and About. GitHub stays on the right. On phones the left menu button reveals the same links in the same order. Escape closes the menu and restores focus to the button. Selecting a section moves focus to the destination.
+Josh Wang links home. The primary links are StarLab, Work and About. Once the first Note is available, Notes appears between Work and About. GitHub stays on the right. On phones the left menu button reveals the same links in the same order. Escape closes the menu and restores focus to the button. Selecting a section moves focus to the destination.
 
 - `#starlab` introduces the shared agent OS. Work stays accessible from the main navigation. The diagram leads into five scripted moments. The day plays in place and can be skipped by scrolling. Keep visible controls for manual reading, including reduced motion.
 - `#work` presents four exhibits from newest to oldest. WebPilot, Survey Platform, Annotation Tools and Phone Launch Sites each have a shareable link. Each card describes the product and shows approximate years. The detail view credits Josh’s role. Close it with the top-right button or Escape to choose another project. The public profile also lists other projects.
 - `#about` pairs a short bio with _The Joy of Building_, a one-minute film about Josh. Both viewpoints share the same inline player. Selecting Play starts the download and turns on English captions. The bio, related Notes and **Get in touch** link to `#contact` stay available if the player fails.
 - `#contact` offers email, address copying, LinkedIn, GitHub and a return to the top. About remains the active navigation link here.
 
-Use real links and keep section changes in the current history entry. Preserve query parameters during scrolling, jumps and compatibility redirects. The routes `/projects/` and `/about/` go to Work and About. The older `#tools` and `#thinking` links go to Work and StarLab.
+Use real links and keep section changes in the current history entry. Opening the Notes directory or an article creates its own history entry. Preserve query parameters during scrolling, jumps and compatibility redirects. The routes `/projects/` and `/about/` go to Work and About. The older `#tools` and `#thinking` links go to Work and StarLab.
 
 A detail view owns its fragment and one return point. Section tracking leaves it alone. Closing or going Back restores the opener and scroll position. Forward reopens the detail. A fresh exhibit link closes to its matching card.
 
@@ -37,8 +37,8 @@ Use the validated public profile for the human view, `?surface=agent`, `/llms.tx
 
 Only approved writing belongs in `profile.notes`. Keep drafts outside the public repository. Design principles stay in `designNotes`. Product documentation, routine release notes and support stay on the product site.
 
-Each Note has a permanent `/notes/<slug>/` address. An optional `exhibit` slug connects the piece directly to a gallery interaction in both directions. Other pieces appear in About. From the third publication onward, add the `#notes` index and its menu link between Work and About. When a view changes, keep the original intact and set `followUpTo` on the new piece to link both ways.
+Each Note has a permanent `/notes/<slug>/` address. An optional `exhibit` slug connects the piece directly to a gallery interaction in both directions. Other pieces appear in About. The menu links to `/notes/` from the first publication onward so the first piece is easy to find. List the latest writing first. Add highlights at `/#notes` between Work and About after three publications. Keep the menu destination stable. When a view changes, keep the original intact and set `followUpTo` on the new piece to link both ways.
 
-Home and individual Notes share a static route so the export always has a valid path, even with no writing. In that case, no Notes pages, index or menu link are generated.
+Home, the directory and individual Notes share a static route so the export always has a valid path, even with no writing. In that case, no Notes pages, index or menu link are generated.
 
 This single-page design keeps the reading order and project links stable on static hosting. It avoids separate project routes and a required tour. New media follows the [media workflow](../media-workflow.md).

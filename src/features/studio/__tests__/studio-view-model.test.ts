@@ -5,6 +5,7 @@ import {
   buildSectionHashUrl,
   findExhibit,
   findPortrait,
+  homeSections,
   parseInitialSurface,
   parseSectionHash,
   primaryNavItems,
@@ -14,15 +15,20 @@ import {
 } from "../studio-view-model";
 
 describe("studio single-page navigation view model", () => {
-  it("adds the Notes index between Work and About with the third publication", () => {
-    for (const count of [0, 1, 2]) {
+  it("links to the Notes directory from the first publication", () => {
+    expect(primaryNavItems(0).map((item) => item.label)).toEqual(["StarLab", "Work", "About"]);
+    for (const count of [1, 2, 3]) {
       const items = primaryNavItems(count);
-      expect(items.map((item) => item.label)).toEqual(["StarLab", "Work", "About"]);
-      expect(parseSectionHash("#notes", items)).toBeNull();
+      expect(items.map((item) => item.label)).toEqual(["StarLab", "Work", "Notes", "About"]);
+      expect(items[2]?.path).toBe("/notes/");
     }
-    const items = primaryNavItems(3);
-    expect(items.map((item) => item.label)).toEqual(["StarLab", "Work", "Notes", "About"]);
-    expect(parseSectionHash("#notes", items)).toBe("notes");
+  });
+
+  it("includes home highlights in section navigation only from the third publication", () => {
+    for (const count of [0, 1, 2]) {
+      expect(parseSectionHash("#notes", homeSections(count))).toBeNull();
+    }
+    expect(parseSectionHash("#notes", homeSections(3))).toBe("notes");
     expect(resolveNavForSection("notes")).toBe("notes");
   });
 
