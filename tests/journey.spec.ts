@@ -80,6 +80,81 @@ for (const [width, height] of [
         await expect(portraits).toHaveCount(3);
       });
     }
+
+    test("a direct link to the morning drawer continues through Work to the footer", async ({
+      page,
+    }) => {
+      await page.goto("/#day");
+      const tour = page.locator("canvas[data-tour]");
+      await expect(page.locator('[data-stop="rack"]')).toHaveAttribute("data-away");
+      await expect(page.locator('[data-stop="bank"]')).toBeInViewport();
+      await expect(page.locator('[data-stop="bank"] i:visible')).toHaveCount(3);
+      await page.locator("#work").evaluate((node) => node.scrollIntoView());
+      await expect(page.locator('[data-stop="work"] i:visible')).toHaveCount(3);
+      await page.evaluate(() =>
+        scrollTo(0, document.documentElement.scrollHeight - innerHeight - 90),
+      );
+      await expect(tour).toBeVisible();
+      expect((await tour.evaluate(characterRows)).every(Number.isFinite)).toBe(true);
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      await expect(page.locator('[data-stop="footer"] i:visible')).toHaveCount(3);
+      await expect(tour).toBeHidden();
+    });
+
+    test("the trio travels from the diagram through the full bank and Work to contact and back", async ({
+      page,
+    }) => {
+      await page.goto("/");
+      // The final moment fills the bank just as a complete autoplay does.
+      await page.getByRole("button", { name: /^22:00/ }).click();
+      await expect(page.locator("#day [data-note]")).toHaveCount(5);
+      await page.locator('[data-stop="bank"]').evaluate(async (node) => {
+        await Promise.all(node.getAnimations().map((animation) => animation.finished));
+      });
+      await page.locator("#architecture").evaluate((node) => node.scrollIntoView());
+      await expect(page.getByRole("slider", { name: /Move files/ })).toHaveValue("100");
+
+      const tour = page.locator("canvas[data-tour]");
+      const trio = (stop: string) => page.locator(`[data-stop="${stop}"] i[data-agent]`);
+      const center = (stop: string) =>
+        trio(stop)
+          .first()
+          .evaluate((node) => {
+            const rect = node.getBoundingClientRect();
+            return scrollY + rect.top + (rect.height - innerHeight) / 2;
+          });
+      const scroll = (y: number) =>
+        page.evaluate((top) => scrollTo({ top, behavior: "instant" }), y);
+      const rack = await page.evaluate(() => scrollY);
+      const bank = await center("bank");
+      const work = await center("work");
+      const footer = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      let from = rack;
+      for (const [stop, to] of [
+        ["bank", bank],
+        ["work", work],
+        ["footer", footer],
+        ["work", work],
+        ["bank", bank],
+        ["rack", rack],
+      ] as const) {
+        await scroll((from + to) / 2);
+        await expect(tour).toBeVisible();
+        expect((await tour.evaluate(characterRows)).every(Number.isFinite), stop).toBe(true);
+        await scroll(to);
+        await expect(tour).toBeHidden();
+        await expect(page.locator(`[data-stop="${stop}"]`)).not.toHaveAttribute("data-away");
+        await expect(trio(stop).filter({ visible: true })).toHaveCount(3);
+        await expect(trio(stop).first()).toBeInViewport();
+        from = to;
+      }
+
+      await scroll((work + footer) / 2);
+      await expect(tour).toBeVisible();
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await expect(tour).toBeHidden();
+      await expect(trio("footer").filter({ visible: true })).toHaveCount(3);
+    });
   });
 }
 
@@ -107,6 +182,36 @@ test.describe("studio controls during the journey", () => {
     await expect(page.getByRole("button", { name: /orange triangle/ })).toBeFocused();
   });
 
+  test("landscape connects the studio, unpinned workspaces and diagram", async ({ page }) => {
+    await page.setViewportSize({ width: 568, height: 320 });
+    await page.goto("/");
+    const opening = page.locator("canvas[data-journey]");
+    const tour = page.locator("canvas[data-tour]");
+    await expect(opening).toHaveAttribute("data-awaiting");
+    const [desk, rack] = await page.evaluate(() =>
+      (["desk", "rack"] as const).map((stop) => {
+        const rect = document
+          .querySelector(`[data-stop="${stop}"] i[data-agent]`)!
+          .getBoundingClientRect();
+        return scrollY + rect.top + (rect.height - innerHeight) / 2;
+      }),
+    );
+    const scroll = (y: number) => page.evaluate((top) => scrollTo({ top, behavior: "instant" }), y);
+    await scroll(desk! * 0.65);
+    await expect(opening).toBeVisible();
+    expect((await opening.evaluate(characterRows)).every(Number.isFinite)).toBe(true);
+    await scroll(desk! - 30);
+    await expect(opening).toBeHidden();
+    await expect(page.locator("[data-landing]:visible")).toHaveCount(3);
+    await scroll((desk! + rack!) / 2);
+    await expect(tour).toBeVisible();
+    expect((await tour.evaluate(characterRows)).every(Number.isFinite)).toBe(true);
+    await expect(page.locator("[data-landing]:visible")).toHaveCount(0);
+    await page.locator("#architecture").evaluate((node) => node.scrollIntoView());
+    await expect(page.locator('[data-stop="rack"]')).not.toHaveAttribute("data-away");
+    await expect(tour).toBeHidden();
+  });
+
   test("a missing sprite leaves the studio and all three workspace portraits intact", async ({
     page,
   }) => {
@@ -121,5 +226,7 @@ test.describe("studio controls during the journey", () => {
     await expect(page.getByRole("button", { name: /green sphere/ })).toBeVisible();
     await expect(page.locator("[data-landing]:visible")).toHaveCount(3);
     await expect(page.locator("canvas[data-journey]")).toBeHidden();
+    await expect(page.locator("canvas[data-tour]")).toBeHidden();
+    await expect(page.locator("[data-stop][data-away]")).toHaveCount(0);
   });
 });

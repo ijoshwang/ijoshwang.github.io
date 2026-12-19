@@ -18,7 +18,9 @@ Visitors can use the header, window, outdoor star or small arch in either scene 
 
 Use responsive stills independently of video. Keep the working image if the other fails. If both fail, show the introduction on its own. Omit controls that depend on a missing image.
 
-Scrolling from either opening illustration carries the green sphere to Codex, the purple cube to Gemini and the orange triangle to Hermes. Each lands on its own workspace card before the three move into the shared diagram. Both steps reverse with the scroll. Check the first step from the top of the page, since a direct link to StarLab skips it. Keep the characters in place when reduced motion is on or the artwork for the journey cannot load.
+Scrolling from either opening illustration carries the green sphere to Codex, the purple cube to Gemini and the orange triangle to Hermes. Each lands on its own workspace card before the three move into the shared diagram. They continue into My StarLab, pause beside Selected work and land on the footer divider above Back to top. The route reverses with the scroll. The day still plays independently. On phones or when three notes fill the drawer, the characters sit beside the My StarLab title.
+
+Check the first step from the top of the page, since a direct link to StarLab skips it. On short screens the workspace cards and diagram appear in reading order, with a separate flight between them. Keep the characters in place when reduced motion is on or the pose sheets cannot load.
 
 ## Navigation
 

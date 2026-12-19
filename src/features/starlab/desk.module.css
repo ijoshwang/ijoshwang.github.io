@@ -248,6 +248,11 @@
     opacity: calc(1 - 1.6 * var(--fold, 0));
   }
 }
+@media (max-height: 615px) {
+  .table[data-away] .figure {
+    visibility: hidden;
+  }
+}
 @media (prefers-reduced-motion: reduce), (max-height: 615px) {
   .table,
   .file,

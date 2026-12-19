@@ -1,7 +1,9 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { ease } from "../motion";
+import { type Sprite, clearFrame, drawFlight, fraction, mix, spriteAnchor } from "./agent-flight";
+import { mountTour } from "./agent-tour";
 import { scenes } from "./scene-art";
-import { PORTRAITS, type Portrait } from "./studio-view-model";
+import { PORTRAITS } from "./studio-view-model";
 import { useStudioView, type Side } from "./use-viewpoint";
 import styles from "./studio-scene.module.css";
 
@@ -31,35 +33,34 @@ const routes = {
   },
 } as const;
 
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const fraction = (t: number, from: number, to: number) =>
-  Math.max(0, Math.min(1, (t - from) / (to - from)));
-
 function curve(a: number, b: number, c: number, d: number, t: number) {
   const s = 1 - t;
   return s ** 3 * a + 3 * s * s * t * b + 3 * s * t * t * c + t ** 3 * d;
 }
 
-interface Traveler {
-  agent: Portrait["agent"];
-  sheet: HTMLImageElement;
+function center(node: HTMLElement) {
+  return scrollY + node.getBoundingClientRect().top + node.offsetHeight / 2;
+}
+
+interface Traveler extends Sprite {
   origin: HTMLElement;
   landing: HTMLElement;
 }
 
 function paintAgent(
   ctx: CanvasRenderingContext2D,
-  { agent, sheet, origin, landing }: Traveler,
+  traveler: Traveler,
   side: Side,
   progress: number,
   scale: number,
   bottom: number,
   width: number,
 ) {
+  const { agent, origin, landing } = traveler;
   const route = routes[agent];
   const [start, edge, turn, end] = route.times;
   const from = origin.getBoundingClientRect();
-  const to = landing.getBoundingClientRect();
+  const target = spriteAnchor(landing, agent);
   const x = from.left + from.width / 2;
   const y = from.top + from.height / 2;
   const left = agent === "codex";
@@ -67,12 +68,10 @@ function paintAgent(
   const unit = Math.min(73, Math.max(26, width * 0.054));
   const margin = Math.min(72, Math.max(18, width * 0.045));
   const wall = left ? margin : width - margin;
-  const exit = bottom - unit * 0.62;
+  const floor = innerHeight - unit * 0.9;
+  const exit = Math.min(floor, Math.max(innerHeight * 0.36, bottom - unit * 0.62));
   // Desktop portraits sit alongside the label, mobile portraits sit above it.
-  const ledge = width > 760 ? to.top : to.top - unit * 0.52;
-  // The painted sprite extends 28.5% beyond each side of its CSS box.
-  const finalSize = to.width * 1.57;
-  const targetX = to.left + to.width / 2 + (agent === "gemini" ? finalSize * 0.05 : 0);
+  const ledge = Math.min(floor, target.top - (width > 760 ? 0 : unit * 0.52));
 
   // Sweep out to the page edges, clear the text, then turn into each card.
   function point(t: number) {
@@ -92,18 +91,17 @@ function paintAgent(
     }
     const c = fraction(t, turn, end);
     return {
-      x: mix(wall, targetX, ease(c, 0, 0.86)),
-      y: mix(ledge, to.top + to.height / 2, ease(c, 0.52, 1)),
+      x: mix(wall, target.x, ease(c, 0, 0.86)),
+      y: mix(ledge, target.y, ease(c, 0.52, 1)),
     };
   }
 
-  const pose = point(progress);
   const a = fraction(progress, start, edge);
   const c = fraction(progress, turn, end);
   const u = fraction(progress, start, end);
   const size = mix(
     mix(route[side] * scale * (320 / 124), unit * 1.53, ease(a, 0, 1)),
-    finalSize,
+    target.size,
     ease(c, 0.5, 1),
   );
   const rest = left ? 5 : 4;
@@ -113,46 +111,58 @@ function paintAgent(
       : rest * ease(u * 1.3, 0, 1) + (7 - rest) * Math.sin(u * Math.PI),
   );
 
-  ctx.save();
+  const angle = lane * (0.37 * Math.sin(a * Math.PI) - 0.31 * Math.sin(c * Math.PI));
   const trail = ease(u, 0, 0.25) * (1 - ease(u, 0.8, 1));
-  if (trail > 0) {
-    ctx.lineCap = "round";
-    ctx.strokeStyle = route.tint;
-    ctx.globalAlpha = trail * 0.48;
-    let prev = pose;
-    for (let k = 1; k <= 18; k++) {
-      const next = point(progress - k * 0.0028);
-      ctx.beginPath();
-      ctx.moveTo(prev.x, prev.y);
-      ctx.lineTo(next.x, next.y);
-      ctx.lineWidth = unit * 0.11 * (1 - k / 20);
-      ctx.stroke();
-      prev = next;
-    }
-  }
-  ctx.globalAlpha = ease(progress, 0, 0.064);
-  ctx.translate(pose.x, pose.y);
-  ctx.rotate(lane * (0.37 * Math.sin(a * Math.PI) - 0.31 * Math.sin(c * Math.PI)));
-  const cell = sheet.naturalWidth / 4;
-  ctx.drawImage(
-    sheet,
-    (frame % 4) * cell,
-    Math.floor(frame / 4) * cell,
-    cell,
-    cell,
-    -size / 2,
-    -size / 2,
+  drawFlight(
+    ctx,
+    traveler,
+    point,
+    progress,
+    frame,
     size,
-    size,
+    angle,
+    trail,
+    unit,
+    ease(progress, 0, 0.064),
   );
-  ctx.restore();
 }
 
 export function AgentJourney() {
   const { side, unavailable, crossing, reduced } = useStudioView();
+  const tour = useRef<HTMLCanvasElement>(null);
   const overlay = useRef<HTMLCanvasElement>(null);
+  const [sprites, setSprites] = useState<Sprite[]>();
+
+  // The same poses travel the whole page, even when entering on a deep
+  // link or switching viewpoints midway through the gallery.
   useLayoutEffect(() => {
-    if (unavailable || crossing || reduced) return undefined;
+    if (reduced || sprites) return undefined;
+    let disposed = false;
+    const sheets = PORTRAITS.map(async ({ agent }) => {
+      const sheet = new Image();
+      sheet.fetchPriority = "low";
+      sheet.src = `/scene/${routes[agent].color}-journey.webp`;
+      await sheet.decode();
+      return { agent, sheet, tint: routes[agent].tint };
+    });
+    void Promise.all(sheets).then(
+      (loaded) => {
+        if (!disposed) setSprites(loaded);
+      },
+      () => {}, // Leave all static portraits intact if a sheet fails.
+    );
+    return () => {
+      disposed = true;
+    };
+  }, [reduced, sprites]);
+
+  useLayoutEffect(() => {
+    if (reduced || !sprites) return undefined;
+    return mountTour(tour.current!, sprites, document.querySelector("header")!);
+  }, [reduced, sprites]);
+
+  useLayoutEffect(() => {
+    if (!sprites || unavailable || crossing || reduced) return undefined;
     const canvas = overlay.current!;
     const context = canvas.getContext("2d");
     if (!context) return undefined;
@@ -160,14 +170,14 @@ export function AgentJourney() {
     const art = home.querySelector<HTMLElement>("." + styles.art)!;
     const empty = art.querySelector<HTMLImageElement>("." + styles.empty)!;
     const header = document.querySelector("header")!;
-    const travelers = PORTRAITS.map(({ agent, slug }) => ({
-      agent,
-      sheet: new Image(),
+    const travelers = PORTRAITS.map(({ agent, slug }, i) => ({
+      ...sprites[i]!,
       origin: document.getElementById("compare-" + slug)!,
       landing: document.querySelector<HTMLElement>(`[data-landing][data-agent="${agent}"]`)!,
     }));
 
     let frame = 0;
+    let start = 10;
     let end = 0;
     function stop() {
       canvas.hidden = true;
@@ -177,7 +187,7 @@ export function AgentJourney() {
     }
     const paint = () => {
       frame = 0;
-      const progress = fraction(scrollY, 10, end);
+      const progress = fraction(scrollY, start, end);
       // Returning from a portrait can scroll its opener to the middle of the
       // viewport. Keep the illustration visible while the reader tabs through it.
       const inspecting = travelers.some(({ origin }) =>
@@ -189,14 +199,8 @@ export function AgentJourney() {
         return;
       }
       const { bottom } = home.getBoundingClientRect();
-      const width = document.documentElement.clientWidth;
-      const height = innerHeight;
-      const ratio = Math.min(devicePixelRatio, 2);
+      const width = clearFrame(canvas, context);
       const scale = art.getBoundingClientRect().width / scenes[side].width;
-      if (canvas.width !== Math.round(width * ratio)) canvas.width = Math.round(width * ratio);
-      if (canvas.height !== Math.round(height * ratio)) canvas.height = Math.round(height * ratio);
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      context.clearRect(0, 0, width, height);
       for (const traveler of travelers)
         paintAgent(context, traveler, side, progress, scale, bottom, width);
       home.toggleAttribute("data-departed", true);
@@ -209,25 +213,27 @@ export function AgentJourney() {
       }
     }
     function measure() {
-      // Finish just before the bottom of the studio passes behind the header.
-      end = Math.max(11, home.offsetHeight - header.offsetHeight - 22);
+      // Landscape phones have to scroll to reveal the illustration itself.
+      // Keep both the departure and the landing inside the viewport.
+      const short = innerHeight < 616;
+      start = short
+        ? Math.max(10, ...travelers.map(({ origin }) => center(origin) - innerHeight * 0.8))
+        : 10;
+      end = Math.max(
+        start + 1,
+        home.offsetHeight - header.offsetHeight - 22,
+        short ? center(travelers[0]!.landing) - innerHeight * 0.72 : 0,
+      );
       queue();
     }
 
-    // Keep both static endpoints intact until every piece is ready. Deep
-    // links into Work or About need none of the extra images.
     let disposed = false;
     const resize = new ResizeObserver(measure);
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry?.isIntersecting || disposed) return;
       observer.disconnect();
       empty.src = `/scene/${side}-clear.webp`;
-      const sheets = travelers.map(({ agent, sheet }) => {
-        sheet.fetchPriority = "low";
-        sheet.src = `/scene/${routes[agent].color}-journey.webp`;
-        return sheet.decode();
-      });
-      void Promise.all([empty.decode(), ...sheets]).then(
+      void empty.decode().then(
         () => {
           if (disposed) return;
           [home, art, header, document.getElementById("starlab")!].forEach((el) =>
@@ -255,7 +261,12 @@ export function AgentJourney() {
       canvas.removeAttribute("data-awaiting");
       stop();
     };
-  }, [side, unavailable, crossing, reduced]);
+  }, [sprites, side, unavailable, crossing, reduced]);
 
-  return <canvas ref={overlay} className={styles.journey} data-journey aria-hidden="true" hidden />;
+  return (
+    <>
+      <canvas ref={overlay} className={styles.journey} data-journey aria-hidden="true" hidden />
+      <canvas ref={tour} className={styles.journey} data-tour aria-hidden="true" hidden />
+    </>
+  );
 }

@@ -126,6 +126,9 @@
     0 12px 23px #7340111c;
 }
 .memoryBank {
+  position: relative;
+  --crew-width: min(26%, 94px);
+  --crew-top: 26px;
   color: var(--label);
   display: flex;
   flex-direction: column;
@@ -136,6 +139,7 @@
   align-items: center;
   gap: 9px;
   margin-bottom: 13px;
+  padding-right: var(--crew-width);
 }
 .memoryHead .clay {
   width: 52px;
@@ -217,20 +221,37 @@
   line-height: 1.35;
   font-weight: 620;
 }
-.bankHint > div {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 3px;
-  margin-bottom: 14px;
+.memoryBank > [data-stop="bank"] {
+  position: absolute;
+  z-index: 1;
+  top: var(--crew-top);
+  right: 0;
+  width: var(--crew-width);
+  translate: 0 -50%;
 }
-.bankHint .companion {
-  width: clamp(53px, 4.7vw, 72px);
-}
-.bankHint .companion:nth-child(2) {
-  translate: 0 -7px;
+/* Keep the same three targets as the notes fill the drawer. */
+@media (min-width: 761px) {
+  .memoryBank:has(.bankHint) > [data-stop="bank"] {
+    top: 66%;
+    right: 50%;
+    translate: 50% -50%;
+    width: min(76%, clamp(170px, 15vw, 228px));
+  }
+  .memoryBank:has(.bankHint) > [data-stop="bank"] i:nth-child(2) {
+    translate: 0 -7px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .memoryBank > [data-stop="bank"] {
+      transition:
+        top 500ms ease-in-out,
+        right 500ms ease-in-out,
+        translate 500ms ease-in-out,
+        width 500ms ease-in-out;
+    }
+  }
 }
 .bankHint p {
+  padding-top: clamp(70px, 6vw, 90px);
   max-width: 21ch;
   text-wrap: balance;
   color: var(--label);
@@ -673,6 +694,9 @@
   }
 }
 @media (min-width: 761px) and (max-height: 810px) {
+  .memoryBank {
+    --crew-top: 21px;
+  }
   .storyHead {
     margin-bottom: 12px;
   }
@@ -762,12 +786,16 @@
   }
   .memoryBank {
     width: 100%;
+    --crew-top: 21px;
     background: linear-gradient(145deg, var(--light), var(--case));
     border-radius: 18px;
     padding: 6px 8px 8px;
     box-shadow:
       inset 0 1px 3px #fff8,
       0 3px var(--shade);
+  }
+  .memoryBank > [data-stop="bank"] {
+    right: 9px;
   }
   .memoryHead {
     gap: 5px;

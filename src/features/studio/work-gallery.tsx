@@ -5,6 +5,7 @@ import { ArrowRight, X, ZoomIn, ZoomOut } from "lucide-react";
 import type { Exhibit } from "@/domain/profile-schema";
 import { WORK_SECTION_LABEL } from "@/domain/site-config";
 import { detectImageError } from "../dom";
+import { AgentTrio } from "../starlab/agent-trio";
 import { useExhibitNavigation } from "./use-exhibit-navigation";
 import { ShowcaseFrame } from "./showcase-frame";
 import { Smartisan } from "./smartisan/smartisan";
@@ -88,6 +89,7 @@ export function WorkGallery({ projects }: { projects: readonly Exhibit[] }) {
     <section id="work" tabIndex={-1} aria-labelledby="work-heading" className="work-gallery">
       <div className="work-wrap">
         <p className="work-chapter">Gallery</p>
+        <AgentTrio stop="work" />
         <h2 id="work-heading">{WORK_SECTION_LABEL}</h2>
         <div className="work-grid">
           {projects.map((project) => {
