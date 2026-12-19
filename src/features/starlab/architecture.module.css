@@ -799,6 +799,14 @@
   .rack i.actor {
     opacity: var(--handover, 0);
   }
+  /* Preserve the scrubbed opacity of the portrait's parent during handover. */
+  .stage [data-airborne]::before {
+    transition: opacity 200ms ease-out;
+  }
+  [data-agents-idle] .stage [data-airborne]::before {
+    opacity: 0;
+    transition-duration: 380ms;
+  }
   .cables {
     opacity: var(--connect, 0);
     transform-origin: 50% top;

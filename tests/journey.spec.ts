@@ -81,6 +81,70 @@ for (const [width, height] of [
       });
     }
 
+    test("a two-second pause fades flights until the next scroll", async ({ page }) => {
+      await page.clock.install();
+      await page.goto("/");
+      const opening = page.locator("canvas[data-journey]");
+      const tour = page.locator("canvas[data-tour]");
+      await expect(opening).toHaveAttribute("data-awaiting");
+      await page.locator("#home").evaluate((node) => scrollTo(0, node.clientHeight / 2));
+      await expect(opening).toBeVisible();
+      await page.clock.fastForward(1700);
+      await expect(opening).toHaveCSS("opacity", "1");
+      await page.clock.fastForward(400);
+      await expect(opening).toHaveCSS("opacity", "0");
+      await page.setViewportSize({ width, height: height - 24 });
+      await opening.evaluate(async (canvas) => {
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+        await Promise.all(canvas.getAnimations().map((animation) => animation.finished));
+      });
+      await expect(opening).toHaveCSS("opacity", "0");
+      await page.evaluate(() => scrollBy(0, -16));
+      await expect(opening).toHaveCSS("opacity", "1");
+
+      await page.evaluate(() =>
+        scrollTo(0, document.documentElement.scrollHeight - innerHeight - 200),
+      );
+      await expect(tour).toBeVisible();
+      await expect(tour).toHaveCSS("opacity", "1");
+      await page.clock.fastForward(2100);
+      await expect(tour).toHaveCSS("opacity", "0");
+      await page.evaluate(() => scrollBy(0, 16));
+      await expect(tour).toHaveCSS("opacity", "1");
+    });
+
+    test("only moving portraits fade in the pinned diagram", async ({ page }) => {
+      await page.clock.install();
+      await page.goto("/#starlab");
+      await expect(page.locator('[data-stop="work"]')).toHaveAttribute("data-away");
+      const portraits = page.locator("i[data-landing]:visible");
+      const opacity = () =>
+        portraits.evaluateAll((nodes) =>
+          nodes.map((node) => getComputedStyle(node, "::before").opacity),
+        );
+      await expect(portraits).toHaveCount(3);
+      const slider = page.getByRole("slider", { name: /Move files/ });
+      await slider.evaluate((input: HTMLInputElement) => {
+        input.value = "31";
+        input.dispatchEvent(new Event("input"));
+      });
+      await expect
+        .poll(() =>
+          portraits.first().evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).m41),
+        )
+        .toBeGreaterThan(1);
+      await page.clock.fastForward(2100);
+      await expect.poll(opacity).toEqual(["0", "0", "0"]);
+      await page.evaluate(() => scrollBy(0, -16));
+      await expect.poll(opacity).toEqual(["1", "1", "1"]);
+
+      await page.locator("#starlab").evaluate((node) => node.scrollIntoView());
+      await expect(slider).toHaveValue("0");
+      await page.clock.fastForward(2600);
+      await expect.poll(opacity).toEqual(["1", "1", "1"]);
+    });
+
     test("the trio stays put through small scrolls at each stop in both directions", async ({
       page,
     }) => {

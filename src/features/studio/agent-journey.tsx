@@ -7,6 +7,8 @@ import { PORTRAITS } from "./studio-view-model";
 import { useStudioView, type Side } from "./use-viewpoint";
 import styles from "./studio-scene.module.css";
 
+const FLIGHT_IDLE_MS = 2000;
+
 // Pose sheets are four columns by three rows. The final frames match the
 // portraits in starlab-art.module.css. Each character takes a different route.
 const routes = {
@@ -141,6 +143,29 @@ export function AgentJourney() {
   const overlay = useRef<HTMLCanvasElement>(null);
   const [sprites, setSprites] = useState<Sprite[]>();
 
+  // Share one pause across the canvases and the workspace jump. Repainting
+  // for a resize or a new note must not wake the agents while someone reads.
+  useLayoutEffect(() => {
+    if (reduced) return undefined;
+    const main = overlay.current!.closest("main")!;
+    const hide = () => main.setAttribute("data-agents-idle", "");
+    let lastY = scrollY;
+    let timer = window.setTimeout(hide, FLIGHT_IDLE_MS);
+    function resume() {
+      if (lastY === scrollY) return;
+      lastY = scrollY;
+      main.removeAttribute("data-agents-idle");
+      window.clearTimeout(timer);
+      timer = window.setTimeout(hide, FLIGHT_IDLE_MS);
+    }
+    window.addEventListener("scroll", resume, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", resume);
+      window.clearTimeout(timer);
+      main.removeAttribute("data-agents-idle");
+    };
+  }, [reduced]);
+
   // The same poses travel the whole page, even when entering on a deep
   // link or switching viewpoints midway through the gallery.
   useLayoutEffect(() => {
@@ -189,6 +214,7 @@ export function AgentJourney() {
     let end = 0;
     function stop() {
       canvas.hidden = true;
+      canvas.removeAttribute("data-airborne");
       canvas.width = 0;
       home.removeAttribute("data-departed");
       home.style.removeProperty("--lift");
@@ -212,7 +238,9 @@ export function AgentJourney() {
       for (const traveler of travelers)
         paintAgent(context, traveler, side, progress, scale, bottom, width);
       home.toggleAttribute("data-departed", true);
-      home.style.setProperty("--lift", String(ease(progress, 0, 0.064)));
+      const lift = ease(progress, 0, 0.064);
+      home.style.setProperty("--lift", String(lift));
+      canvas.toggleAttribute("data-airborne", lift === 1);
       canvas.hidden = false;
     };
     function queue() {
@@ -275,7 +303,14 @@ export function AgentJourney() {
   return (
     <>
       <canvas ref={overlay} className={styles.journey} data-journey aria-hidden="true" hidden />
-      <canvas ref={tour} className={styles.journey} data-tour aria-hidden="true" hidden />
+      <canvas
+        ref={tour}
+        className={styles.journey}
+        data-tour
+        data-airborne
+        aria-hidden="true"
+        hidden
+      />
     </>
   );
 }

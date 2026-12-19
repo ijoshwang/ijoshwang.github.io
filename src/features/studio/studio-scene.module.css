@@ -349,6 +349,16 @@
   z-index: 9;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .journey[data-airborne] {
+    transition: opacity 200ms ease-out;
+  }
+  [data-agents-idle] .journey[data-airborne] {
+    opacity: 0;
+    transition-duration: 380ms;
+  }
+}
+
 .passage {
   position: absolute;
   pointer-events: none;

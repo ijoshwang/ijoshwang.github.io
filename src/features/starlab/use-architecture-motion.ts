@@ -44,6 +44,7 @@ function measureFlights(stage: HTMLElement) {
         to = center(key, stage);
       return {
         actor,
+        key,
         dx: to.x - from.x,
         dy: to.y - from.y,
         scale: key.offsetWidth / actor.offsetWidth,
@@ -65,9 +66,13 @@ function measureFlights(stage: HTMLElement) {
     const open = ease(t, 0.094, 0.403);
     table.style.transform = `translateY(${gap * (1 - open)}px)`;
     table.style.setProperty("--unpack", String(unpack));
-    actors.forEach(({ actor, dx, dy, scale }, i) => {
+    actors.forEach(({ actor, key, dx, dy, scale }, i) => {
       const jump = ease(t, 0.09 + i * 0.013, 0.369 + i * 0.013);
       const arc = Math.sin(Math.PI * jump);
+      // The workspace portrait and its key briefly overlap during handover.
+      const airborne = jump > 0 && jump < 1;
+      actor.toggleAttribute("data-airborne", airborne);
+      key.toggleAttribute("data-airborne", airborne);
       actor.style.transform = `translate3d(${dx * jump}px,${dy * jump - arc * 32}px,0) rotate(${arc * (i === 1 ? -9 : 8)}deg) scale(${1 + (scale - 1) * jump})`;
       actor.style.opacity = String(1 - ease(t, 0.364, 0.412));
     });

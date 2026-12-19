@@ -22,6 +22,8 @@ Scrolling from either opening illustration carries the green sphere to Codex, th
 
 Check the first step from the top of the page, since a direct link to StarLab skips it. On short screens the workspace cards and diagram appear in reading order, with a separate flight between them. Keep the characters in place when reduced motion is on or the pose sheets cannot load.
 
+After two seconds without vertical scrolling, airborne characters and their trails fade out. Scrolling in either direction fades them back in at the current point on the route. Characters at rest stay visible. Resizing the window or advancing the day demo should leave a paused flight hidden.
+
 ## Navigation
 
 Josh Wang links home. The primary links are StarLab, Work and About. Once the first Note is available, Notes appears between Work and About. GitHub stays on the right. On phones the left menu button reveals the same links in the same order. Escape closes the menu and restores focus to the button. Selecting a section moves focus to the destination.
