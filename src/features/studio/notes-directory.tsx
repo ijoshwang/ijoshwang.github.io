@@ -1,0 +1,47 @@
+import type { Note } from "@/domain/profile-schema";
+import { notePath } from "@/domain/site-config";
+import { starlabNote } from "@/domain/starlab-note";
+import { Cover } from "./essay/cover";
+import { NoteMeta } from "./note-meta";
+import { ReadingLink } from "./notes";
+import { newestFirst } from "./studio-view-model";
+import chapter from "./chapter.module.css";
+import styles from "./notes.module.css";
+
+export function NotesDirectory({ notes }: { notes: readonly Note[] }) {
+  return (
+    <section aria-labelledby="notes-title" className={styles.directory}>
+      <h1 className={chapter.heading} id="notes-title">
+        Notes
+      </h1>
+      <ol>
+        {newestFirst(notes).map((note) => (
+          <li key={note.slug}>
+            <ReadingLink
+              origin="directory"
+              href={notePath(note.slug)}
+              labelledBy={`title-${note.slug}`}
+            >
+              <div className={styles.heading}>
+                {note.series && <span className={chapter.chapter}>{note.series}</span>}
+                <h2 id={`title-${note.slug}`}>{note.title}</h2>
+              </div>
+              {note.slug === starlabNote.slug && (
+                <div className={styles.art}>
+                  <Cover />
+                </div>
+              )}
+              {note.summary && <p>{note.summary}</p>}
+              <div className={styles.meta}>
+                <NoteMeta note={note} />
+                <span className={styles.arrow} aria-hidden="true">
+                  →
+                </span>
+              </div>
+            </ReadingLink>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

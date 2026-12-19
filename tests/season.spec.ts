@@ -43,10 +43,13 @@ test("only Hong Kong December 18 through 26 includes a touch target and tab stop
     await expect(trigger).toBeHidden();
     await page.keyboard.press("Escape");
     await expect(trigger).toHaveAttribute("aria-pressed", "false");
+    // Each date in this tab should exercise the same Inside-to-Outside change.
+    await page.getByRole("button", { name: "Back inside", exact: true }).tap();
+    await expect(page.getByRole("button", { name: "Step outside", exact: true })).toBeVisible();
   }
 });
 
-test("the silent hint, mute, interruption and replay respond to keyboard input", async ({
+test("the silent fold and lit tree have no speaker button and support keyboard mute", async ({
   page,
 }) => {
   await page.clock.install({ time: start });
@@ -66,17 +69,23 @@ test("the silent hint, mute, interruption and replay respond to keyboard input",
   await page.clock.fastForward(2300);
   await expect(trigger).toHaveAttribute("data-flat", "false");
   await expect(sound).not.toHaveAttribute("data-sound", "started");
+  const speaker = page.getByRole("button", { name: /mute Christmas bells/i, includeHidden: true });
+  await expect(speaker).toHaveCount(0);
   await trigger.focus();
-  const mute = page.getByRole("button", { name: "Mute Christmas bells" });
-  await mute.press("Enter");
+  await expect(speaker).toHaveCount(0);
+  await trigger.press("m");
   await trigger.press("Space");
   await expect(trigger).toHaveAttribute("aria-pressed", "true");
   await expect(sound).not.toHaveAttribute("data-sound", "started");
   await page.clock.fastForward(4000);
   await expect(trigger).toHaveAttribute("aria-pressed", "false");
-  await mute.press("Enter");
+  await trigger.press("m");
   await trigger.press("Enter");
   await expect(sound).toHaveAttribute("data-sound", "started");
+  await expect(speaker).toHaveCount(0);
+  await trigger.press("Enter");
+  await expect(trigger).toHaveAttribute("aria-pressed", "false");
+  await trigger.press("Enter");
   await page.getByRole("link", { name: "WebPilot", exact: true }).click();
   await expect(trigger).toBeHidden();
   await page.keyboard.press("Escape");

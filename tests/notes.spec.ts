@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Note } from "../src/domain/profile-schema";
@@ -61,18 +61,169 @@ function buildNotes(root: string, count: number) {
   return join(root, "out");
 }
 
-test("the public build contains no sample Notes", async ({ page, request }) => {
-  await page.goto("/");
-  await expect(page.locator("#notes, nav a[href$='#notes']")).toHaveCount(0);
-  expect((await (await request.get("/profile.json")).json()).notes).toEqual([]);
+const firstTitle = "Why I Started Building StarLab";
+const firstSlug = "why-i-started-building-starlab";
+
+test("the exported profile lists the real essay and excludes fixture articles", async ({
+  request,
+}) => {
+  const { notes: exported } = await (await request.get("/profile.json")).json();
+  expect(exported).toMatchObject([{ slug: firstSlug, title: firstTitle }]);
+  expect(await (await request.get("/llms.txt")).text()).toContain("/notes/" + firstSlug + "/");
   expect((await request.get("/notes/sample-original/")).status()).toBe(404);
 });
 
-for (const count of [1, 2, 3]) {
+for (const [width, height] of [
+  [1366, 768],
+  [390, 844],
+] as const) {
+  const phone = width === 390;
+  test.describe("Notes at " + width + "px", () => {
+    test.use({ viewport: { width, height }, isMobile: phone, hasTouch: phone });
+    test("read the illustrated essay from home and return to the directory", async ({ page }) => {
+      const nav = page.getByRole("navigation", { name: "Primary" });
+      const menu = page.getByRole("button", { name: "Open menu" });
+      const directory = page.locator("header nav a", { hasText: "Notes" });
+      const entry = page.getByRole("main").getByRole("link", { name: new RegExp(firstTitle) });
+      const query = "?via=home";
+      const url = "/notes/" + firstSlug + "/" + query;
+      await page.goto("/" + query);
+      await expect(page.locator("#notes")).toHaveCount(0);
+      await expect(directory).toHaveAttribute("href", "/notes/" + query);
+      if (phone) await menu.tap();
+      await expect(nav.getByRole("link")).toHaveText(["StarLab", "Work", "Notes", "About"]);
+      await directory.click();
+      await expect(page).toHaveURL("/notes/" + query);
+      await expect(page.getByRole("heading", { level: 1, name: "Notes" })).toBeVisible();
+      await expect(entry).toHaveAttribute("href", url);
+      await expect(entry.locator("img")).toBeVisible();
+      await expect(entry.locator("time")).toHaveText("December 19, 2026");
+      await expect(entry).toContainText("6 min read");
+      await expect(entry.locator("p")).toContainText("StarLab");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      const outside = page.getByRole("button", { name: "Step outside" });
+      const inside = page.getByRole("button", { name: "Back inside" });
+      await outside.click();
+      await expect(inside).toBeVisible();
+      await page.reload();
+      await expect(inside).toBeVisible();
+      if (phone) await entry.tap();
+      else await entry.click();
+      await expect(page).toHaveURL(url);
+      await expect(page.getByRole("heading", { level: 1, name: firstTitle })).toBeVisible();
+      await expect(inside).toBeVisible();
+      await expect(page.locator("article time")).toHaveText("December 19, 2026");
+      await expect(page.locator("article")).toContainText("6 min read");
+      await expect(page.locator("figure.support")).toHaveCount(5);
+      await expect(page.locator("figure.leaf")).toHaveCount(5);
+      for (let i = 1; i <= 5; i++) {
+        const stage = page.locator("#stage-" + i);
+        await stage.scrollIntoViewIfNeeded();
+        await expect(stage).toBeInViewport();
+        await expect(stage.locator("figcaption")).toBeVisible();
+      }
+      const tree = page.locator("#stage-3");
+      await tree.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
+      const treeTop = () => tree.evaluate((node) => node.getBoundingClientRect().top);
+      const before = await treeTop();
+      await inside.click();
+      await expect(outside).toBeVisible();
+      await expect.poll(async () => Math.abs((await treeTop()) - before)).toBeLessThan(2);
+      const closing = page.locator("#closing p");
+      await closing.scrollIntoViewIfNeeded();
+      expect(await closing.innerText()).toBe(
+        "AI agents come and go.\nYour environment stays with you.",
+      );
+      await expect(page.getByRole("link", { name: /Back to top/ })).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      await page.goBack();
+      await expect(entry).toBeFocused();
+      await expect(entry).toHaveCSS("outline-style", "none");
+      await expect(outside).toBeVisible();
+      await entry.click();
+      await expect(page).toHaveURL(url);
+      await expect(directory).toHaveAttribute("href", "/notes/" + query);
+      if (phone) await menu.tap();
+      await directory.click();
+      await expect(page).toHaveURL("/notes/" + query);
+      await expect(entry).toBeVisible();
+    });
+  });
+}
+
+test("the header carries the same theme between home and Notes", async ({ page }) => {
+  await page.goto("/");
+  const inside = page.getByRole("button", { name: "Back inside", exact: true });
+  const outside = page.getByRole("button", { name: "Step outside", exact: true });
+  await outside.click();
+  await expect(inside).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "Primary" })
+    .getByRole("link", { name: "Notes" })
+    .click();
+  await expect(page).toHaveURL("/notes/");
+  await expect(inside).toBeVisible();
+  await inside.click();
+  await expect(outside).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL("/");
+  await expect(outside).toBeVisible();
+});
+
+test("returning to About preserves link focus and only shows the ring for keyboard readers", async ({
+  page,
+}) => {
+  const read = page.locator("#about a[href^='/notes/']");
+  await page.goto("/#about");
+  await expect(page.locator("#about")).toBeFocused();
+  await read.click();
+  await expect(page).toHaveURL("/notes/" + firstSlug + "/");
+  await page.goBack();
+  await expect(read).toBeFocused();
+  await expect(read).toHaveCSS("outline-style", "none");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(read).toBeFocused();
+  await expect(read).toHaveCSS("outline-style", "solid");
+  await read.press("Enter");
+  await expect(page).toHaveURL("/notes/" + firstSlug + "/");
+  await page.goBack();
+  await expect(read).toBeFocused();
+  await expect(read).toHaveCSS("outline-style", "solid");
+});
+
+test("replay and compare the inline decision trees without moving the following paragraph", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/notes/" + firstSlug + "/");
+  const stage = page.locator("#stage-4");
+  await stage.evaluate((element) =>
+    element.scrollIntoView({ block: "start", behavior: "instant" }),
+  );
+  await expect(stage).toHaveAttribute("data-position", "3");
+  const nextParagraph = () =>
+    stage.evaluate((element) => element.nextElementSibling!.getBoundingClientRect().top + scrollY);
+  const top = await nextParagraph();
+  await stage.getByRole("button", { name: "Replay the change to A project index" }).click();
+  await expect(stage).toHaveAttribute("data-position", /^2(\.|$)/);
+  await expect(stage).toHaveAttribute("data-position", "3");
+  const dot = stage.getByRole("button", { name: "View 04 · A project index" });
+  await dot.press("ArrowLeft");
+  await expect(stage).toHaveAttribute("data-position", "2");
+  await expect(stage.locator("figcaption")).toContainText("my dot");
+  await expect(stage.locator("svg.view:visible [data-draw=dotWindow]")).toHaveAttribute(
+    "visibility",
+    "visible",
+  );
+  await expect(stage.locator("svg.view:visible [data-draw=dotLabel]")).toContainText("my dot");
+  expect(await nextParagraph()).toBeCloseTo(top, 1);
+});
+
+for (const count of [0, 2, 3]) {
   test(
-    "context and direct article routes with " +
-      count +
-      (count === 1 ? " published Note" : " published Notes"),
+    "context and direct article routes with " + count + " published Notes",
     async ({ page, baseURL }, info) => {
       test.setTimeout(120000);
       const dir = buildNotes(info.outputPath("site"), count);
@@ -84,6 +235,13 @@ for (const count of [1, 2, 3]) {
       });
       const query = "?via=a&via=b";
       const home = "/" + query;
+      if (count === 0) {
+        await page.goto(home);
+        await expect(page.locator("#notes, nav a[href*='/notes/']")).toHaveCount(0);
+        expect(existsSync(join(dir, "notes", "index.html"))).toBe(false);
+        expect(JSON.parse(readFileSync(join(dir, "profile.json"), "utf8")).notes).toEqual([]);
+        return;
+      }
       const article = "/notes/sample-original/" + query;
       await page.goto(home + "#webpilot");
       const read = page.getByRole("link", { name: /Read “Sample original”/ });
@@ -95,18 +253,19 @@ for (const count of [1, 2, 3]) {
       await expect(read).toBeFocused();
       await page.keyboard.press("Escape");
       await expect(page.locator("#card-webpilot")).toBeFocused();
-      await expect(page.locator("#about a[href*='sample-about']")).toHaveCount(count >= 2 ? 1 : 0);
+      await expect(page.locator("#about a[href*='sample-about']")).toHaveCount(1);
       await expect(page.locator("#notes")).toHaveCount(count === 3 ? 1 : 0);
       const nav = page.getByRole("navigation", { name: "Primary" });
       const index = nav.getByRole("link", { name: "Notes" });
-      await expect(index).toHaveCount(count === 3 ? 1 : 0);
+      await expect(index).toHaveAttribute("href", "/notes/" + query);
       if (count === 3) {
         await page.setViewportSize({ width: 390, height: 844 });
         await page.getByRole("button", { name: "Open menu" }).press("Enter");
         await expect(nav.getByRole("link")).toHaveText(["StarLab", "Work", "Notes", "About"]);
-        await index.press("Enter");
-        await expect(page.locator("#notes")).toBeFocused();
         await expect(page.locator("#notes a")).toHaveCount(3);
+        await index.press("Enter");
+        await expect(page).toHaveURL("/notes/" + query);
+        await expect(page.locator("main a[href^='/notes/sample-']")).toHaveCount(3);
       }
       await page.goto(article);
       await page.reload();

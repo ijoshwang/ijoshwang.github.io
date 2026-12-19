@@ -158,6 +158,9 @@ export type DesignNote = z.infer<typeof DesignNoteSchema>;
 const ExhibitSlug = z.enum(["webpilot", "survey-editor", "phone-launch", "ai-annotation"]);
 
 const NoteSchema = z.strictObject({
+  series: z.string().trim().min(1).optional(),
+  summary: z.string().trim().min(1).optional(),
+  readingMinutes: z.number().int().positive().optional(),
   status: z.literal("published"),
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   publishedOn: z.iso.date(),

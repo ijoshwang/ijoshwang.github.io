@@ -19,10 +19,6 @@
   height: var(--head);
   pointer-events: none;
 }
-/* Keep hover through the gap between the fold and mute control. */
-.corner:has(.mute) {
-  pointer-events: auto;
-}
 .art {
   position: absolute;
   top: 0;
@@ -90,19 +86,4 @@
 }
 .art [data-part="tree"] {
   transform-origin: 73px 110px;
-}
-.mute {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: min(32px, calc(var(--corner) - 44px));
-  height: 32px;
-  display: grid;
-  place-items: center;
-  pointer-events: auto;
-  border-radius: 50%;
-  outline-offset: -2px;
-}
-.mute:is(:hover, :focus-visible, [aria-pressed="true"]) {
-  background: color-mix(in srgb, var(--nav) 92%, transparent);
 }

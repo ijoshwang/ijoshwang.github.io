@@ -1,4 +1,3 @@
-import { Volume2, VolumeX } from "lucide-react";
 import { CornerArt } from "./art";
 import { useChristmasCorner, usePerformance, type PerformanceProps } from "./use-christmas-corner";
 import styles from "./corner.module.css";
@@ -31,27 +30,33 @@ function Performance(props: PerformanceProps) {
         type="button"
         aria-label="Light the agents’ Christmas tree"
         aria-pressed={lit}
+        aria-keyshortcuts={quiet ? undefined : "M"}
+        aria-description={
+          quiet
+            ? undefined
+            : muted
+              ? "Bells muted. Press M for sound."
+              : "Press M to mute the bells."
+        }
         className={styles.trigger}
         data-flat={!lit && !quiet && !held && !hint}
         onClick={activate}
         onKeyDown={(event) => {
+          if (
+            !quiet &&
+            !event.repeat &&
+            !event.metaKey &&
+            !event.ctrlKey &&
+            !event.altKey &&
+            event.key.toLowerCase() === "m"
+          ) {
+            toggleMute();
+          }
           if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
         }}
       >
         <CornerArt />
       </button>
-      {!quiet && (held || hint || lit || muted) && (
-        <button
-          type="button"
-          className={styles.mute}
-          aria-label="Mute Christmas bells"
-          aria-pressed={muted}
-          title={muted ? "Unmute Christmas bells" : "Mute Christmas bells"}
-          onClick={toggleMute}
-        >
-          {muted ? <VolumeX size={14} aria-hidden /> : <Volume2 size={14} aria-hidden />}
-        </button>
-      )}
       <span className="sr-only" role="status">
         {lit ? "The three agents decorate a little Christmas tree together." : ""}
       </span>

@@ -28,6 +28,7 @@ const outfit = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  ...(process.env.LOCAL_PREVIEW ? { robots: { index: false, follow: false } } : {}),
   title: {
     default: `${PROFILE.identity.name} | ${PROFILE.identity.role}`,
     template: `%s | ${PROFILE.identity.name}`,
@@ -60,7 +61,9 @@ export default function RootLayout({
           {children}
         </SiteShell>
       </body>
-      {process.env.NODE_ENV === "production" ? <GoogleAnalytics gaId={GA_MEASUREMENT_ID} /> : null}
+      {process.env.NODE_ENV === "production" && !process.env.LOCAL_PREVIEW ? (
+        <GoogleAnalytics gaId={GA_MEASUREMENT_ID} />
+      ) : null}
     </html>
   );
 }

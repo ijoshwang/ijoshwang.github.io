@@ -1,0 +1,73 @@
+.note-cover {
+  --wire: #b78e65;
+  --node: #bf7540;
+  --question: #a7512a;
+  --dots: #a3663040;
+  position: relative;
+  aspect-ratio: 530/340;
+  isolation: isolate;
+  width: 100%;
+  max-width: 508px;
+  justify-self: end;
+}
+.note-cover:before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  mask-image: radial-gradient(ellipse, black 0%, transparent 74%);
+  background: radial-gradient(var(--dots) 0.9px, transparent 1px) 0 0/15px 15px;
+}
+.note-cover svg {
+  width: 100%;
+  height: 100%;
+}
+:is(.note-cover, .starlab-essay .tiny-trio) .clay {
+  background: url("/notes/starlab/parts.webp") no-repeat 0 0 /400% 300%;
+  display: block;
+  aspect-ratio: 1;
+  flex: none;
+  pointer-events: none;
+}
+.note-cover .clay {
+  position: absolute;
+}
+:is(.note-cover, .starlab-essay .tiny-trio) .clay.green {
+  background-position: 33.333333% 0;
+}
+:is(.note-cover, .starlab-essay .tiny-trio) .clay.violet {
+  background-position: 66.666667% 0;
+}
+:is(.note-cover, .starlab-essay .tiny-trio) .clay.orange {
+  background-position: 100% 0;
+}
+.note-cover .green {
+  width: 24%;
+  left: 55%;
+  top: 0;
+}
+.note-cover .violet {
+  width: 25%;
+  right: 0;
+  top: 31%;
+}
+.note-cover .orange {
+  width: 24%;
+  left: 55%;
+  bottom: 0;
+}
+.note-cover .fp-portrait {
+  position: absolute;
+  left: -3.6%;
+  top: 15%;
+  width: 47%;
+  height: auto;
+}
+
+[data-viewpoint="outside"] .note-cover {
+  --wire: #73989e;
+  --node: var(--accent);
+  --question: var(--accent);
+  --dots: rgb(72 101 120 / 25%);
+}

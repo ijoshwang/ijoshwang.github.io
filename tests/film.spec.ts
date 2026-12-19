@@ -1,7 +1,26 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { reachContactFromAbout } from "./about";
 
 const title = "The Joy of Building by Josh Wang";
+
+// Chromium can reject the native window resize in full screen while still
+// applying the requested layout viewport. Always check the actual dimensions.
+async function resizeFullScreen(page: Page, size: { width: number; height: number }) {
+  try {
+    await page.setViewportSize(size);
+  } catch (error) {
+    if (
+      !(error instanceof Error) ||
+      !error.message.includes(
+        "Browser.setWindowBounds): To resize minimized/maximized/fullscreen window",
+      )
+    )
+      throw error;
+  }
+  await expect
+    .poll(() => page.evaluate(() => ({ width: innerWidth, height: innerHeight })))
+    .toEqual(size);
+}
 
 test("the standalone film serves all seven resources locally and waits for Play", async ({
   page,
@@ -76,6 +95,8 @@ test("a reader can skip the same film in both viewpoints and copy the address", 
 });
 
 test("keyboard playback, captions, full screen and replay stay in About", async ({ page }) => {
+  // The bio includes the first Notes link. Keep both the film and the next keyboard target visible.
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/?ref=film#about");
   await expect(page.locator("#about")).toBeFocused();
   const film = page.getByTitle(title, { exact: true }).contentFrame();
@@ -87,6 +108,8 @@ test("keyboard playback, captions, full screen and replay stay in About", async 
   const contact = page.getByRole("link", { name: "Get in touch" });
   await expect(contact).toHaveAttribute("href", "/?ref=film#contact");
   await expect(button("Play " + title)).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#about a[href^='/notes/']")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(contact).toBeFocused();
   await page.keyboard.press("Tab");
@@ -114,10 +137,17 @@ test("keyboard playback, captions, full screen and replay stay in About", async 
   await page.keyboard.press("f");
   await expect(button("Exit full screen")).toBeVisible();
   // A desktop window can grow in full screen without a change of orientation.
-  await page.setViewportSize({ width: 1440, height: 900 });
+  const expanded = { width: 1440, height: 900 };
+  await resizeFullScreen(page, expanded);
   await page.keyboard.press("f");
   await expect(button("Enter full screen")).toBeVisible();
+  // Synchronize Playwright's cached size after leaving full screen. Otherwise
+  // it can treat the restoration as a no-op and leave the wider viewport.
+  await page.setViewportSize(expanded);
   await page.setViewportSize(viewport);
+  await expect
+    .poll(() => page.evaluate(() => ({ width: innerWidth, height: innerHeight })))
+    .toEqual(viewport);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(readingPosition);
   await expect(captions).toHaveAttribute("aria-pressed", "false");
   await expect(position).toHaveValue("18");
@@ -163,9 +193,10 @@ test.describe("phone playback", () => {
     await film.getByRole("button", { name: "Enter full screen" }).tap();
     const exit = film.getByRole("button", { name: "Exit full screen" });
     await expect(exit).toBeVisible();
-    await page.setViewportSize(portrait);
+    await resizeFullScreen(page, portrait);
     await exit.tap();
     await expect(film.getByRole("button", { name: "Enter full screen" })).toBeVisible();
+    await page.setViewportSize(portrait);
     await expect(frame).toBeInViewport({ ratio: 1 });
     await expect(page).toHaveURL("/?ref=watch#contact");
 
@@ -185,7 +216,7 @@ test.describe("phone playback", () => {
     await film.getByRole("button", { name: "Play " + title }).tap();
     await film.getByRole("button", { name: "Enter full screen" }).tap();
     await expect(film.getByRole("button", { name: "Exit full screen" })).toBeVisible();
-    await page.setViewportSize({ width: 844, height: 390 });
+    await resizeFullScreen(page, { width: 844, height: 390 });
     await film.getByRole("button", { name: "Exit full screen" }).tap();
     await expect(film.getByRole("button", { name: "Enter full screen" })).toBeVisible();
     await expect(frame).toBeInViewport({ ratio: 1 });

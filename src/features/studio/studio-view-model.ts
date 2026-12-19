@@ -1,3 +1,4 @@
+import { NOTES_PATH } from "@/domain/site-config";
 import type { ProjectItem, Profile, Note } from "@/domain/profile-schema";
 
 export type SurfaceMode = "human" | "agent";
@@ -7,14 +8,14 @@ export type SectionId = "top" | "contact" | NavSectionId;
 export interface NavItem {
   id: NavSectionId;
   label: string;
-  href: string;
+  path?: string;
 }
 
 const ALL_NAV_ITEMS: readonly NavItem[] = [
-  { id: "starlab", label: "StarLab", href: "/#starlab" },
-  { id: "work", label: "Work", href: "/#work" },
-  { id: "notes", label: "Notes", href: "/#notes" },
-  { id: "about", label: "About", href: "/#about" },
+  { id: "starlab", label: "StarLab" },
+  { id: "work", label: "Work" },
+  { id: "notes", label: "Notes", path: NOTES_PATH },
+  { id: "about", label: "About" },
 ];
 
 const BASE_NAV_ITEMS = ALL_NAV_ITEMS.filter(({ id }) => id !== "notes");
@@ -24,6 +25,11 @@ export function hasNotesIndex(publishedCount: number) {
 }
 
 export function primaryNavItems(publishedCount: number) {
+  return publishedCount > 0 ? ALL_NAV_ITEMS : BASE_NAV_ITEMS;
+}
+
+// The directory has its own URL. Its highlights join the home page at three posts.
+export function homeSections(publishedCount: number) {
   return hasNotesIndex(publishedCount) ? ALL_NAV_ITEMS : BASE_NAV_ITEMS;
 }
 

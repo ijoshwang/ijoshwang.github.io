@@ -15,7 +15,13 @@ Use a real capture for a shipped interface. When a design decision is easier to 
 
 Run `pnpm test:browser` after `pnpm check`. The browser checks use installed Chrome and a temporary `sirv` server for `out/`. To use another static server, set `BASE_URL` to its origin. Check that it honors HTTP byte ranges so viewers can seek in the film. For a Playwright-managed Chromium installation, set `PLAYWRIGHT_CHANNEL=chromium`.
 
-The checks include touch emulation, reduced motion, double text size, delayed and blocked artwork, and the two public profile formats. They run separately from the Pages build. The Notes tests build separate copies under Playwright’s output directory with one, two and three sample articles. The browser loads those copies only during the corresponding tests. The public export stays unchanged.
+The checks include touch emulation, reduced motion, double text size, delayed and blocked artwork, and the two public profile formats. They run separately from the Pages build. The Notes tests open the first illustrated article from the home page and check its reading order, animation and return link. They also build isolated copies with zero, two and three sample notes. The browser loads those copies only during the corresponding tests. The public export stays unchanged.
+
+## Illustrated Notes
+
+Run `LOCAL_PREVIEW=1 pnpm check` for a local review without analytics or indexing. Serve only `out/` on the trusted network. Start on the home page, open Notes and choose the first article. Check the menu on phones, the five decision diagrams in both scroll directions, replay, reduced motion, the two-line ending and browser Back. The home highlights appear with the third article.
+
+The cover uses a WebP version of the clay portrait. The static trees and their scroll transitions share a single set of drawing coordinates. [Timeline credits](../public/notes/starlab/logos/credits.json) list the product marks and their source. The [MIT license](../public/notes/starlab/logos/license.txt) applies to the Lobe Icons collection. For ChatGPT dots, the timeline pairs the same ChatGPT mark with an original three-dot badge.
 
 ## About film
 
