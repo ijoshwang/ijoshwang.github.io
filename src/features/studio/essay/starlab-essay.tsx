@@ -1,7 +1,7 @@
 import { RotateCcw } from "lucide-react";
 import type { Note } from "@/domain/profile-schema";
 import { closing, story, type StoryBlock } from "@/domain/starlab-note";
-import { NoteMeta } from "../note-meta";
+import { EssayFrame } from "./essay-frame";
 import { Cover } from "./cover";
 import { Sidebar } from "./sidebar";
 import { Handoff } from "./handoff";
@@ -10,8 +10,6 @@ import { Projects } from "./projects";
 import { Timeline } from "./timeline";
 import { WideTree } from "./tree-wide";
 import { NarrowTree } from "./tree-narrow";
-import { ReadingMotion } from "./reading-motion";
-import "./essay.css";
 
 const illustrations = {
   sidebar: Sidebar,
@@ -111,39 +109,18 @@ function section(block: StoryBlock, index: number) {
 
 export function StarlabEssay({ note }: { note: Note }) {
   return (
-    <article className="starlab-essay" aria-labelledby="title">
-      <ReadingMotion steps={steps} />
-      <div className="mast">
-        <div className="lead">
-          <div className="series">{note.series}</div>
-          <h1 id="title">{note.title}</h1>
-          <div className="author">
-            <NoteMeta note={note} />
-          </div>
-        </div>
-        <Cover />
-      </div>
-      <div className="intro prose" id="reading" tabIndex={-1}>
-        {story.slice(0, start).map(section)}
-      </div>
-      <div className="journey">
-        <div className="story prose">{story.slice(start).map(section)}</div>
-      </div>
-      <div className="ending" id="closing">
-        <div className="tiny-trio" aria-hidden="true">
-          <i className="clay green" />
-          <i className="clay violet" />
-          <i className="clay orange" />
-        </div>
-        <p>
+    <EssayFrame
+      note={note}
+      steps={steps}
+      cover={<Cover />}
+      intro={story.slice(0, start).map(section)}
+      closing={
+        <>
           {closing[0]} <span>{closing[1]}</span>
-        </p>
-      </div>
-      <div className="related">
-        <a href="#top">
-          Back to top <span aria-hidden="true">↑</span>
-        </a>
-      </div>
-    </article>
+        </>
+      }
+    >
+      {story.slice(start).map(section)}
+    </EssayFrame>
   );
 }

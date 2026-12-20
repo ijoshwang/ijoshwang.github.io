@@ -1,3 +1,5 @@
+import { setupNote } from "@/domain/starlab-setup-note";
+import { HomeCover } from "./essay/home-cover";
 import type { Note } from "@/domain/profile-schema";
 import { notePath } from "@/domain/site-config";
 import { starlabNote } from "@/domain/starlab-note";
@@ -26,6 +28,11 @@ export function NotesDirectory({ notes }: { notes: readonly Note[] }) {
                 {note.series && <span className={chapter.chapter}>{note.series}</span>}
                 <h2 id={`title-${note.slug}`}>{note.title}</h2>
               </div>
+              {note.slug === setupNote.slug && (
+                <div className={styles.art}>
+                  <HomeCover />
+                </div>
+              )}
               {note.slug === starlabNote.slug && (
                 <div className={styles.art}>
                   <Cover />

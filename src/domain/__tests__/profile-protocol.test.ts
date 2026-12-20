@@ -16,6 +16,13 @@ const BANNED_CODENAME_PATTERNS: ReadonlyArray<{ label: string; regex: RegExp }> 
   { label: "internal codename barry", regex: /\bbarry\b/i },
 ];
 
+// The essay credits the public project already named in the timeline's logo credits.
+// Allow that single attribution only. All other uses of the retired name still fail.
+const publicCredit = "I borrowed a few ideas from OpenClaw and LLM Wiki.";
+function checkCodenamesIn(file: string, text: string) {
+  return file === "domain/starlab-setup-note.ts" ? text.replace(publicCredit, "") : text;
+}
+
 function collectSourceFiles(dir: string): string[] {
   const files: string[] = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -377,6 +384,10 @@ describe("profile protocol and privacy boundaries", () => {
   });
 
   it("detects internal or retired codename violations while allowing public product names", () => {
+    const article = "domain/starlab-setup-note.ts";
+    expect(checkCodenamesIn(article, publicCredit)).toBe("");
+    expect(checkCodenamesIn(article, publicCredit + " OpenClaw adapter")).toBe(" OpenClaw adapter");
+    expect(checkCodenamesIn("other.ts", publicCredit)).toBe(publicCredit);
     const syntheticLeaks = [
       "Migrated from flashpoint governance",
       "Read-only Cortex dashboard",
@@ -419,8 +430,9 @@ describe("profile protocol and privacy boundaries", () => {
         }
       }
       if (path.resolve(file) !== THIS_TEST_FILE) {
+        const code = checkCodenamesIn(rel, content);
         for (const { label, regex } of BANNED_CODENAME_PATTERNS) {
-          if (regex.test(content)) {
+          if (regex.test(code)) {
             violations.push(`${rel}: matched ${label}`);
           }
         }
