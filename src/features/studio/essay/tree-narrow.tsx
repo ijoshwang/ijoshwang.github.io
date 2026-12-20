@@ -4,11 +4,15 @@ import { treePose } from "./tree-pose";
 export function NarrowTree({ stage }: { stage: number }) {
   const pattern = "thought-narrow-" + stage;
   const pose = treePose(stage, true);
+  // Keep the space in the article fixed while the reader replays or compares stages.
+  const height = [504, 464, 412, 360, 360][stage];
   return (
     <svg
       className="view narrow"
       data-look="A"
-      viewBox="0 0 374 504"
+      data-draw="viewport"
+      {...pose.viewport}
+      style={{ aspectRatio: `374 / ${height}` }}
       aria-hidden="true"
       strokeLinecap="round"
       strokeLinejoin="round"

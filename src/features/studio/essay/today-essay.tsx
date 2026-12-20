@@ -1,10 +1,9 @@
-import type { Note } from "@/domain/profile-schema";
 import { notePath } from "@/domain/site-config";
 import { starlabNote } from "@/domain/starlab-note";
 import { setupNote } from "@/domain/starlab-setup-note";
 import { todayIntro, todayStory, todayClosing } from "@/domain/starlab-today-note";
 import { ReadingLink } from "../notes";
-import { EssayFrame } from "./essay-frame";
+import { EssayFrame, type EssayPage } from "./essay-frame";
 import { TodayCover } from "./today-cover";
 import {
   Architecture,
@@ -96,18 +95,18 @@ function section(block: (typeof todayStory)[number], index: number) {
   throw new Error("Unsupported article block");
 }
 
-export function TodayEssay({ note }: { note: Note }) {
+export function TodayEssay(props: EssayPage) {
   return (
     <EssayFrame
-      note={note}
+      {...props}
       className="setup-essay today-essay"
-      monthOnly
       cover={<TodayCover />}
       closing={todayClosing}
       intro={
         <>
           <p className="opening">{opening()}</p>
-          <p>{todayIntro.summary}</p>
+          <p>{todayIntro.definition}</p>
+          <p>{todayIntro.introduction}</p>
           <Architecture />
           <p>{todayIntro.transition}</p>
         </>

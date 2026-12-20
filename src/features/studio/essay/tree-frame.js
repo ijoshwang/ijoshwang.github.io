@@ -337,6 +337,11 @@ export function expressiveFrame(p, phone) {
   const z = phone ? 0.76 : 0.94;
   const left = phone ? 68 : 89;
   const top = phone ? 462 - 22 * ease(0.35, 0.87) - 36 * ease(2.3, 2.86) : 294;
+  if (phone) {
+    // Follow the disappearing branches while leaving room for the folder’s arc.
+    const y = key(0, 18, 70, 132, 132);
+    state.viewport = { viewBox: `0 ${round(y)} 374 ${round(top + 42 - y)}` };
+  }
   state.actor = { transform: "translate(" + left + " " + top + ") scale(" + z + ")" };
   state.numbers = {
     transform: phone ? "translate(222 " + top + ") scale(.92)" : "translate(89 363)",

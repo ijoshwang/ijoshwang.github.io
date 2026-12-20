@@ -157,27 +157,43 @@
     width: 68px;
   }
   .related {
-    padding: 24px 0 115px;
-    border-top: 1px solid var(--line);
-    display: flex;
-    gap: 14px;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
+    padding-bottom: clamp(60px, 7vw, 100px);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+    align-items: start;
     font: 650 1.125rem/1.35 var(--sans);
   }
   .related a {
-    text-underline-offset: 0.24em;
-    text-decoration: underline;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45em;
+    justify-self: start;
     color: var(--accent);
-    padding: 8px 0;
+    min-height: 44px;
+    padding-block: 10px;
+    text-wrap: balance;
+    text-underline-offset: 0.24em;
   }
-  .related a:first-child:not(:last-child) {
-    margin-right: auto;
+  .related a span:not([aria-hidden]) {
+    text-decoration: underline;
+  }
+  .related a:nth-child(2) {
+    justify-self: end;
+    text-align: right;
   }
   .related a:last-child {
+    grid-column: 1 / -1;
+    justify-self: center;
     font-size: 0.975rem;
+    font-weight: 540;
     color: var(--dim);
+  }
+  @media (max-width: 36rem) {
+    .related {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 4px;
+    }
   }
   .related a:hover {
     color: var(--ink);
@@ -433,11 +449,6 @@
       padding: 0 2px;
       gap: 5px;
     }
-    .selector button {
-      width: 25px;
-      min-width: 24px;
-      height: 37px;
-    }
     .selector button:before {
       width: 9px;
       height: 9px;
@@ -464,23 +475,11 @@
     .chapter {
       gap: 7px;
     }
-    .leaf-head {
-      min-height: 46px;
-    }
-    .name {
-      font-size: 1.17rem;
-    }
     .no {
       font-size: 0.76rem;
     }
     .no:after {
       display: none;
-    }
-    .selector button {
-      width: 24px;
-    }
-    .selector {
-      margin-right: -5px;
     }
     .leaf .name {
       text-wrap: balance;
@@ -561,33 +560,26 @@
   @media (max-width: 760px) {
     .selector button,
     .replay {
-      height: 41px;
+      width: 44px;
+      height: 44px;
     }
     .figure-controls {
       gap: 4px;
     }
   }
   @media (max-width: 584px) {
-    .chapter {
-      max-width: calc(100% - 154px);
-    }
     .leaf-head {
-      min-height: 51px;
+      flex-direction: column;
+      gap: 2px;
     }
-    .leaf figcaption {
-      min-height: 4.25em;
+    .chapter {
+      min-height: 1.35em;
     }
     .name {
       font-size: 1.11rem;
     }
-    .replay {
-      width: 25px;
-    }
   }
   @media (max-width: 360px) {
-    .leaf-head {
-      min-height: 57px;
-    }
     .name {
       font-size: 1.02rem;
     }
@@ -614,6 +606,11 @@
   .leaf .etching {
     margin: 9px 0;
   }
+  @media (max-width: 584px) {
+    .leaf .etching {
+      margin: 0 0 6px;
+    }
+  }
   .etching svg {
     overflow: visible;
   }
@@ -639,11 +636,6 @@
   }
   .ending p span {
     display: block;
-  }
-  .related {
-    border-top: 0;
-    justify-content: flex-end;
-    padding-top: 0;
   }
   /* The title should not slide sideways when 01 becomes 02. */
   .leaf .no {

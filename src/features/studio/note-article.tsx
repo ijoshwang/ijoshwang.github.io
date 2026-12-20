@@ -13,13 +13,15 @@ import chapter from "./chapter.module.css";
 import styles from "./notes.module.css";
 
 export function NoteArticle({ note, profile }: { note: Note; profile: Profile }) {
-  if (note.slug === todayNote.slug) return <TodayEssay note={note} />;
-  if (note.slug === setupNote.slug) return <SetupEssay note={note} />;
-  if (note.slug === starlabNote.slug) {
-    const next = profile.notes.find(({ followUpTo }) => followUpTo === note.slug);
-    return <StarlabEssay note={note} next={next} />;
-  }
   const { exhibit, related } = articleLinks(profile, note);
+  const essay = {
+    note,
+    previous: related.find(({ slug }) => slug === note.followUpTo),
+    next: related.find(({ followUpTo }) => followUpTo === note.slug),
+  };
+  if (note.slug === todayNote.slug) return <TodayEssay {...essay} />;
+  if (note.slug === setupNote.slug) return <SetupEssay {...essay} />;
+  if (note.slug === starlabNote.slug) return <StarlabEssay {...essay} />;
 
   return (
     <article className={styles.article}>

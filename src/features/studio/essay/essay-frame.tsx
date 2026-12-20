@@ -1,25 +1,28 @@
 import type { ReactNode, ComponentProps } from "react";
 import type { Note } from "@/domain/profile-schema";
-import { notePath } from "@/domain/site-config";
+import { NOTES_PATH, notePath } from "@/domain/site-config";
 import { ReadingLink } from "../notes";
 import { NoteMeta } from "../note-meta";
 import { ReadingMotion } from "./reading-motion";
 import "./essay.css";
 
-interface EssayProps {
+export interface EssayPage {
   note: Note;
+  previous?: Note;
   next?: Note;
+}
+interface EssayProps extends EssayPage {
   cover: ReactNode;
   intro: ReactNode;
   children: ReactNode;
   closing: ReactNode;
   steps?: ComponentProps<typeof ReadingMotion>["steps"];
   className?: string;
-  monthOnly?: boolean;
 }
 
 export function EssayFrame({
   note,
+  previous,
   next,
   cover,
   intro,
@@ -27,7 +30,6 @@ export function EssayFrame({
   closing,
   steps = [],
   className = "",
-  monthOnly,
 }: EssayProps) {
   return (
     <article className={`starlab-essay ${className}`.trim()} aria-labelledby="title">
@@ -37,7 +39,7 @@ export function EssayFrame({
           <div className="series">{note.series}</div>
           <h1 id="title">{note.title}</h1>
           <div className="author">
-            <NoteMeta note={note} monthOnly={monthOnly} />
+            <NoteMeta note={note} />
           </div>
         </div>
         {cover}
@@ -56,16 +58,19 @@ export function EssayFrame({
         </div>
         <p>{closing}</p>
       </div>
-      <div className="related">
-        {next && (
-          <ReadingLink origin={note.slug} href={notePath(next.slug)}>
-            {next.title} <span aria-hidden="true">→</span>
-          </ReadingLink>
-        )}
+      <nav className="related" aria-label="Series navigation">
+        <ReadingLink origin={note.slug} href={previous ? notePath(previous.slug) : NOTES_PATH}>
+          <span aria-hidden="true">←</span>
+          <span>{previous?.title ?? "All Notes"}</span>
+        </ReadingLink>
+        <ReadingLink origin={note.slug} href={next ? notePath(next.slug) : "/#starlab"}>
+          <span>{next?.title ?? "Explore StarLab"}</span>
+          <span aria-hidden="true">→</span>
+        </ReadingLink>
         <a href="#top">
           Back to top <span aria-hidden="true">↑</span>
         </a>
-      </div>
+      </nav>
     </article>
   );
 }

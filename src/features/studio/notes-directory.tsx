@@ -13,11 +13,19 @@ import chapter from "./chapter.module.css";
 import styles from "./notes.module.css";
 
 export function NotesDirectory({ notes }: { notes: readonly Note[] }) {
+  const first = notes.find(({ slug }) => slug === starlabNote.slug);
   return (
     <section aria-labelledby="notes-title" className={styles.directory}>
-      <h1 className={chapter.heading} id="notes-title">
-        Notes
-      </h1>
+      <div className={styles.directoryHeading}>
+        <h1 className={chapter.heading} id="notes-title">
+          Notes
+        </h1>
+        {first && notes.some((note) => note.followUpTo === first.slug) && (
+          <ReadingLink origin="series-start" href={notePath(first.slug)}>
+            <span>Start the series</span> <span aria-hidden="true">→</span>
+          </ReadingLink>
+        )}
+      </div>
       <ol>
         {newestFirst(notes).map((note) => (
           <li key={note.slug}>

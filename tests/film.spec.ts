@@ -95,7 +95,6 @@ test("a reader can skip the same film in both viewpoints and copy the address", 
 });
 
 test("keyboard playback, captions, full screen and replay stay in About", async ({ page }) => {
-  // The bio includes the first Notes link. Keep both the film and the next keyboard target visible.
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/?ref=film#about");
   await expect(page.locator("#about")).toBeFocused();
@@ -109,12 +108,7 @@ test("keyboard playback, captions, full screen and replay stay in About", async 
   await expect(contact).toHaveAttribute("href", "/?ref=film#contact");
   await expect(button("Play " + title)).toBeVisible();
   await page.keyboard.press("Tab");
-  const notes = page.locator("#about a[href^='/notes/']");
-  await expect(notes).toHaveCount(3);
-  for (const note of await notes.all()) {
-    await expect(note).toBeFocused();
-    await page.keyboard.press("Tab");
-  }
+  await expect(page.locator("#about a[href^='/notes/']")).toHaveCount(0);
   await expect(contact).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(button("Play " + title)).toBeFocused();

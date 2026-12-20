@@ -5,7 +5,7 @@ export type SetupBlock =
   | { type: "paragraph"; text: string; style?: "opening" }
   | { type: "heading"; id: string; text: string }
   | { type: "sample"; kind: "tree-block" | "sample multi"; text: string }
-  | { type: "prompt"; number: number; text: string }
+  | { type: "prompt"; number: number; label: string; text: string }
   | { type: "illustration"; figure: "harness" | "shared-rules" | "memory-loop" | "chrome-agent" };
 
 export const setupStory: SetupBlock[] = [
@@ -113,6 +113,7 @@ export const setupStory: SetupBlock[] = [
   {
     type: "prompt",
     number: 1,
+    label: "Organize my skills",
     text: "Group my global skills by source. Leave built-in and plugin skills alone. Flag any you can’t identify and ask me which personal skills to keep. Copy those into StarLab’s `.agents/skills/` and track them in Git. Remove only the global copies I approve.",
   },
   {
@@ -148,6 +149,7 @@ export const setupStory: SetupBlock[] = [
   {
     type: "prompt",
     number: 2,
+    label: "Create my profile",
     text: "Save only the information I approve. Describe who I am and what I do in `memory/user-profile.md`. Update StarLab’s `AGENTS.md` to tell agents to read my profile only when it’s relevant.",
   },
   {
@@ -157,6 +159,7 @@ export const setupStory: SetupBlock[] = [
   {
     type: "prompt",
     number: 3,
+    label: "Set up daily memory",
     text: "Set up a nightly task to summarize the day’s available Codex and Antigravity chats and Git commits in `memory/daily/YYYY-MM-DD.md`. Once a week, review the notes for recurring feedback and flag anything in my profile that’s out of date. Show me the evidence and suggest specific edits. Wait for my approval before updating my profile.",
   },
   {
@@ -201,6 +204,7 @@ export const setupStory: SetupBlock[] = [
   {
     type: "prompt",
     number: 4,
+    label: "Update my project index",
     text: "Read each project’s `AGENTS.md`. Update the project index in StarLab’s `AGENTS.md` with each project’s location, purpose and starting file. Follow the links and flag any that are out of date.",
   },
   {
@@ -231,6 +235,7 @@ export const setupStory: SetupBlock[] = [
   {
     type: "prompt",
     number: 5,
+    label: "Connect to Chrome",
     text: "Create a separate Chrome profile for my agents. Configure `chrome-agent` in Codex and Antigravity and verify that both connect to that profile. Add a rule to StarLab to use Chrome Agent by default for browser tasks. If the connection fails, stop and report the problem.",
   },
   {
@@ -249,6 +254,7 @@ export const setupStory: SetupBlock[] = [
   {
     type: "prompt",
     number: 6,
+    label: "Bring a new agent home",
     text: "Read StarLab’s `AGENTS.md`. Compare your global instructions with `config/global.AGENTS.md` and check which skills you can load and whether you can access my profile. Flag conflicts and ask which rules to share. Once I approve, back up your global instructions and merge the shared rules. In `config/<harness>.AGENTS.md`, put any extra rules below a reference to `global.AGENTS.md`. Where supported, symlink your original path to the appropriate file. Connect to Chrome Agent through MCP. Verify the setup and report anything that still needs my help.",
   },
   {
@@ -267,7 +273,7 @@ export const setupNote: Note = {
   summary:
     "Now that my agents had a home, I had to decide how to furnish it. I wanted to switch models halfway through a project and pick up where I’d left off.",
   readingMinutes: 6,
-  publishedOn: "2026-12-20",
+  publishedOn: "2026-12-19",
   followUpTo: starlabNote.slug,
   paragraphs: [
     ...setupStory.flatMap((block) => {

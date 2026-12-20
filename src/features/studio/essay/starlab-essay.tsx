@@ -1,7 +1,6 @@
 import { RotateCcw } from "lucide-react";
-import type { Note } from "@/domain/profile-schema";
 import { closing, story, type StoryBlock } from "@/domain/starlab-note";
-import { EssayFrame } from "./essay-frame";
+import { EssayFrame, type EssayPage } from "./essay-frame";
 import { Cover } from "./cover";
 import { Sidebar } from "./sidebar";
 import { Handoff } from "./handoff";
@@ -107,12 +106,11 @@ function section(block: StoryBlock, index: number) {
   throw new Error("Unsupported article block");
 }
 
-export function StarlabEssay({ note, next }: { note: Note; next?: Note }) {
+export function StarlabEssay(props: EssayPage) {
   return (
     <EssayFrame
-      note={note}
+      {...props}
       steps={steps}
-      next={next}
       cover={<Cover />}
       intro={story.slice(0, start).map(section)}
       closing={
