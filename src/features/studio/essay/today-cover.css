@@ -1,0 +1,13 @@
+.today-cover img {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.today-cover svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}

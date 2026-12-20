@@ -110,7 +110,7 @@ test("keyboard playback, captions, full screen and replay stay in About", async 
   await expect(button("Play " + title)).toBeVisible();
   await page.keyboard.press("Tab");
   const notes = page.locator("#about a[href^='/notes/']");
-  await expect(notes).toHaveCount(2);
+  await expect(notes).toHaveCount(3);
   for (const note of await notes.all()) {
     await expect(note).toBeFocused();
     await page.keyboard.press("Tab");
