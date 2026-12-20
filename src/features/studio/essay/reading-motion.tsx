@@ -24,7 +24,9 @@ function diagram(figure: HTMLElement) {
     replay: figure.querySelector<HTMLButtonElement>(".replay")!,
     views: [...art.querySelectorAll<SVGSVGElement>("svg.view")].map((svg) => ({
       phone: svg.classList.contains("narrow"),
-      nodes: [...svg.querySelectorAll<SVGElement>("[data-draw]")],
+      nodes: [svg, ...svg.querySelectorAll<SVGElement>("[data-draw]")].filter(
+        (node) => node.dataset.draw,
+      ),
     })),
   };
 }

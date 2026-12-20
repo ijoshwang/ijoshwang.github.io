@@ -289,7 +289,7 @@ export const starlabNote: Note = {
   summary:
     "I wanted to spend less time choosing projects and finding old threads. I ended up building StarLab, a home for my AI agents.",
   readingMinutes: 6,
-  publishedOn: "2026-12-19",
+  publishedOn: "2026-12-18",
   paragraphs: [
     ...story.flatMap((block) =>
       block.type === "illustration" ? [] : [block.text.replace(/\*\*|`/g, "")],

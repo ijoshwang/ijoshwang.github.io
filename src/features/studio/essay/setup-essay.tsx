@@ -1,9 +1,8 @@
-import type { Note } from "@/domain/profile-schema";
 import { notePath } from "@/domain/site-config";
 import { setupClosing, setupStory, type SetupBlock } from "@/domain/starlab-setup-note";
 import { starlabNote } from "@/domain/starlab-note";
 import { ReadingLink } from "../notes";
-import { EssayFrame } from "./essay-frame";
+import { EssayFrame, type EssayPage } from "./essay-frame";
 import { HomeCover } from "./home-cover";
 import { HarnessFiles } from "./harness-files";
 import { SharedRules } from "./shared-rules";
@@ -51,7 +50,7 @@ function section(block: SetupBlock, index: number) {
       );
     case "prompt":
       return (
-        <Prompt key={index} number={block.number}>
+        <Prompt key={index} number={block.number} label={block.label}>
           {inline(block.text)}
         </Prompt>
       );
@@ -81,12 +80,11 @@ function section(block: SetupBlock, index: number) {
   throw new Error("Unsupported setup article block");
 }
 
-export function SetupEssay({ note }: { note: Note }) {
+export function SetupEssay(props: EssayPage) {
   return (
     <EssayFrame
-      note={note}
+      {...props}
       className="setup-essay"
-      monthOnly
       cover={<HomeCover />}
       intro={setupStory.slice(0, start).map(section)}
       closing={setupClosing}

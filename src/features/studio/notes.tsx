@@ -71,6 +71,8 @@ export function ReadingLink({
 
 export function RelatedNotes({ exhibit }: { exhibit?: string }) {
   const notes = useContext(PublishedNotes);
+  // The full Notes list already appears immediately before About.
+  if (!exhibit && hasNotesIndex(notes.length)) return null;
   const related = notesFor(notes, exhibit);
   if (!related.length) return null;
   return (

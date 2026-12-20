@@ -23,9 +23,9 @@ test("initial hash navigation leaves focus on a link already reached in About", 
     await route.continue();
   });
   await page.goto("/", { waitUntil: "commit" });
-  const read = page.locator("#about a[href^='/notes/']").first();
+  const contact = page.locator("#about a[href$='#contact']");
   // Simulate a fragment landing and the first Tab before the site initializes.
-  await read.evaluate((link) => {
+  await contact.evaluate((link) => {
     history.replaceState(history.state, "", "#about");
     document.getElementById("about")!.focus();
     link.focus();
@@ -34,7 +34,7 @@ test("initial hash navigation leaves focus on a link already reached in About", 
   await expect(
     page.locator("header nav a[href='#about'], header nav a[href='/#about']"),
   ).toHaveAttribute("aria-current", "location");
-  await expect(read).toBeFocused();
+  await expect(contact).toBeFocused();
 });
 
 test("a cold About load can lose its poster before hydration and still offer contact", async ({

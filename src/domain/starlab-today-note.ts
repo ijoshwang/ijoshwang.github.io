@@ -1,16 +1,18 @@
 import type { Note } from "./profile-schema";
+import { setupNote } from "./starlab-setup-note";
 
 export const todayIntro = {
   opening: "In the first two articles, I wrote about why I built StarLab and how it evolved.",
-  summary:
-    "StarLab has been pretty stable lately. I’m very happy with how it works, so I thought I’d draw a picture of what it looks like today.",
+  definition: "StarLab is a repository I use as my agents’ working environment.",
+  introduction:
+    "It’s been pretty stable lately. I’m very happy with how it works, so I thought I’d draw a picture of what it looks like today.",
   transition: "I’ll go through each part in a bit more detail.",
 };
 export const todayStory = [
   { type: "heading", id: "home", text: "Keeping the working environment clean" },
   {
     type: "paragraph",
-    text: "StarLab is a repository I use as my agents’ working environment. I keep the instructions, skills and programs I use across projects in that one folder.",
+    text: "I keep the instructions, skills and programs I use across projects in that one folder.",
   },
   { type: "figure", name: "repository" },
   {
@@ -115,12 +117,15 @@ export const todayNote: Note = {
   slug: "what-starlab-looks-like-today",
   title: "What StarLab Looks Like Today",
   series: "Evolving with Agents · 03",
-  summary: todayIntro.summary,
+  summary:
+    "StarLab is where my agents work. Here’s how I use it across different agents and devices, and how it improves over time.",
+  followUpTo: setupNote.slug,
   readingMinutes: 5,
   publishedOn: "2026-12-20",
   paragraphs: [
     todayIntro.opening,
-    todayIntro.summary,
+    todayIntro.definition,
+    todayIntro.introduction,
     todayIntro.transition,
     ...todayStory
       .flatMap((block): string[] => {

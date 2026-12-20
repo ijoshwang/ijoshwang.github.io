@@ -75,9 +75,9 @@ test("the exported profile lists all published essays and excludes fixture artic
 }) => {
   const { notes: exported } = await (await request.get("/profile.json")).json();
   expect(exported).toMatchObject([
-    { slug: thirdSlug, title: thirdTitle },
-    { slug: secondSlug, title: secondTitle, followUpTo: firstSlug },
-    { slug: firstSlug, title: firstTitle },
+    { slug: thirdSlug, title: thirdTitle, followUpTo: secondSlug, publishedOn: "2026-12-20" },
+    { slug: secondSlug, title: secondTitle, publishedOn: "2026-12-19", followUpTo: firstSlug },
+    { slug: firstSlug, title: firstTitle, publishedOn: "2026-12-18" },
   ]);
   expect(await (await request.get("/llms.txt")).text()).toContain("/notes/" + thirdSlug + "/");
   expect(await (await request.get("/llms.txt")).text()).toContain("/notes/" + secondSlug + "/");
@@ -92,6 +92,66 @@ for (const [width, height] of [
   const phone = width === 390;
   test.describe("Notes at " + width + "px", () => {
     test.use({ viewport: { width, height }, isMobile: phone, hasTouch: phone });
+    test("follow the series from the directory into the StarLab demo", async ({ page }) => {
+      const query = "?via=series";
+      const directory = "/notes/" + query;
+      await page.goto(directory);
+      await expect(page.locator("main ol time")).toHaveText([
+        "December 20, 2026",
+        "December 19, 2026",
+        "December 18, 2026",
+      ]);
+      const summary =
+        "StarLab is where my agents work. Here’s how I use it across different agents and devices, and how it improves over time.";
+      await expect(page.locator("main ol p").first()).toHaveText(summary);
+      await page.getByRole("link", { name: "Start the series" }).click();
+      const navigation = page.getByRole("navigation", { name: "Series navigation" });
+      for (const [index, slug] of [firstSlug, secondSlug, thirdSlug].entries()) {
+        await expect(page).toHaveURL("/notes/" + slug + "/" + query);
+        await expect(page.locator("article time")).toHaveText(
+          "December " + (18 + index) + ", 2026",
+        );
+        const previous = navigation.getByRole("link").first();
+        await expect(previous).toHaveAttribute(
+          "href",
+          [directory, "/notes/" + firstSlug + "/" + query, "/notes/" + secondSlug + "/" + query][
+            index
+          ]!,
+        );
+        await expect(previous).toHaveAccessibleName(["All Notes", firstTitle, secondTitle][index]!);
+        await expect(navigation.getByRole("link", { name: "Back to top" })).toHaveAttribute(
+          "href",
+          "#top",
+        );
+        if (index === 2) {
+          await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+            "content",
+            summary,
+          );
+          await expect(page.locator(".intro p").nth(1)).toHaveText(
+            "StarLab is a repository I use as my agents’ working environment.",
+          );
+          await expect(page.locator("article")).toContainText(
+            "The next agent doesn’t need to start from scratch.",
+          );
+        }
+        await navigation
+          .getByRole("link", {
+            name: [secondTitle, thirdTitle, "Explore StarLab"][index]!,
+            exact: true,
+          })
+          .click();
+      }
+      await expect(page).toHaveURL("/" + query + "#starlab");
+      await expect(page.locator("#starlab")).toBeInViewport();
+      await expect(page.locator("#about a[href^='/notes/']")).toHaveCount(0);
+      await expect(page.locator("#notes time")).toHaveText([
+        "2026-12-20",
+        "2026-12-19",
+        "2026-12-18",
+      ]);
+    });
+
     test("read the third essay and replay both review outcomes", async ({ page }) => {
       await page.goto("/notes/?via=notes");
       await page.getByRole("link", { name: thirdTitle, exact: true }).click();
@@ -159,6 +219,19 @@ for (const [width, height] of [
       ]);
       await expect(article.locator("figure:visible")).toHaveCount(4);
       await expect(article.locator("pre:visible")).toHaveCount(5);
+      await expect(article.locator(".opening")).toHaveText(
+        "Whether I was using Codex or Antigravity, I’d open the same folder first. That’s how StarLab began.",
+      );
+      await expect(article.locator(".prompt .flag")).toHaveText(
+        [
+          "Organize my skills",
+          "Create my profile",
+          "Set up daily memory",
+          "Update my project index",
+          "Connect to Chrome",
+          "Bring a new agent home",
+        ].map((label) => "Prompt · " + label),
+      );
       const quotes = article.locator("blockquote:visible");
       await expect(quotes).toHaveCount(6);
       await expect(article).toHaveAttribute("data-ready", "true");
@@ -191,7 +264,7 @@ for (const [width, height] of [
       await expect(page.getByRole("heading", { level: 1, name: "Notes" })).toBeVisible();
       await expect(entry).toHaveAttribute("href", url);
       await expect(entry.locator("img")).toBeVisible();
-      await expect(entry.locator("time")).toHaveText("December 19, 2026");
+      await expect(entry.locator("time")).toHaveText("December 18, 2026");
       await expect(entry).toContainText("6 min read");
       await expect(entry.locator("p")).toContainText("StarLab");
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -206,7 +279,7 @@ for (const [width, height] of [
       await expect(page).toHaveURL(url);
       await expect(page.getByRole("heading", { level: 1, name: firstTitle })).toBeVisible();
       await expect(inside).toBeVisible();
-      await expect(page.locator("article time")).toHaveText("December 19, 2026");
+      await expect(page.locator("article time")).toHaveText("December 18, 2026");
       await expect(page.locator("article")).toContainText("6 min read");
       await expect(page.locator("figure.support")).toHaveCount(5);
       await expect(page.locator("figure.leaf")).toHaveCount(5);
@@ -215,6 +288,21 @@ for (const [width, height] of [
         await stage.scrollIntoViewIfNeeded();
         await expect(stage).toBeInViewport();
         await expect(stage.locator("figcaption")).toBeVisible();
+      }
+      if (phone) {
+        const stage = page.locator("#stage-4");
+        const dots = stage.locator("[data-at]");
+        const drawing = stage.locator("svg.view:visible");
+        await expect(dots).toHaveCount(5);
+        const sizes = await dots.evaluateAll((els) => els.map((el) => el.getBoundingClientRect()));
+        expect(sizes.every((box) => box.width >= 44 && box.height >= 44)).toBe(true);
+        const initial = await drawing.boundingBox();
+        expect(initial!.height).toBeLessThan(width);
+        await dots.first().tap();
+        await expect(stage).toHaveAttribute("data-position", "0");
+        expect((await drawing.boundingBox())!.height).toBeCloseTo(initial!.height, 1);
+        await dots.nth(3).tap();
+        await expect(stage).toHaveAttribute("data-position", "3");
       }
       const tree = page.locator("#stage-3");
       await tree.evaluate((node) => node.scrollIntoView({ block: "center", behavior: "instant" }));
@@ -268,12 +356,12 @@ test("the header carries the same theme between home and Notes", async ({ page }
   await expect(outside).toBeVisible();
 });
 
-test("returning to About preserves link focus and only shows the ring for keyboard readers", async ({
+test("returning to the home Notes list preserves link focus and only shows the ring for keyboard readers", async ({
   page,
 }) => {
-  const read = page.locator("#about a[href='/notes/" + firstSlug + "/']");
-  await page.goto("/#about");
-  await expect(page.locator("#about")).toBeFocused();
+  const read = page.locator("#notes a[href='/notes/" + firstSlug + "/']");
+  await page.goto("/#notes");
+  await expect(page.locator("#notes")).toBeFocused();
   await read.click();
   await expect(page).toHaveURL("/notes/" + firstSlug + "/");
   await page.goBack();
@@ -351,7 +439,7 @@ for (const count of [0, 2, 3]) {
       await expect(read).toBeFocused();
       await page.keyboard.press("Escape");
       await expect(page.locator("#card-webpilot")).toBeFocused();
-      await expect(page.locator("#about a[href*='sample-about']")).toHaveCount(1);
+      await expect(page.locator("#about a[href*='sample-about']")).toHaveCount(count === 2 ? 1 : 0);
       await expect(page.locator("#notes")).toHaveCount(count === 3 ? 1 : 0);
       const nav = page.getByRole("navigation", { name: "Primary" });
       const index = nav.getByRole("link", { name: "Notes" });
