@@ -1,3 +1,35 @@
+function BrowserFrame() {
+  return (
+    <g strokeLinejoin="round">
+      <rect
+        x="3"
+        y="6"
+        width="156"
+        height="97"
+        rx="7"
+        fill="color-mix(in srgb,var(--foreground) 7%,var(--paper))"
+        stroke="var(--edge)"
+      />
+      <rect x="3" y="3" width="156" height="97" rx="7" className="base" />
+      <path d="M10 3H152Q159 3 159 10V31H3V10Q3 3 10 3Z" className="chrome" />
+      <g fill="var(--edge)">
+        <circle cx="12" cy="10" r="1.7" />
+        <circle cx="18" cy="10" r="1.7" />
+        <circle cx="24" cy="10" r="1.7" />
+      </g>
+      <path d="M32 15V10Q32 7 35 7H72Q75 7 75 10V15" className="base" />
+      <path
+        d="M38 11H58M13 20L10 23 13 26M18 20L21 23 18 26"
+        className="nav"
+        style={{ strokeWidth: 1.1 }}
+      />
+      <rect x="29" y="19" width="102" height="8" rx="4" fill="var(--paper)" />
+      <path d="M36 23H75" className="rule" />
+      <circle cx="146" cy="22" r="4.5" className="accent" />
+    </g>
+  );
+}
+
 export function ChromeAgent() {
   return (
     <figure
@@ -37,33 +69,7 @@ export function ChromeAgent() {
         <div className="station">
           <svg className="sketch" viewBox="0 0 182 123">
             <g transform="matrix(1 .065 -.076 1 12 1)">
-              <g strokeLinejoin="round">
-                <rect
-                  x="3"
-                  y="6"
-                  width="156"
-                  height="97"
-                  rx="7"
-                  fill="color-mix(in srgb,var(--foreground) 7%,var(--paper))"
-                  stroke="var(--edge)"
-                />
-                <rect x="3" y="3" width="156" height="97" rx="7" className="base" />
-                <path d="M10 3H152Q159 3 159 10V31H3V10Q3 3 10 3Z" className="chrome" />
-                <g fill="var(--edge)">
-                  <circle cx="12" cy="10" r="1.7" />
-                  <circle cx="18" cy="10" r="1.7" />
-                  <circle cx="24" cy="10" r="1.7" />
-                </g>
-                <path d="M32 15V10Q32 7 35 7H72Q75 7 75 10V15" className="base" />
-                <path
-                  d="M38 11H58M13 20L10 23 13 26M18 20L21 23 18 26"
-                  className="nav"
-                  style={{ strokeWidth: 1.1 }}
-                />
-                <rect x="29" y="19" width="102" height="8" rx="4" fill="var(--paper)" />
-                <path d="M36 23H75" className="rule" />
-                <circle cx="146" cy="22" r="4.5" className="accent" />
-              </g>
+              <BrowserFrame />
               <path d="M39 31V100" className="rule" />
               <rect
                 x="8"
@@ -115,33 +121,7 @@ export function ChromeAgent() {
         <div className="station personal">
           <svg className="sketch" viewBox="0 0 182 123">
             <g transform="matrix(1 .065 -.076 1 12 1)">
-              <g strokeLinejoin="round">
-                <rect
-                  x="3"
-                  y="6"
-                  width="156"
-                  height="97"
-                  rx="7"
-                  fill="color-mix(in srgb,var(--foreground) 7%,var(--paper))"
-                  stroke="var(--edge)"
-                />
-                <rect x="3" y="3" width="156" height="97" rx="7" className="base" />
-                <path d="M10 3H152Q159 3 159 10V31H3V10Q3 3 10 3Z" className="chrome" />
-                <g fill="var(--edge)">
-                  <circle cx="12" cy="10" r="1.7" />
-                  <circle cx="18" cy="10" r="1.7" />
-                  <circle cx="24" cy="10" r="1.7" />
-                </g>
-                <path d="M32 15V10Q32 7 35 7H72Q75 7 75 10V15" className="base" />
-                <path
-                  d="M38 11H58M13 20L10 23 13 26M18 20L21 23 18 26"
-                  className="nav"
-                  style={{ strokeWidth: 1.1 }}
-                />
-                <rect x="29" y="19" width="102" height="8" rx="4" fill="var(--paper)" />
-                <path d="M36 23H75" className="rule" />
-                <circle cx="146" cy="22" r="4.5" className="accent" />
-              </g>
+              <BrowserFrame />
               <rect x="53" y="44" width="54" height="5" rx="2" className="accent" />
               <rect x="27" y="56" width="109" height="12" rx="6" className="rule" />
               <circle cx="35" cy="61.5" r="2.3" fill="none" stroke="var(--edge)" />

@@ -78,6 +78,7 @@ function section(block: SetupBlock, index: number) {
       );
     }
   }
+  throw new Error("Unsupported setup article block");
 }
 
 export function SetupEssay({ note }: { note: Note }) {

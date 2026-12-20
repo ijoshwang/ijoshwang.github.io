@@ -181,6 +181,10 @@ for (const [width, height] of [
         "AI agents come and go.\nYour environment stays with you.",
       );
       await expect(page.getByRole("link", { name: /Back to top/ })).toBeVisible();
+      await expect(page.getByRole("link", { name: secondTitle })).toHaveAttribute(
+        "href",
+        "/notes/" + secondSlug + "/" + query,
+      );
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       await page.goBack();
       await expect(entry).toBeFocused();

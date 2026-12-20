@@ -172,6 +172,9 @@
     color: var(--accent);
     padding: 8px 0;
   }
+  .related a:first-child:not(:last-child) {
+    margin-right: auto;
+  }
   .related a:last-child {
     font-size: 0.975rem;
     color: var(--dim);

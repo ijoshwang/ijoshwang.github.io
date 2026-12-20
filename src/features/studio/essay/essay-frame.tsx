@@ -1,11 +1,14 @@
 import type { ReactNode, ComponentProps } from "react";
 import type { Note } from "@/domain/profile-schema";
+import { notePath } from "@/domain/site-config";
+import { ReadingLink } from "../notes";
 import { NoteMeta } from "../note-meta";
 import { ReadingMotion } from "./reading-motion";
 import "./essay.css";
 
 interface EssayProps {
   note: Note;
+  next?: Note;
   cover: ReactNode;
   intro: ReactNode;
   children: ReactNode;
@@ -17,6 +20,7 @@ interface EssayProps {
 
 export function EssayFrame({
   note,
+  next,
   cover,
   intro,
   children,
@@ -53,6 +57,11 @@ export function EssayFrame({
         <p>{closing}</p>
       </div>
       <div className="related">
+        {next && (
+          <ReadingLink origin={note.slug} href={notePath(next.slug)}>
+            {next.title} <span aria-hidden="true">→</span>
+          </ReadingLink>
+        )}
         <a href="#top">
           Back to top <span aria-hidden="true">↑</span>
         </a>

@@ -14,7 +14,7 @@
     font-weight: 540;
     color: #7c331e;
   }
-  .prose .illustration .mark {
+  .prose .illustration img.mark {
     max-width: none;
   }
   .intro p,

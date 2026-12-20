@@ -12,7 +12,10 @@ import styles from "./notes.module.css";
 
 export function NoteArticle({ note, profile }: { note: Note; profile: Profile }) {
   if (note.slug === setupNote.slug) return <SetupEssay note={note} />;
-  if (note.slug === starlabNote.slug) return <StarlabEssay note={note} />;
+  if (note.slug === starlabNote.slug) {
+    const next = profile.notes.find(({ followUpTo }) => followUpTo === note.slug);
+    return <StarlabEssay note={note} next={next} />;
+  }
   const { exhibit, related } = articleLinks(profile, note);
 
   return (

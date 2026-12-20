@@ -107,11 +107,12 @@ function section(block: StoryBlock, index: number) {
   throw new Error("Unsupported article block");
 }
 
-export function StarlabEssay({ note }: { note: Note }) {
+export function StarlabEssay({ note, next }: { note: Note; next?: Note }) {
   return (
     <EssayFrame
       note={note}
       steps={steps}
+      next={next}
       cover={<Cover />}
       intro={story.slice(0, start).map(section)}
       closing={
