@@ -71,3 +71,39 @@
   --question: var(--accent);
   --dots: rgb(72 101 120 / 25%);
 }
+
+.home-cover .clay {
+  position: absolute;
+  right: auto;
+  bottom: auto;
+  z-index: 2;
+}
+.home-cover .clay.drawers {
+  width: 21%;
+  top: 45.6%;
+  left: 29%;
+  background-position: 0 50%;
+  z-index: 1;
+}
+.home-cover .clay.green {
+  width: 30%;
+  left: 7%;
+  top: 44%;
+}
+.home-cover .clay.violet {
+  width: 31%;
+  left: 42.5%;
+  top: 42%;
+}
+.home-cover .clay.orange {
+  width: 27%;
+  left: 68%;
+  top: 41.8%;
+  z-index: 1;
+}
+.home-cover .clay.box {
+  width: 17.5%;
+  left: 64%;
+  top: 69%;
+  background-position: 33.333333% 50%;
+}

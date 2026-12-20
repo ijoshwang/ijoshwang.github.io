@@ -64,11 +64,18 @@ function buildNotes(root: string, count: number) {
 const firstTitle = "Why I Started Building StarLab";
 const firstSlug = "why-i-started-building-starlab";
 
-test("the exported profile lists the real essay and excludes fixture articles", async ({
+const secondTitle = "How I Built StarLab";
+const secondSlug = "how-i-built-starlab";
+
+test("the exported profile lists both published essays and excludes fixture articles", async ({
   request,
 }) => {
   const { notes: exported } = await (await request.get("/profile.json")).json();
-  expect(exported).toMatchObject([{ slug: firstSlug, title: firstTitle }]);
+  expect(exported).toMatchObject([
+    { slug: secondSlug, title: secondTitle, followUpTo: firstSlug },
+    { slug: firstSlug, title: firstTitle },
+  ]);
+  expect(await (await request.get("/llms.txt")).text()).toContain("/notes/" + secondSlug + "/");
   expect(await (await request.get("/llms.txt")).text()).toContain("/notes/" + firstSlug + "/");
   expect((await request.get("/notes/sample-original/")).status()).toBe(404);
 });
@@ -80,6 +87,45 @@ for (const [width, height] of [
   const phone = width === 390;
   test.describe("Notes at " + width + "px", () => {
     test.use({ viewport: { width, height }, isMobile: phone, hasTouch: phone });
+    test("read the second essay and copy each prompt in place", async ({ page }) => {
+      const copied: string[] = [];
+      await page.exposeFunction("recordPrompt", (text: string) => copied.push(text));
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "clipboard", {
+          value: { writeText: Reflect.get(window, "recordPrompt") },
+        });
+      });
+      await page.goto("/notes/");
+      await expect(page.locator("main h2")).toHaveText([secondTitle, firstTitle]);
+      await page.getByRole("link", { name: secondTitle, exact: true }).click();
+      await expect(page).toHaveURL("/notes/" + secondSlug + "/");
+      const article = page.locator("article");
+      await expect(article.locator("h1")).toHaveText(secondTitle);
+      await expect(article.locator("h2")).toHaveText([
+        "Instructions",
+        "Skills",
+        "Memory",
+        "Workspace",
+        "Tools",
+        "Bringing a new agent home",
+      ]);
+      await expect(article.locator("figure:visible")).toHaveCount(4);
+      await expect(article.locator("pre:visible")).toHaveCount(5);
+      const quotes = article.locator("blockquote:visible");
+      await expect(quotes).toHaveCount(6);
+      await expect(article).toHaveAttribute("data-ready", "true");
+      for (let i = 1; i <= 6; i++) {
+        const button = article.getByRole("button", { name: "Copy prompt " + i });
+        await button.click();
+        await expect(button).toHaveText("Copied");
+      }
+      expect(copied).toEqual(await quotes.allTextContents());
+      await expect(article.getByRole("link", { name: "how StarLab began" })).toHaveAttribute(
+        "href",
+        "/notes/" + firstSlug + "/",
+      );
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    });
     test("read the illustrated essay from home and return to the directory", async ({ page }) => {
       const nav = page.getByRole("navigation", { name: "Primary" });
       const menu = page.getByRole("button", { name: "Open menu" });
@@ -135,6 +181,10 @@ for (const [width, height] of [
         "AI agents come and go.\nYour environment stays with you.",
       );
       await expect(page.getByRole("link", { name: /Back to top/ })).toBeVisible();
+      await expect(page.getByRole("link", { name: secondTitle })).toHaveAttribute(
+        "href",
+        "/notes/" + secondSlug + "/" + query,
+      );
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       await page.goBack();
       await expect(entry).toBeFocused();
@@ -173,7 +223,7 @@ test("the header carries the same theme between home and Notes", async ({ page }
 test("returning to About preserves link focus and only shows the ring for keyboard readers", async ({
   page,
 }) => {
-  const read = page.locator("#about a[href^='/notes/']");
+  const read = page.locator("#about a[href='/notes/" + firstSlug + "/']");
   await page.goto("/#about");
   await expect(page.locator("#about")).toBeFocused();
   await read.click();

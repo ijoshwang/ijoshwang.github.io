@@ -23,7 +23,7 @@ test("initial hash navigation leaves focus on a link already reached in About", 
     await route.continue();
   });
   await page.goto("/", { waitUntil: "commit" });
-  const read = page.locator("#about a[href^='/notes/']");
+  const read = page.locator("#about a[href^='/notes/']").first();
   // Simulate a fragment landing and the first Tab before the site initializes.
   await read.evaluate((link) => {
     history.replaceState(history.state, "", "#about");
