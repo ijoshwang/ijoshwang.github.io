@@ -3,6 +3,7 @@ import { ProfileSchema, type Profile } from "./profile-schema";
 import { launchCaptures, launchNotes } from "./smartisan";
 import { SITE_URL } from "./site-config";
 import { starlabNote } from "./starlab-note";
+import { todayNote } from "./starlab-today-note";
 import { setupNote } from "./starlab-setup-note";
 
 const rawProfile: Profile = {
@@ -486,7 +487,7 @@ const rawProfile: Profile = {
       links: [],
     },
   ],
-  notes: [setupNote, starlabNote],
+  notes: [todayNote, setupNote, starlabNote],
   designNotes: [
     {
       id: "context-outlives-models",

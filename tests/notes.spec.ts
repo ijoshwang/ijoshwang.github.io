@@ -67,14 +67,19 @@ const firstSlug = "why-i-started-building-starlab";
 const secondTitle = "How I Built StarLab";
 const secondSlug = "how-i-built-starlab";
 
-test("the exported profile lists both published essays and excludes fixture articles", async ({
+const thirdTitle = "What StarLab Looks Like Today";
+const thirdSlug = "what-starlab-looks-like-today";
+
+test("the exported profile lists all published essays and excludes fixture articles", async ({
   request,
 }) => {
   const { notes: exported } = await (await request.get("/profile.json")).json();
   expect(exported).toMatchObject([
+    { slug: thirdSlug, title: thirdTitle },
     { slug: secondSlug, title: secondTitle, followUpTo: firstSlug },
     { slug: firstSlug, title: firstTitle },
   ]);
+  expect(await (await request.get("/llms.txt")).text()).toContain("/notes/" + thirdSlug + "/");
   expect(await (await request.get("/llms.txt")).text()).toContain("/notes/" + secondSlug + "/");
   expect(await (await request.get("/llms.txt")).text()).toContain("/notes/" + firstSlug + "/");
   expect((await request.get("/notes/sample-original/")).status()).toBe(404);
@@ -87,6 +92,49 @@ for (const [width, height] of [
   const phone = width === 390;
   test.describe("Notes at " + width + "px", () => {
     test.use({ viewport: { width, height }, isMobile: phone, hasTouch: phone });
+    test("read the third essay and replay both review outcomes", async ({ page }) => {
+      await page.goto("/notes/?via=notes");
+      await page.getByRole("link", { name: thirdTitle, exact: true }).click();
+      await expect(page).toHaveURL("/notes/" + thirdSlug + "/?via=notes");
+      const article = page.locator("article");
+      await expect(article.locator("h1")).toHaveText(thirdTitle);
+      await expect(article.locator(".opening a")).toHaveText([
+        "why I built StarLab",
+        "how it evolved",
+      ]);
+      for (const slug of [firstSlug, secondSlug])
+        await expect(
+          article.locator('.opening a[href="/notes/' + slug + '/?via=notes"]'),
+        ).toBeVisible();
+      await expect(article.locator("figure.illustration")).toHaveCount(7);
+      await expect(article.locator("#where-i-draw-the-line li")).toHaveCount(3);
+      await expect(article.locator("#personal image")).toHaveAttribute(
+        "href",
+        "/scene/inside-small.webp",
+      );
+      await expect(article.locator("#closing p")).toHaveText(
+        "The next agent doesn’t need to start from scratch.",
+      );
+      const review = article.locator("#nightly");
+      const retry = review.locator(".drawing ." + (phone ? "phone" : "desk") + " .retry").first();
+      await review.locator("[data-outcome=pass]").click();
+      await expect(retry).toBeHidden();
+      await review.locator("[data-outcome=revise]").click();
+      await expect(retry).toBeVisible();
+      const replay = review.getByRole("button", {
+        name: "Replay the daily review",
+        includeHidden: true,
+      });
+      await expect(replay).toBeHidden();
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await replay.click();
+      await expect
+        .poll(() => review.evaluate((el) => el.getAnimations({ subtree: true }).length))
+        .toBeGreaterThan(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      );
+    });
     test("read the second essay and copy each prompt in place", async ({ page }) => {
       const copied: string[] = [];
       await page.exposeFunction("recordPrompt", (text: string) => copied.push(text));
@@ -96,7 +144,7 @@ for (const [width, height] of [
         });
       });
       await page.goto("/notes/");
-      await expect(page.locator("main h2")).toHaveText([secondTitle, firstTitle]);
+      await expect(page.locator("main h2")).toHaveText([thirdTitle, secondTitle, firstTitle]);
       await page.getByRole("link", { name: secondTitle, exact: true }).click();
       await expect(page).toHaveURL("/notes/" + secondSlug + "/");
       const article = page.locator("article");
@@ -134,7 +182,7 @@ for (const [width, height] of [
       const query = "?via=home";
       const url = "/notes/" + firstSlug + "/" + query;
       await page.goto("/" + query);
-      await expect(page.locator("#notes")).toHaveCount(0);
+      await expect(page.locator("#notes a")).toHaveCount(3);
       await expect(directory).toHaveAttribute("href", "/notes/" + query);
       if (phone) await menu.tap();
       await expect(nav.getByRole("link")).toHaveText(["StarLab", "Work", "Notes", "About"]);

@@ -1,3 +1,5 @@
+import { todayNote } from "@/domain/starlab-today-note";
+import { TodayEssay } from "./essay/today-essay";
 import { setupNote } from "@/domain/starlab-setup-note";
 import { SetupEssay } from "./essay/setup-essay";
 import type { Note, Profile } from "@/domain/profile-schema";
@@ -11,6 +13,7 @@ import chapter from "./chapter.module.css";
 import styles from "./notes.module.css";
 
 export function NoteArticle({ note, profile }: { note: Note; profile: Profile }) {
+  if (note.slug === todayNote.slug) return <TodayEssay note={note} />;
   if (note.slug === setupNote.slug) return <SetupEssay note={note} />;
   if (note.slug === starlabNote.slug) {
     const next = profile.notes.find(({ followUpTo }) => followUpTo === note.slug);

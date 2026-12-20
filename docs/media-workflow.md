@@ -23,6 +23,8 @@ Run `LOCAL_PREVIEW=1 pnpm check` for a local review without analytics or indexin
 
 The cover uses a WebP version of the clay portrait. The static trees and their scroll transitions share a single set of drawing coordinates. [Timeline credits](../public/notes/starlab/logos/credits.json) list the product marks and their source. The [MIT license](../public/notes/starlab/logos/license.txt) applies to the Lobe Icons collection. For ChatGPT dots, the timeline pairs the same ChatGPT mark with an original three-dot badge.
 
+_What StarLab Looks Like Today_ uses two product marks to identify the tools discussed. [Google Drive](../public/notes/starlab/logos/drive.svg) comes from Google’s Drive desktop app. [Notion](../public/notes/starlab/logos/notion.svg) comes from the [Notion website](https://www.notion.com/) header. Both retain their original artwork and are sized with CSS. Google and Notion retain their respective rights. No separate redistribution license is included for either mark. The Lobe Icons license covers the Codex and Antigravity icons reused from the timeline.
+
 ## About film
 
 _The Joy of Building_ uses its own lazy 16∶9 player in both viewpoints. The V2.1 web edition runs for 60 seconds at 1920 × 1080 and 24 fps. Its 24.21 MB H.264 MP4 includes stereo AAC audio. The size and sound allowances apply only to this film. Keep the poster and Play button available without requesting the MP4. Leave the review timestamp out of the embed URL.
