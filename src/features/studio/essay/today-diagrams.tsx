@@ -127,6 +127,57 @@ export function Repository() {
   );
 }
 
+function Sidebar({
+  name,
+  threads,
+  selected,
+}: {
+  name: string;
+  threads: string[];
+  selected: string;
+}) {
+  return (
+    <div className={name === "Codex" ? "sb-pane" : "sb-pane sb-alt"}>
+      <div className="sb-head">
+        <span className="sb-dots">
+          <i></i>
+          <i></i>
+          <i></i>
+        </span>
+        {name}
+        <svg>
+          <use href="#sb3-split" />
+        </svg>
+      </div>
+      <div className="sb-group">
+        <div className="sb-dir">
+          <svg>
+            <use href="#sb3-down" />
+          </svg>
+          <svg>
+            <use href="#sb3-folder" />
+          </svg>
+          StarLab
+        </div>
+
+        <div className="sb-threads">
+          {threads.map((thread) => (
+            <div
+              key={thread}
+              className={thread === selected ? "sb-thread sb-selected" : "sb-thread"}
+            >
+              <svg>
+                <use href="#sb3-thread" />
+              </svg>
+              {thread}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Sidebars() {
   return (
     <figure
@@ -159,94 +210,16 @@ export function Sidebars() {
           </defs>
         </svg>
         <div className="sb-pair" aria-hidden="true">
-          <div className="sb-pane">
-            <div className="sb-head">
-              <span className="sb-dots">
-                <i></i>
-                <i></i>
-                <i></i>
-              </span>
-              Codex
-              <svg>
-                <use href="#sb3-split" />
-              </svg>
-            </div>
-            <div className="sb-group">
-              <div className="sb-dir">
-                <svg>
-                  <use href="#sb3-down" />
-                </svg>
-                <svg>
-                  <use href="#sb3-folder" />
-                </svg>
-                StarLab
-              </div>
-              <div className="sb-threads">
-                <div className="sb-thread sb-selected">
-                  <svg>
-                    <use href="#sb3-thread" />
-                  </svg>
-                  Article draft
-                </div>
-                <div className="sb-thread">
-                  <svg>
-                    <use href="#sb3-thread" />
-                  </svg>
-                  Code review
-                </div>
-                <div className="sb-thread">
-                  <svg>
-                    <use href="#sb3-thread" />
-                  </svg>
-                  Daily notes
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="sb-pane sb-alt">
-            <div className="sb-head">
-              <span className="sb-dots">
-                <i></i>
-                <i></i>
-                <i></i>
-              </span>
-              Antigravity
-              <svg>
-                <use href="#sb3-split" />
-              </svg>
-            </div>
-            <div className="sb-group">
-              <div className="sb-dir">
-                <svg>
-                  <use href="#sb3-down" />
-                </svg>
-                <svg>
-                  <use href="#sb3-folder" />
-                </svg>
-                StarLab
-              </div>
-              <div className="sb-threads">
-                <div className="sb-thread">
-                  <svg>
-                    <use href="#sb3-thread" />
-                  </svg>
-                  Inbox
-                </div>
-                <div className="sb-thread sb-selected">
-                  <svg>
-                    <use href="#sb3-thread" />
-                  </svg>
-                  Weekly review
-                </div>
-                <div className="sb-thread">
-                  <svg>
-                    <use href="#sb3-thread" />
-                  </svg>
-                  Calendar
-                </div>
-              </div>
-            </div>
-          </div>
+          <Sidebar
+            name="Codex"
+            threads={["Article draft", "Code review", "Daily notes"]}
+            selected="Article draft"
+          />
+          <Sidebar
+            name="Antigravity"
+            threads={["Inbox", "Weekly review", "Calendar"]}
+            selected="Weekly review"
+          />
         </div>
       </div>
     </figure>
