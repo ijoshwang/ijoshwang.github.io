@@ -573,3 +573,8 @@
     grid-template-columns: 1fr 0.88fr 1.2fr;
   }
 }
+@media (scripting: none), print {
+  #comet-try .ct-bar {
+    display: none;
+  }
+}
