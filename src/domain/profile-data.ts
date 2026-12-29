@@ -1,3 +1,4 @@
+import { cometNote } from "./comet-note";
 import { annotationExercise, annotationLead, annotationPhotos } from "./annotation";
 import { ProfileSchema, type Profile } from "./profile-schema";
 import { launchCaptures, launchNotes } from "./smartisan";
@@ -8,7 +9,7 @@ import { setupNote } from "./starlab-setup-note";
 
 const rawProfile: Profile = {
   version: "4.0.0",
-  updatedAt: "2026-12-20",
+  updatedAt: "2026-12-29",
   identity: {
     name: "Josh Wang",
     fullName: "Huijun (Josh) Wang",
@@ -487,7 +488,7 @@ const rawProfile: Profile = {
       links: [],
     },
   ],
-  notes: [todayNote, setupNote, starlabNote],
+  notes: [cometNote, todayNote, setupNote, starlabNote],
   designNotes: [
     {
       id: "context-outlives-models",

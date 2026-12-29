@@ -39,6 +39,14 @@ describe("published writing", () => {
     expect(text).toContain(`[Sample original](${SITE_URL}/notes/sample-original/)`);
     expect(text).toContain(`[Sample update](${SITE_URL}/notes/sample-update/)`);
   });
+  it("starts Personal Software independently of the StarLab series", () => {
+    const comet = PROFILE.notes.find((note) => note.slug === "how-to-build-a-translation-app");
+    expect(comet?.series).toBe("Personal Software · 01");
+    expect(comet?.followUpTo).toBeUndefined();
+    const starlab = PROFILE.notes.filter((note) => note.series?.startsWith("Evolving with Agents"));
+    expect(starlab).toHaveLength(3);
+    expect(starlab.map((note) => note.followUpTo)).not.toContain(comet?.slug);
+  });
   it("rejects ambiguous paths and links to absent exhibits or originals", () => {
     for (const notes of [
       [first, first],

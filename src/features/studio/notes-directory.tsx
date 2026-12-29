@@ -1,3 +1,5 @@
+import { cometNote } from "@/domain/comet-note";
+import { CometCover } from "./essay/comet-cover";
 import { todayNote } from "@/domain/starlab-today-note";
 import { TodayCover } from "./essay/today-cover";
 import { setupNote } from "@/domain/starlab-setup-note";
@@ -22,7 +24,7 @@ export function NotesDirectory({ notes }: { notes: readonly Note[] }) {
         </h1>
         {first && notes.some((note) => note.followUpTo === first.slug) && (
           <ReadingLink origin="series-start" href={notePath(first.slug)}>
-            <span>Start the series</span> <span aria-hidden="true">→</span>
+            <span>Start the StarLab series</span> <span aria-hidden="true">→</span>
           </ReadingLink>
         )}
       </div>
@@ -38,6 +40,11 @@ export function NotesDirectory({ notes }: { notes: readonly Note[] }) {
                 {note.series && <span className={chapter.chapter}>{note.series}</span>}
                 <h2 id={`title-${note.slug}`}>{note.title}</h2>
               </div>
+              {note.slug === cometNote.slug && (
+                <div className={styles.art}>
+                  <CometCover />
+                </div>
+              )}
               {note.slug === todayNote.slug && (
                 <div className={styles.art}>
                   <TodayCover />
