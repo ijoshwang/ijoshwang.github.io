@@ -15,7 +15,8 @@ interface EssayProps extends EssayPage {
   cover: ReactNode;
   intro: ReactNode;
   children: ReactNode;
-  closing: ReactNode;
+  closing?: ReactNode;
+  related?: Note;
   steps?: ComponentProps<typeof ReadingMotion>["steps"];
   className?: string;
 }
@@ -28,9 +29,11 @@ export function EssayFrame({
   intro,
   children,
   closing,
+  related,
   steps = [],
   className = "",
 }: EssayProps) {
+  const onward = next ?? related;
   return (
     <article className={`starlab-essay ${className}`.trim()} aria-labelledby="title">
       <ReadingMotion steps={steps} />
@@ -50,21 +53,26 @@ export function EssayFrame({
       <div className="journey">
         <div className="story prose">{children}</div>
       </div>
-      <div className="ending" id="closing">
-        <div className="tiny-trio" aria-hidden="true">
-          <i className="clay green" />
-          <i className="clay violet" />
-          <i className="clay orange" />
+      {closing && (
+        <div className="ending" id="closing">
+          <div className="tiny-trio" aria-hidden="true">
+            <i className="clay green" />
+            <i className="clay violet" />
+            <i className="clay orange" />
+          </div>
+          <p>{closing}</p>
         </div>
-        <p>{closing}</p>
-      </div>
-      <nav className="related" aria-label="Series navigation">
+      )}
+      <nav
+        className="related"
+        aria-label={related && !next ? "Related notes" : "Series navigation"}
+      >
         <ReadingLink origin={note.slug} href={previous ? notePath(previous.slug) : NOTES_PATH}>
           <span aria-hidden="true">←</span>
           <span>{previous?.title ?? "All Notes"}</span>
         </ReadingLink>
-        <ReadingLink origin={note.slug} href={next ? notePath(next.slug) : "/#starlab"}>
-          <span>{next?.title ?? "Explore StarLab"}</span>
+        <ReadingLink origin={note.slug} href={onward ? notePath(onward.slug) : "/#starlab"}>
+          <span>{onward?.title ?? "Explore StarLab"}</span>
           <span aria-hidden="true">→</span>
         </ReadingLink>
         <a href="#top">

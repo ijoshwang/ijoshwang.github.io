@@ -1,0 +1,575 @@
+.starlab-essay.comet {
+  --measure: 45rem;
+  --leaf: #fffcf5;
+  --wash: #ffefd1;
+  --green: #176751;
+}
+.comet.starlab-essay .mast {
+  max-width: 70rem;
+  grid-template-columns: 54% 45%;
+  padding: clamp(32px, 4vw, 62px) 0 clamp(22px, 3vw, 46px);
+}
+.comet.starlab-essay .mast h1 {
+  font-size: clamp(46px, 5vw, 74px);
+  font-weight: 730;
+  margin: 0.26em 0 0.38em;
+  line-height: 1.06;
+}
+.comet .comet-cover {
+  position: relative;
+  display: block;
+  transition: transform 0.32s;
+}
+
+.comet .comet-cover:hover {
+  transform: translateY(-4px) rotate(1deg);
+}
+.comet .intro .opening {
+  font: 600 clamp(24px, 2.24vw, 32px)/1.24 var(--display);
+  letter-spacing: -0.024em;
+  font-variation-settings: var(--axes);
+}
+.comet .intro p:last-of-type {
+  margin-bottom: 1.15em;
+}
+.comet .key {
+  display: inline-block;
+  font: 600 0.83em/1.3 var(--sans);
+  border-radius: 6px;
+  padding: 1px 6px 2px;
+  background: var(--leaf);
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 0 var(--line);
+}
+.comet .key:before {
+  content: "⌥ ";
+  font-family: system-ui;
+}
+.comet .key:hover {
+  color: var(--accent);
+}
+@media (max-width: 760px) {
+  .comet.starlab-essay .mast {
+    padding: 30px 0 22px;
+    gap: 15px;
+  }
+  .comet.starlab-essay .mast h1 {
+    font-size: clamp(38px, 9.7vw, 51px);
+  }
+  .comet .comet-cover {
+    width: min(84%, 350px);
+    align-self: center;
+  }
+  .comet .intro .opening {
+    font-size: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comet .comet-cover:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+#comet-try {
+  color-scheme: light;
+  scroll-margin-top: calc(var(--head) + 20px);
+  --ct-ink: #37242b;
+  --ct-sub: #705e58;
+  --ct-surface: #fffcf7;
+  --ct-key: #175e50;
+  --ct-selection: #ffdf8f;
+  --ct-edge: #e6d5c0;
+  background-color: #f9f0df;
+  border-radius: 20px;
+  padding: 20px clamp(12px, 4%, 30px) 23px;
+  color: var(--ct-ink);
+  font:
+    15px/1.43 -apple-system,
+    BlinkMacSystemFont,
+    "Helvetica Neue",
+    sans-serif;
+  letter-spacing: normal;
+  margin: 0;
+}
+#comet-try * {
+  box-sizing: border-box;
+}
+#comet-try .ct-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+#comet-try .ct-label {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--ct-sub);
+}
+#comet-try .ct-choices {
+  display: flex;
+  border-radius: 11px;
+  padding: 3px;
+  background: color-mix(in srgb, var(--ct-ink) 8%, transparent);
+}
+#comet-try button {
+  font:
+    600 14px/1.25 -apple-system,
+    BlinkMacSystemFont,
+    "Helvetica Neue",
+    sans-serif;
+  color: inherit;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  padding: 8px 14px;
+  border-radius: 9px;
+}
+#comet-try button[aria-pressed="true"] {
+  background: var(--ct-surface);
+  box-shadow: 0 1px 4px #2510161f;
+  color: var(--ct-key);
+}
+#comet-try button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#comet-try .ct-line {
+  text-align: center;
+  font:
+    500 clamp(20px, 3.4vw, 24px)/1.45 Georgia,
+    serif;
+  letter-spacing: -0.022em;
+  margin: 20px auto 16px;
+  text-wrap: balance;
+}
+#comet-try[data-lookup="word"] .ct-line b,
+#comet-try[data-lookup="sentence"] .ct-line span {
+  background: var(--ct-selection);
+  box-shadow: 0 0 0 2px var(--ct-selection);
+  border-radius: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+#comet-try .ct-line b {
+  font-weight: inherit;
+}
+#comet-try .ct-card {
+  position: relative;
+  margin: auto;
+  max-width: 418px;
+  min-height: 132px;
+  display: grid;
+  align-content: center;
+  gap: 5px;
+  background: var(--ct-surface);
+  border-radius: 15px;
+  border: 1px solid var(--ct-edge);
+  padding: 15px 18px;
+}
+#comet-try .ct-card:before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  background: var(--ct-surface);
+  border: 1px solid var(--ct-edge);
+  border-bottom: 0;
+  border-right: 0;
+  transform: rotate(45deg);
+}
+#comet-try .ct-entry {
+  font-size: 19px;
+  font-weight: 650;
+  display: flex;
+  align-items: baseline;
+  gap: 4px 12px;
+  flex-wrap: wrap;
+}
+#comet-try .ct-entry small {
+  color: var(--ct-sub);
+  font-size: 14px;
+  font-weight: 400;
+}
+#comet-try .ct-cn {
+  font-size: 17px;
+  color: var(--ct-key);
+  font-weight: 550;
+}
+
+@media (pointer: coarse) {
+  #comet-try button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 440px) {
+  #comet-try .ct-bar {
+    justify-content: center;
+  }
+  #comet-try .ct-line {
+    margin: 14px auto 16px;
+  }
+  #comet-try .ct-label {
+    display: none;
+  }
+}
+
+.comet .mast h1 {
+  max-width: 14ch;
+}
+.comet .prose a:not(.key) {
+  color: var(--green);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.17em;
+}
+.comet .prose a:not(.key):hover {
+  color: var(--accent);
+}
+.comet .prose .key {
+  white-space: nowrap;
+}
+.comet .intro #comet-try {
+  margin-top: 1.55em;
+  border: 1px solid #e9d5b3;
+  background-color: #f8eed9;
+  background-image: radial-gradient(#c0a77750 0.75px, transparent 0.85px);
+  background-size: 12px 12px;
+}
+.comet .ct-choices {
+  backdrop-filter: blur(4px);
+}
+.comet #comet-try .ct-card {
+  box-shadow:
+    0 15px 25px -15px #77502b45,
+    0 1px 2px #77502b0b;
+}
+.comet .story {
+  padding-bottom: 2em;
+}
+.comet .story .comet-section + .comet-section {
+  margin-top: clamp(45px, 5vw, 70px);
+}
+.comet .story .comet-section h2 {
+  margin-bottom: 0.57em;
+  max-width: 100%;
+}
+.comet .story .comet-section > p {
+  margin-block: 0.88em;
+  text-wrap: pretty;
+}
+.comet .story .requirements {
+  padding-left: 1.25em;
+  list-style: disc;
+  margin: 1em 0 1.18em;
+}
+.comet .requirements li {
+  padding-left: 0.28em;
+  margin-block: 0.52em;
+  line-height: 1.52;
+}
+.comet .requirements li::marker {
+  color: #ae521d;
+  font-size: 0.9em;
+}
+.comet .prose code {
+  overflow-wrap: anywhere;
+}
+.comet .comet-table {
+  --expand: clamp(0px, 45vw - 50% - 5px, 64px);
+  margin: 1.4em calc(-1 * var(--expand)) 1.7em;
+  font: 460 clamp(16px, 1.22vw, 18px)/1.46 var(--sans);
+  letter-spacing: -0.0075em;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--leaf);
+}
+.comet .comet-table table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+.comet-table :is(td, th) {
+  padding: 0.94em 1.12em;
+  vertical-align: top;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+.comet-table thead th {
+  font-size: 0.86em;
+  line-height: 1.27;
+  vertical-align: middle;
+  letter-spacing: 0;
+  font-weight: 680;
+  background: var(--wash);
+  color: #733a2d;
+}
+.comet-table tbody tr {
+  border-top: 1px solid #e9decb;
+}
+.comet-table tbody th {
+  font-weight: 640;
+}
+.comet-table tbody tr:hover {
+  background: #fff4dc;
+}
+.comet-table :is(td, th) + :is(td, th) {
+  border-left: 1px solid #ede2ce;
+}
+.comet #options th:first-child {
+  width: 26%;
+}
+.comet #options thead th:nth-child(2) {
+  color: var(--green);
+}
+.comet #options ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.comet #options li {
+  padding-left: 0.94em;
+  position: relative;
+}
+.comet #options li:before {
+  content: "";
+  width: 0.36em;
+  height: 0.36em;
+  border-radius: 100%;
+  background: #3a8169;
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+}
+.comet #options td + td li:before {
+  background: #be7e3a;
+}
+.comet #options li + li {
+  margin-top: 0.35em;
+}
+.comet #cases thead th:first-child {
+  width: 54%;
+}
+.comet #cases tbody th {
+  font: 510 1.08em/1.4 var(--display);
+  letter-spacing: -0.015em;
+}
+.comet #cases td strong {
+  color: var(--green);
+}
+.comet #compare th:nth-child(1) {
+  width: 25%;
+}
+.comet #compare th:nth-child(2) {
+  width: 14%;
+}
+.comet #compare th:nth-child(3) {
+  width: 17%;
+}
+.comet #compare th:nth-child(4) {
+  width: 16%;
+}
+.comet #compare :is(th, td):nth-child(n + 3) {
+  text-align: right;
+}
+.comet #compare :is(th, td) {
+  vertical-align: middle;
+  padding: 0.9em 0.88em;
+}
+.comet #compare td:nth-child(3) {
+  color: var(--green);
+  font-weight: 650;
+}
+.comet #compare td {
+  white-space: nowrap;
+}
+.comet #compare tbody tr:nth-child(4) {
+  border-top: 2px solid var(--line);
+}
+.comet .story .comet-section > p.limitations {
+  font-size: 0.88em;
+  color: var(--dim);
+  border-left: 3px solid #ddb77a;
+  padding: 0.07em 0 0.07em 1em;
+  margin-top: 1.34em;
+}
+.comet .story .comet-section > p.limitations strong {
+  color: var(--ink);
+}
+.comet #learn {
+  border-top: 1px solid var(--line);
+  padding-top: clamp(36px, 5vw, 65px);
+}
+.comet #learn p:last-of-type {
+  margin-bottom: 0.45em;
+}
+.comet .related {
+  border-top: 1px solid var(--line);
+  padding-top: 1.3em;
+}
+.comet .related a:last-child {
+  grid-column: 1/-1;
+}
+@media (max-width: 760px) {
+  .comet .mast h1 {
+    max-width: none;
+  }
+  .comet .intro .opening {
+    font-size: clamp(22px, 5vw, 27px);
+  }
+  .comet .story .comet-section h2 {
+    font-size: clamp(31px, 6vw, 39px);
+    margin-top: 0;
+  }
+  .comet .comet-table :is(th, td) {
+    padding: 13px 12px;
+  }
+}
+@media (max-width: 670px) {
+  .comet .comet-table {
+    margin: 1.3em 0;
+    border-radius: 15px;
+    font-size: 16px;
+  }
+  .comet .comet-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .comet .comet-table table,
+  .comet .comet-table tbody {
+    display: block;
+  }
+  .comet .comet-table tr {
+    display: grid;
+    padding: 14px 16px;
+    gap: 8px 14px;
+  }
+  .comet .comet-table tbody tr:first-child {
+    border-top: none;
+  }
+  .comet .comet-table :is(th, td),
+  .comet #compare :is(th, td) {
+    border: 0;
+    padding: 0;
+    white-space: normal;
+    display: block;
+    width: auto !important;
+    text-align: left !important;
+  }
+  .comet .comet-table td:before {
+    content: attr(data-label);
+    display: block;
+    color: var(--dim);
+    font-size: 0.82em;
+    line-height: 1.32;
+    font-weight: 630;
+    margin-bottom: 5px;
+  }
+  .comet #options tbody tr {
+    grid-template-columns: 1fr 1fr;
+  }
+  .comet #options th {
+    grid-column: 1/-1;
+    font-size: 1.055em;
+  }
+  .comet #options td {
+    font-size: 0.94em;
+  }
+  .comet #options td:nth-child(2):before {
+    color: var(--green);
+  }
+  .comet #options td:nth-child(3):before {
+    color: var(--accent);
+  }
+  .comet #options li {
+    padding-left: 0.76em;
+  }
+  .comet #cases tbody tr {
+    display: block;
+  }
+  .comet #cases tbody th {
+    font-size: 1.13em;
+    line-height: 1.35;
+  }
+  .comet #cases tbody td {
+    margin-top: 8px;
+    font-size: 0.95em;
+  }
+  .comet #cases tbody td:before {
+    display: none;
+  }
+  .comet #compare tbody tr {
+    grid-template-columns: 1fr 0.91fr 1.18fr;
+    gap: 8px 6px;
+    align-items: end;
+  }
+  .comet #compare tbody th {
+    grid-column: 1/3;
+    font-size: 1.08em;
+  }
+  .comet #compare tbody td:nth-child(2) {
+    color: var(--dim);
+    align-self: center;
+    font-size: 14px;
+    text-align: right !important;
+  }
+  .comet #compare tbody td:nth-child(2):before {
+    display: none;
+  }
+  .comet #compare tbody td:nth-child(n + 3) {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-self: stretch;
+    font-size: 16px;
+  }
+  .comet #compare tbody td:nth-child(5) {
+    text-align: right !important;
+  }
+  .comet #compare tbody td:nth-child(n + 3):before {
+    font-size: 12px;
+  }
+  .comet #compare tbody td:nth-child(4) {
+    text-align: center !important;
+  }
+  .comet .related a:nth-child(2) {
+    text-align: left;
+    justify-self: start;
+  }
+  .comet .intro #comet-try {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 450px) {
+  .comet .story {
+    padding-top: 36px;
+  }
+  .comet .intro #comet-try .ct-label {
+    display: none;
+  }
+  .comet #compare tbody tr {
+    padding: 14px 12px;
+  }
+  .comet .ct-entry small {
+    display: inline-block;
+  }
+}
+@media (max-width: 370px) {
+  .comet #options tbody tr {
+    grid-template-columns: 1fr;
+  }
+  .comet #compare tbody tr {
+    grid-template-columns: 1fr 0.88fr 1.2fr;
+  }
+}

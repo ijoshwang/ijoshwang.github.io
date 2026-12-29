@@ -70,18 +70,28 @@ const secondSlug = "how-i-built-starlab";
 const thirdTitle = "What StarLab Looks Like Today";
 const thirdSlug = "what-starlab-looks-like-today";
 
+const cometTitle = "How to build a translation app";
+const cometSlug = "how-to-build-a-translation-app";
+
 test("the exported profile lists all published essays and excludes fixture articles", async ({
   request,
 }) => {
   const { notes: exported } = await (await request.get("/profile.json")).json();
   expect(exported).toMatchObject([
+    {
+      slug: cometSlug,
+      title: cometTitle,
+      series: "Personal Software · 01",
+      publishedOn: "2026-12-29",
+    },
     { slug: thirdSlug, title: thirdTitle, followUpTo: secondSlug, publishedOn: "2026-12-20" },
     { slug: secondSlug, title: secondTitle, publishedOn: "2026-12-19", followUpTo: firstSlug },
     { slug: firstSlug, title: firstTitle, publishedOn: "2026-12-18" },
   ]);
-  expect(await (await request.get("/llms.txt")).text()).toContain("/notes/" + thirdSlug + "/");
-  expect(await (await request.get("/llms.txt")).text()).toContain("/notes/" + secondSlug + "/");
-  expect(await (await request.get("/llms.txt")).text()).toContain("/notes/" + firstSlug + "/");
+  const text = await (await request.get("/llms.txt")).text();
+  for (const slug of [cometSlug, thirdSlug, secondSlug, firstSlug]) {
+    expect(text).toContain("/notes/" + slug + "/");
+  }
   expect((await request.get("/notes/sample-original/")).status()).toBe(404);
 });
 
@@ -97,14 +107,16 @@ for (const [width, height] of [
       const directory = "/notes/" + query;
       await page.goto(directory);
       await expect(page.locator("main ol time")).toHaveText([
+        "December 29, 2026",
         "December 20, 2026",
         "December 19, 2026",
         "December 18, 2026",
       ]);
       const summary =
         "StarLab is where my agents work. Here’s how I use it across different agents and devices, and how it improves over time.";
-      await expect(page.locator("main ol p").first()).toHaveText(summary);
-      await page.getByRole("link", { name: "Start the series" }).click();
+      const third = page.getByRole("link", { name: thirdTitle, exact: true });
+      await expect(third.locator("p")).toHaveText(summary);
+      await page.getByRole("link", { name: /^Start .*series/i }).click();
       const navigation = page.getByRole("navigation", { name: "Series navigation" });
       for (const [index, slug] of [firstSlug, secondSlug, thirdSlug].entries()) {
         await expect(page).toHaveURL("/notes/" + slug + "/" + query);
@@ -146,10 +158,54 @@ for (const [width, height] of [
       await expect(page.locator("#starlab")).toBeInViewport();
       await expect(page.locator("#about a[href^='/notes/']")).toHaveCount(0);
       await expect(page.locator("#notes time")).toHaveText([
+        "2026-12-29",
         "2026-12-20",
         "2026-12-19",
         "2026-12-18",
       ]);
+    });
+
+    test("read the COMET note and switch between lookup modes", async ({ page }) => {
+      await page.goto("/notes/");
+      const entry = page.getByRole("link", { name: cometTitle, exact: true });
+      await expect(entry).toContainText("Personal Software · 01");
+      if (phone) await entry.tap();
+      else await entry.click();
+      await expect(page).toHaveURL("/notes/" + cometSlug + "/");
+      const article = page.locator("article");
+      await expect(article.locator("h1")).toHaveText(cometTitle);
+      await expect(article.locator("time")).toHaveText("December 29, 2026");
+
+      const demo = article.locator("#comet-try");
+      const word = demo.getByRole("button", { name: "Word", exact: true });
+      const sentence = demo.getByRole("button", { name: "Sentence", exact: true });
+      const translation = demo.locator(".ct-cn");
+      await expect(word).toHaveAttribute("aria-pressed", "true");
+      await expect(translation).toHaveText("快捷键");
+      if (phone) await sentence.tap();
+      else await sentence.click();
+      await expect(sentence).toHaveAttribute("aria-pressed", "true");
+      await expect(translation).toHaveText("查单词和翻译句子，我用的是同一个快捷键。");
+      await sentence.press("Alt");
+      await expect(translation).toHaveText("快捷键");
+
+      await expect(article.locator("table:visible")).toHaveCount(3);
+      for (const element of await article.locator("table, figure.comet-path").all()) {
+        const bounds = await element.boundingBox();
+        expect(bounds?.width).toBeGreaterThan(Math.min(600, width * 0.8));
+        expect(bounds?.x).toBeGreaterThanOrEqual(0);
+        expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
+      }
+      const miss = article.locator("#lookup-path [data-trace='miss']");
+      await miss.click();
+      await expect(miss).toHaveAttribute("aria-pressed", "true");
+      await miss.press("Enter");
+      await expect(miss).toHaveAttribute("aria-pressed", "false");
+      const router = article.locator("#provider-path");
+      await expect(router).toContainText("Sol · default");
+      await expect(router).toContainText("Retry once on the same model");
+      await expect(article.locator("#learn > p")).toHaveCount(4);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     });
 
     test("read the third essay and replay both review outcomes", async ({ page }) => {
@@ -204,7 +260,12 @@ for (const [width, height] of [
         });
       });
       await page.goto("/notes/");
-      await expect(page.locator("main h2")).toHaveText([thirdTitle, secondTitle, firstTitle]);
+      await expect(page.locator("main h2")).toHaveText([
+        cometTitle,
+        thirdTitle,
+        secondTitle,
+        firstTitle,
+      ]);
       await page.getByRole("link", { name: secondTitle, exact: true }).click();
       await expect(page).toHaveURL("/notes/" + secondSlug + "/");
       const article = page.locator("article");
@@ -255,7 +316,7 @@ for (const [width, height] of [
       const query = "?via=home";
       const url = "/notes/" + firstSlug + "/" + query;
       await page.goto("/" + query);
-      await expect(page.locator("#notes a")).toHaveCount(3);
+      await expect(page.locator("#notes a")).toHaveCount(4);
       await expect(directory).toHaveAttribute("href", "/notes/" + query);
       if (phone) await menu.tap();
       await expect(nav.getByRole("link")).toHaveText(["StarLab", "Work", "Notes", "About"]);

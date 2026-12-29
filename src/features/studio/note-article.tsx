@@ -1,3 +1,5 @@
+import { cometNote } from "@/domain/comet-note";
+import { CometEssay } from "./essay/comet-essay";
 import { todayNote } from "@/domain/starlab-today-note";
 import { TodayEssay } from "./essay/today-essay";
 import { setupNote } from "@/domain/starlab-setup-note";
@@ -19,6 +21,7 @@ export function NoteArticle({ note, profile }: { note: Note; profile: Profile })
     previous: related.find(({ slug }) => slug === note.followUpTo),
     next: related.find(({ followUpTo }) => followUpTo === note.slug),
   };
+  if (note.slug === cometNote.slug) return <CometEssay {...essay} />;
   if (note.slug === todayNote.slug) return <TodayEssay {...essay} />;
   if (note.slug === setupNote.slug) return <SetupEssay {...essay} />;
   if (note.slug === starlabNote.slug) return <StarlabEssay {...essay} />;
