@@ -9,3 +9,9 @@ export function notePath(slug: string) {
 export const WORK_SECTION_LABEL = "Selected work";
 
 export const GA_MEASUREMENT_ID = "G-ZMRVGPYHV3" as const;
+
+export const SITE_HOSTNAME = new URL(SITE_URL).hostname;
+
+export function isProductionAnalyticsHost(hostname: string) {
+  return hostname.toLowerCase() === SITE_HOSTNAME;
+}
