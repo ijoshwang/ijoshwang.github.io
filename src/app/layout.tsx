@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import { PROFILE } from "@/domain/profile-data";
 import { formatLlmsTxt, formatProfileJson } from "@/domain/protocol-export";
-import { GA_MEASUREMENT_ID, SITE_URL } from "@/domain/site-config";
+import { SITE_URL } from "@/domain/site-config";
 import { SiteShell } from "@/features/studio/site-shell";
+import { ProductionAnalytics } from "./production-analytics";
 import "./globals.css";
 
 const dmSans = localFont({
@@ -60,10 +60,10 @@ export default function RootLayout({
         <SiteShell profile={PROFILE} llmsTxt={llmsTxt} profileJson={profileJson}>
           {children}
         </SiteShell>
+        {process.env.NODE_ENV === "production" && !process.env.LOCAL_PREVIEW ? (
+          <ProductionAnalytics />
+        ) : null}
       </body>
-      {process.env.NODE_ENV === "production" && !process.env.LOCAL_PREVIEW ? (
-        <GoogleAnalytics gaId={GA_MEASUREMENT_ID} />
-      ) : null}
     </html>
   );
 }
